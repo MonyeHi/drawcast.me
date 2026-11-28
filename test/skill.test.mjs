@@ -36,9 +36,15 @@ test("one guide call prints the requested topics once and in order", () => {
   assert.throws(() => guideFor("plots", "full", "unknown"), /Unknown guide topic "unknown"/);
 });
 
-test("the skill only points at the guide of the latest release", () => {
+test("the skill, website and README start with the same fresh release guide", () => {
+  const command = "npx --yes --prefer-online drawcast@latest guide";
+  for (const file of ["skills/drawcast/SKILL.md", "README.md", "site/public/llms.txt"]) {
+    assert.ok(read(file).includes(command), file);
+  }
+});
+
+test("installed skills leave authoring details to the CLI guide", () => {
   const body = read("skills/drawcast/SKILL.md").split("---").slice(2).join("---");
-  assert.match(body, /`npx -y drawcast@latest guide`/);
   // anything the guide says would go stale in an installed copy of the skill
   for (const detail of ["check", "snapshot", "render", "voice", "cover", "math"]) assert.doesNotMatch(body, new RegExp(`\\b${detail}\\b`), detail);
 });

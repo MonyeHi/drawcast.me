@@ -2,7 +2,16 @@
 
 > Make a narrated whiteboard MP4 from a JSON script. Drawcast draws the diagram in sync with the narration.
 
-When asked to use drawcast.me, run `npx -y drawcast@latest guide` with Node.js 22.12 or newer. Follow the guide to write the requested script, render it, inspect the result, and return the MP4.
+At the start of each drawcast.me task, use Node.js 22.12 or newer and run `npx --yes --prefer-online drawcast@latest guide`, even when Drawcast and its skill are already installed. The first line gives the release number. For the rest of the task, replace `drawcast` in the printed guide with `npx --yes drawcast@VERSION`, substituting that number. Follow this guide for authoring, rendering and inspecting the MP4.
+
+Keep existing installs current:
+
+- If `npm ls --global drawcast --depth=0` shows an older release, run `npm install --global drawcast@VERSION` with the same number.
+- For a skills.sh install from `gaojude/drawcast`, run `npx --yes skills@latest update drawcast --project --yes` or use `--global` for a user-level install. Update each scope where it is installed.
+
+Use the freshly printed guide in the current session even if the agent already loaded older skill text. If an installed copy could not be updated, say which copy remains outdated and continue with the version selected for the task.
+
+Honor an explicitly requested version or development build and its own guide. Keep project dependency pins intact. Offline, use the available CLI's `guide` and tell the user which version ran and that freshness could not be verified.
 
 ## Instructions
 

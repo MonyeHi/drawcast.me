@@ -88,8 +88,9 @@ export function startMuxer(o: Output & { color: ColorSpace | null; audio: string
   const tags = colorTags(o.color);
   // Even an in-order stream can advertise a decoding delay. Starting DTS below zero
   // makes MP4 players skip the cover and opening frames. The page verifies frame order.
-  // Older and newer FFmpeg muxers can supply different input time bases to the filter.
-  // Set packet timestamps, durations and the MP4 track to the same 90 kHz clock.
+  // FFmpeg builds disagree about which clock the filtered packets are muxed on: 6.x uses the output
+  // track's, 8.x the input stream's, and neither uses the filter's own `time_base`. Run the input,
+  // the filter and the MP4 track all on one 90 kHz clock, so every build reads the same times.
   const clock = 90000;
   const timestamp = `round(N*${clock}/${o.fps})`;
   const duration = `round((N+1)*${clock}/${o.fps})-${timestamp}`;
@@ -97,9 +98,10 @@ export function startMuxer(o: Output & { color: ColorSpace | null; audio: string
   if (tags) filters.push(`h264_metadata=${tags}`);
   return run(
     [
-      // The stream carries no times. `-r` gives every frame one; `-framerate` would time only the frames
-      // ffmpeg reads while working out what the stream is, and leave the rest a tick apart.
-      "-f", "h264", "-r", String(o.fps), "-i", "pipe:0",
+      // The stream carries no times. `-r` gives every frame one, on the shared clock; the filter then
+      // replaces it with the frame's real time. (`-framerate` would time only the frames ffmpeg reads
+      // while working out what the stream is.)
+      "-f", "h264", "-r", String(clock), "-i", "pipe:0",
       "-f", "s16le", "-ar", String(o.pcmRate), "-ac", "1", "-i", o.audio,
       "-c:v", "copy", "-bsf:v", filters.join(","), "-video_track_timescale", String(clock),
       ...TAIL, o.output,

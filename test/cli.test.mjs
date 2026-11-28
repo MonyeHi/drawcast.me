@@ -131,14 +131,27 @@ test("a silent script renders through either encoder", async (t) => {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, "silent.json");
   writeFileSync(file, JSON.stringify({ drawcast: 1, steps: [{ duration: 1 }] }));
+  const ffmpeg = findFfmpeg();
   for (const encoder of ["browser", "ffmpeg"]) {
-    const result = spawnSync(process.execPath, [cli, "render", file, "--width", "160", "--fps", "2"], {
+    const output = path.join(dir, `${encoder}.mp4`);
+    const result = spawnSync(process.execPath, [cli, "render", file, "--width", "160", "--fps", "2", "-o", output], {
       encoding: "utf8", env: { ...process.env, DRAWCAST_BROWSER: browser, DRAWCAST_ENCODER: encoder }, timeout: 30000,
     });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stderr);
     const total = /rendered in (\d+\.\d{3}) s/.exec(result.stdout);
     assert.ok(total, result.stdout);
+    // Every frame is shown for half a second, from where the one before it ends, whichever ffmpeg muxed it.
+    const shown = execFileSync(ffmpeg, ["-v", "error", "-i", output, "-map", "0:v:0", "-fps_mode", "passthrough", "-f", "framemd5", "-"], { encoding: "utf8" });
+    const [, numerator, denominator] = /^#tb 0: (\d+)\/(\d+)/m.exec(shown);
+    const tick = Number(numerator) / Number(denominator);
+    const frames = shown.trim().split(/\r?\n/).filter((line) => !line.startsWith("#"));
+    assert.ok(frames.length >= 2, `${encoder}: ${shown}`);
+    for (const [i, frame] of frames.entries()) {
+      const [, , pts, duration] = frame.split(",").map(Number);
+      assert.equal(pts * tick, i / 2, `${encoder} frame ${i}`);
+      assert.equal(duration * tick, 1 / 2, `${encoder} frame ${i}`);
+    }
   }
 });
 

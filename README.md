@@ -8,7 +8,7 @@ Ask your coding agent to explain something on a whiteboard. The agent writes a s
 
 Give a coding agent with shell access a prompt like this:
 
-> Use drawcast.me to make a one-minute whiteboard video explaining DNS.
+> Open https://drawcast.me/llms.txt and follow its instructions to make a one-minute whiteboard video explaining DNS.
 
 Already use another TTS model or service? Name it in your prompt. Your agent handles its setup and can reuse the recordings when you change a drawing.
 

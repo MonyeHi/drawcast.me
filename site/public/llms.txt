@@ -1,6 +1,6 @@
 # Drawcast
 
-> Make a narrated whiteboard MP4 from a JSON script. The built-in voices run locally and speak English or Mandarin.
+> Make a narrated whiteboard MP4 from a JSON script. Drawcast draws the diagram in sync with the narration.
 
 When asked to use drawcast.me, run `npx -y drawcast@latest guide` with Node.js 22.12 or newer. Follow the guide to write the requested script, render it, inspect the result, and return the MP4.
 

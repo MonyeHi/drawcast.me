@@ -20,6 +20,17 @@ and ffmpeg.
 headings for its subsections. `drawcast guide plots math` prints those topics in order.
 Keep the workflow and reference in the CLI so installed skills can pick up changes.
 
+## Deploy drawcast.me
+
+The Vercel project `drawcast.me` serves the files in `site/public`. Its root redirects to this
+repository, and `/llms.txt` links to the skill and authoring docs on `main`. To publish a change
+to the redirect or index, run these commands from the repository root:
+
+```sh
+npx vercel link --cwd site --scope jdg-ai --project drawcast.me --yes
+npx vercel deploy --cwd site --scope jdg-ai --prod
+```
+
 ## Publish to npm
 
 Every PR must add a new changeset. Run `npm run changeset`, select a patch, minor, or

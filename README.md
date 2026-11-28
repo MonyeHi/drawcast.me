@@ -6,11 +6,19 @@ Ask your coding agent to explain something on a whiteboard. The agent writes a s
 
 ## Make your first video
 
-Give this prompt to your agent:
+Give a coding agent with shell access a prompt like this:
 
-> Install the Drawcast skill with `npx -y skills add gaojude/drawcast -g -y`. Make a one-minute video explaining DNS. Help me set up a local Kokoro voice if I don't have TTS configured. Remember the voice settings for future videos, and show me the finished MP4.
+> Use drawcast.me to make a one-minute whiteboard video explaining DNS.
 
 Already use another TTS model or service? Name it in your prompt. Your agent handles its setup and can reuse the recordings when you change a drawing.
+
+Agents can start directly with Node.js 22.12 or newer:
+
+```sh
+npx -y drawcast@latest guide
+```
+
+Follow the guide from that CLI version to write the script, prepare the narration, render the video, and inspect the MP4 before returning it. [Drawcast skill](skills/drawcast/SKILL.md) · [Agent index](https://drawcast.me/llms.txt)
 
 ## How it works
 
@@ -24,7 +32,7 @@ drawcast narration export lesson.drawcast.json -o request.json
 drawcast render lesson.drawcast.json --narration result.json -o lesson.mp4
 ```
 
-Requires Node.js 22.12 or newer. The skill uses `npx -y drawcast@latest`. For a global CLI, run `npm install -g drawcast`. Use `drawcast setup` to find a browser and ffmpeg. It downloads headless Chrome when needed. If ffmpeg is missing, install it or set `DRAWCAST_FFMPEG` to its executable.
+For a global CLI, run `npm install -g drawcast`. To keep the skill in your agent between sessions, run `npx -y skills add gaojude/drawcast -g -y`. Use `drawcast setup` to find a browser and ffmpeg. It downloads headless Chrome when needed. If ffmpeg is missing, install it or set `DRAWCAST_FFMPEG` to its executable.
 
 Read `drawcast guide` for authoring and `drawcast guide narration` for the TTS handoff. [Example scripts](examples) · [Format reference](docs/format.md) · [Contributing](CONTRIBUTING.md)
 

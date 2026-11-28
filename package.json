@@ -1,6 +1,6 @@
 {
   "name": "drawcast",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "description": "Turn an Excalidraw script and recorded narration into a whiteboard video.",
   "license": "MIT",
   "repository": {

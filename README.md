@@ -4,6 +4,26 @@ Turn a JSON script into a narrated whiteboard video. Each step says something an
 on an [Excalidraw](https://excalidraw.com) canvas; Drawcast speaks the narration, draws each element
 as its words are spoken, and writes an MP4.
 
+## Use it with an agent
+
+Give a coding agent with shell access a prompt like this:
+
+```text
+Use drawcast.me to make a 30-second video explaining how DNS works.
+```
+
+**For the agent:** With Node.js 22.12 or newer, run the command below. Follow the printed guide
+to write the script, render the video, inspect it, and return the MP4.
+
+```sh
+npx -y drawcast@latest guide
+```
+
+The guide comes with the CLI version that renders the video. The [skill](skills/drawcast/SKILL.md)
+and [quick start](docs/guide.md) are also available as Markdown.
+
+## Example
+
 ```json
 {
   "drawcast": 1,
@@ -33,19 +53,9 @@ That frame is from a 68 second video rendered from
 [`promo/promo.en.drawcast.json`](promo/promo.en.drawcast.json). Shorter scripts are in
 [`examples`](examples).
 
-## Install
+## Optional installation
 
-Your agent runs Drawcast, so ask your agent to install it. Paste this into Claude Code, Codex,
-Cursor, Gemini CLI or any agent that can run shell commands:
-
-```text
-Install the Drawcast skill with `npx -y skills add gaojude/drawcast -g -y` and run `npx -y drawcast@latest setup`. Use the skill to make a short video explaining DNS with the built-in maple voice. Verify the MP4 and show it to me.
-```
-
-From then on, just ask for a video. The skill calls `npx -y drawcast@latest`, so nothing else needs
-installing. Requires Node.js 22.12 or newer.
-
-Other ways to give an agent the skill:
+To keep the skill available in your agent between sessions:
 
 - `npx skills add gaojude/drawcast` installs it for this project only. Add `-g` for every project
   and `-a <agent>` to pick agents. [skills.sh](https://skills.sh) puts it where each agent looks.

@@ -1,0 +1,15 @@
+# Drawcast
+
+> Make a narrated whiteboard MP4 from a JSON script. The built-in voices run locally and speak English or Mandarin.
+
+When asked to use drawcast.me, run `npx -y drawcast@latest guide` with Node.js 22.12 or newer. Follow the guide to write the requested script, render it, inspect the result, and return the MP4.
+
+## Instructions
+
+- [Drawcast skill](https://raw.githubusercontent.com/gaojude/drawcast/main/skills/drawcast/SKILL.md)
+- [Authoring quick start](https://raw.githubusercontent.com/gaojude/drawcast/main/docs/guide.md)
+
+## Optional
+
+- [Script format reference](https://raw.githubusercontent.com/gaojude/drawcast/main/docs/format.md)
+- [Worked DNS script](https://raw.githubusercontent.com/gaojude/drawcast/main/examples/dns.drawcast.json)

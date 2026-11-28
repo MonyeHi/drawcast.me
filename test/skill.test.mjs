@@ -43,6 +43,12 @@ test("the skill, website and README start with the same fresh release guide", ()
   }
 });
 
+test("the first-video prompt gives the agent a direct HTTPS link to the instruction file", () => {
+  const prompt = read("README.md").split("\n").find((line) => line.startsWith("> "));
+  assert.ok(prompt, "Missing copyable prompt");
+  assert.ok(prompt.includes("https://drawcast.me/llms.txt"), prompt);
+});
+
 test("installed skills leave authoring details to the CLI guide", () => {
   const body = read("skills/drawcast/SKILL.md").split("---").slice(2).join("---");
   // anything the guide says would go stale in an installed copy of the skill

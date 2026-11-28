@@ -29,6 +29,6 @@ jobs:
             if jq -e --arg id "${id%.md}" 'any(.changesets[]; .id == $id)' "$RUNNER_TEMP/changesets.json" > /dev/null; then
               exit 0
             fi
-          done < <(git diff --name-only -z --diff-filter=A "$BASE_SHA" HEAD -- '.changeset/*.md')
+          done < <(git diff --no-renames --name-only -z --diff-filter=A "$BASE_SHA" HEAD -- '.changeset/*.md')
           echo "::error::Add a changeset with npm run changeset (or npm run changeset -- --empty) and commit it."
           exit 1

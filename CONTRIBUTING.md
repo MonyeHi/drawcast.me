@@ -53,12 +53,9 @@ generated Markdown file. The **Require changeset** check runs on every pull requ
 
 ### Release a stable version
 
-1. On a release branch, run `npm run changeset -- status` to inspect the pending
-   bumps, then `npm run changeset -- version` to consume the notes, update
-   `package.json`, and generate the changelog. Run `npm install --package-lock-only`
-   and set the same version in `.claude-plugin/plugin.json`. Run
-   `npm run changeset -- --empty` to record the release PR itself, then commit
-   the generated files and deletions and merge the PR into `main`.
+1. Each push to `main` with a pending version bump opens or updates the
+   **Release Packages** PR. Review the generated changelog and version updates,
+   then merge the PR when ready to publish.
 2. Merging into `main` publishes the release. Once Linux, macOS, and Windows pass,
    **Publish to npm** in the merge's **Verify** run checks whether the `package.json`
    version is already on npm. If it isn't, the job builds the tarball, publishes it with

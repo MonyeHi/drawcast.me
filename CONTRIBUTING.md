@@ -20,21 +20,6 @@ and ffmpeg.
 headings for its subsections. `drawcast guide plots math` prints those topics in order.
 Keep the workflow and reference in the CLI so installed skills can pick up changes.
 
-## How installs stay current
-
-`src/update.ts` runs before every command. A copy installed outside a project, such as a global
-install, asks npm for the `latest` release: on every `guide`, and at most once an hour for other
-commands. When the release is newer, it installs it under the cache directory's `cli` folder and
-passes the command to it. Copies started by `npx` or another package runner, project dependencies,
-source checkouts, CI and `DRAWCAST_NO_UPDATE=1` keep their version. `drawcast setup` reports which
-case applies.
-
-Each run then updates installed copies of the skill that are older than the running release. It
-checks the user's skills.sh and agent folders, and `.agents/skills` and `.claude/skills` in the
-working directory and its parents. The comparison uses `metadata.version` in `skills/drawcast/SKILL.md`.
-The release PR sets it with `scripts/sync-version.mjs`, so a skill change reaches installed copies with
-the next release.
-
 ## Deploy drawcast.me
 
 The Vercel project `drawcast.me` serves the files in `site/public`. Its root redirects to this
@@ -69,9 +54,8 @@ generated Markdown file. The **Require changeset** check runs on every pull requ
 ### Release a stable version
 
 1. Each push to `main` with a pending version bump opens or updates the
-   **Release Packages** PR. It also copies the version into the Claude plugin manifest and
-   the skill. Review the generated changelog and version updates, then merge the PR when
-   ready to publish.
+   **Release Packages** PR. Review the generated changelog and version updates,
+   then merge the PR when ready to publish.
 2. Merging into `main` publishes the release. Once Linux, macOS, and Windows pass,
    **Publish to npm** in the merge's **Verify** run checks whether the `package.json`
    version is already on npm. If it isn't, the job builds the tarball, publishes it with

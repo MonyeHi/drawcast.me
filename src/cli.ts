@@ -6,7 +6,6 @@ import { findBrowser } from "./render/browser.ts";
 import { findFfmpeg } from "./render/encode.ts";
 import { inspectVideo } from "./render/inspect.ts";
 import { ScriptError, exportNarration, loadScript, parseSteps, renderSnapshot, renderVideo } from "./render/render.ts";
-import { keepsVersion, newerCli, refreshSkills, runCli } from "./update.ts";
 
 const HELP = `drawcast: turn a narrated Excalidraw script into a video
 
@@ -35,9 +34,7 @@ Options
                           inspect: one full-size frame, or a sheet at up to 12 comma-separated times
   -h, --help, -v, --version
 
-An installed drawcast runs the latest release, which it installs when one comes out, and it updates
-installed copies of the Drawcast skill. Set DRAWCAST_NO_UPDATE=1 to keep the version you have.
-Downloaded browsers and releases are kept in ${cacheDir()} (set DRAWCAST_HOME to move them).`;
+Downloaded browsers are kept in ${cacheDir()} (set DRAWCAST_HOME to move them).`;
 
 const log = (line: string) => process.stderr.write(`${line}\n`);
 
@@ -56,14 +53,6 @@ function number(value: string | undefined, name: string): number | undefined {
 }
 
 async function main(signal: AbortSignal): Promise<number> {
-  const version: string = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")).version;
-  // Before parsing, since a newer release may take options that this one does not know. A task starts
-  // with the guide, so that always asks the registry.
-  const args = process.argv.slice(2);
-  const newer = await newerCli({ root: packageRoot, version, fresh: args[0] === "guide", log, signal });
-  if (newer) return runCli(newer, args, version, signal);
-  refreshSkills(packageRoot, version, log);
-
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -84,6 +73,7 @@ async function main(signal: AbortSignal): Promise<number> {
   const exporting = command === "narration" && argument === "export";
   const file = exporting ? positionals[2] : argument;
 
+  const version: string = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")).version;
   if (values.version) return console.log(version), 0;
   if (values.help || !command) return console.log(HELP), command || values.help ? 0 : 1;
 
@@ -126,9 +116,6 @@ async function main(signal: AbortSignal): Promise<number> {
       console.log(`browser       ${browser ?? "missing: install Chrome, Chromium or Edge"}`);
       const ffmpeg = findFfmpeg();
       console.log(`ffmpeg        ${ffmpeg ?? "missing: install ffmpeg, or reinstall drawcast with install scripts allowed"}`);
-      const from = process.env.DRAWCAST_UPDATED_FROM;
-      const kept = from ? undefined : keepsVersion(packageRoot, version);
-      console.log(`updates       ${kept ? `off: ${kept}` : `on, running ${version}${from ? ` in place of ${from}` : ""}`}`);
       return browser && ffmpeg ? 0 : 1;
     }
 

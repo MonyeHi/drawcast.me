@@ -33,7 +33,7 @@ drawcast narration export lesson.drawcast.json -o request.json
 drawcast render lesson.drawcast.json --narration result.json -o lesson.mp4
 ```
 
-For a global CLI, run `npm install -g drawcast`. To keep the skill in your agent between sessions, run `npx -y skills add gaojude/drawcast -g -y`. Both stay current on their own: an installed `drawcast` switches to each new release when it runs, and each run updates the installed skill. Set `DRAWCAST_NO_UPDATE=1` to keep the version you have. Use `drawcast setup` to find a browser and ffmpeg. It downloads headless Chrome when needed. If ffmpeg is missing, install it or set `DRAWCAST_FFMPEG` to its executable.
+For a global CLI, run `npm install -g drawcast`. To keep the skill in your agent between sessions, run `npx -y skills add gaojude/drawcast -g -y`. Use `drawcast setup` to find a browser and ffmpeg. It downloads headless Chrome when needed. If ffmpeg is missing, install it or set `DRAWCAST_FFMPEG` to its executable.
 
 Read `drawcast guide` for authoring and `drawcast guide narration` for the TTS handoff. [Example scripts](examples) · [Format reference](docs/format.md) · [Contributing](CONTRIBUTING.md)
 

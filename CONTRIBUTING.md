@@ -71,6 +71,6 @@ on the merge's workflow run.
    element is typeset here, by MathJax in Node, into an SVG of glyph outlines: that gives the checker
    its exact size and the LaTeX errors, and the same SVG is later handed to the browser as an image.
    MathJax is bundled into `dist/cli.js` and loaded only for a script that has a formula.
-2. **Record.** Export the sentence request. The agent generates the WAVs with the user's TTS tool and writes a result manifest.
-3. **Schedule.** Import the recordings and resolve phrase cues against token timestamps or estimates within each measured sentence. The browser computes the full timeline once. The renderer places each clip at its step's start in a temporary PCM track.
-4. **Draw and encode.** The browser renders the Excalidraw canvas, captions and pointer for each frame. Where available, WebCodecs encodes H.264 segments in parallel. Otherwise ffmpeg encodes frames from the browser. Both paths mux the same audio as AAC and embed the step index in the MP4.
+2. **Record.** Export the sentence request. The agent records the sentences with the user's TTS tool, in any audio format, and writes a result manifest.
+3. **Schedule.** Import the recordings, which ffmpeg decodes to mono at 48 kHz, and resolve phrase cues against token timestamps or estimates within each measured sentence. The browser computes the full timeline once. The renderer places each clip at its step's start in a temporary PCM track.
+4. **Draw and encode.** The browser renders the Excalidraw canvas, captions and pointer for each frame. Where available, WebCodecs encodes H.264 segments in parallel. Otherwise ffmpeg encodes frames from the browser. Both paths mux the same audio as AAC. `src/render/verify.ts` then reads the MP4's packet times back and fails the render if its frames, timing, size or audio differ from what was drawn. A browser-encoded file that fails is encoded again with ffmpeg.

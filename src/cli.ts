@@ -1,10 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { cacheDir, packageRoot } from "./paths.ts";
-import { findBrowser } from "./render/browser.ts";
-import { findFfmpeg } from "./render/encode.ts";
-import { inspectVideo } from "./render/inspect.ts";
+import { packageRoot } from "./paths.ts";
 import { ScriptError, exportNarration, loadScript, parseSteps, renderSnapshot, renderVideo } from "./render/render.ts";
 
 const HELP = `drawcast: turn a narrated Excalidraw script into a video
@@ -15,26 +12,22 @@ Usage
   drawcast narration export <script>  write a sentence request for an external TTS provider
   drawcast snapshot <script>          save the canvas as a PNG, to look at the layout
   drawcast render <script>            render the MP4 from the script and recorded audio
-  drawcast inspect <video.mp4>        sample the encoded video to <video>.inspect.png
-  drawcast setup                      download what rendering needs, and report what is installed
 
 Options
   -o, --output <file>     where to write (default: the script's name with .mp4 or .png)
-  --narration <file>      render, snapshot: use a narration result JSON and its recorded WAVs
+  --narration <file>      render, snapshot: use a narration result JSON and its recordings
   --no-captions           render, snapshot: leave the captions out
   --fps <n>               render: frames per second (default 30)
   --width <px>            output width (default 1.5 x the canvas for video, canvas width for a still,
-                          encoded width for an inspected frame, or 512 per tile for a sheet)
+                          or 512 per tile for a sheet)
   --step <n>              snapshot: the canvas as step n is done (every action finished). Several:
                           2,5,9 or 3-6 or all, a file each
-                          inspect: encoded frames for those steps in a Drawcast MP4, up to 12 per sheet
   --sheet                 snapshot: the steps (default all) on one picture, in a grid
-  --motion                inspect: sample movement between the opening and ending frames
   --at <seconds>          snapshot: the video at that moment, with pointer and captions
-                          inspect: one full-size frame, or a sheet at up to 12 comma-separated times
   -h, --help, -v, --version
 
-Downloaded browsers are kept in ${cacheDir()} (set DRAWCAST_HOME to move them).`;
+Rendering uses an installed Chrome, Chromium or Edge (or DRAWCAST_BROWSER) and the ffmpeg that comes
+with drawcast (or DRAWCAST_FFMPEG).`;
 
 const log = (line: string) => process.stderr.write(`${line}\n`);
 
@@ -64,7 +57,6 @@ async function main(signal: AbortSignal): Promise<number> {
       at: { type: "string" },
       step: { type: "string" },
       sheet: { type: "boolean" },
-      motion: { type: "boolean" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -77,14 +69,20 @@ async function main(signal: AbortSignal): Promise<number> {
   if (values.version) return console.log(version), 0;
   if (values.help || !command) return console.log(HELP), command || values.help ? 0 : 1;
 
+  // Agents following an older guide still reach for these.
+  const removed: Record<string, string> = {
+    inspect: "render now checks the MP4 it writes. To look at frames, run drawcast snapshot <script> --narration result.json --sheet, or --at <seconds>.",
+    setup: "rendering uses an installed Chrome, Chromium or Edge, or DRAWCAST_BROWSER, and the ffmpeg that comes with drawcast.",
+  };
+  if (removed[command]) throw new Error(`${command} was removed: ${removed[command]}`);
+  if (!["guide", "check", "narration", "snapshot", "render"].includes(command)) throw new Error(`Unknown command "${command}". Run drawcast --help.`);
   const takesScript = ["check", "snapshot", "render"].includes(command);
   if (command === "narration" && !exporting) throw new Error("Usage: drawcast narration export <script> [-o request.json]");
-  const maxArgs = exporting ? 3 : takesScript || command === "inspect" ? 2 : 1;
+  const maxArgs = exporting ? 3 : takesScript ? 2 : 1;
   if (command !== "guide" && positionals.length > maxArgs) throw new Error(`Unexpected argument for ${command}: ${positionals[maxArgs]}.`);
   const allowed = command === "render" || command === "snapshot"
     ? ["output", "width", "no-captions", "narration", ...(command === "snapshot" ? ["sheet", "at", "step"] : ["fps"])]
-    : exporting ? ["output"]
-    : command === "inspect" ? ["output", "at", "motion", "step", "width"] : [];
+    : exporting ? ["output"] : [];
   for (const [option, value] of Object.entries(values)) {
     if (!allowed.includes(option)) throw new Error(`--${option} does not apply to ${command}.`);
     if (typeof value === "string" && !value.trim()) throw new Error(`--${option} needs a nonempty value.`);
@@ -107,34 +105,6 @@ async function main(signal: AbortSignal): Promise<number> {
         }).join("\n\n") + "\n";
       }
       process.stdout.write(`drawcast ${version}\n\n${guide}`);
-      return 0;
-    }
-
-    case "setup": {
-      const browser = await findBrowser(true, log, signal);
-      signal.throwIfAborted();
-      console.log(`browser       ${browser ?? "missing: install Chrome, Chromium or Edge"}`);
-      const ffmpeg = findFfmpeg();
-      console.log(`ffmpeg        ${ffmpeg ?? "missing: install ffmpeg, or reinstall drawcast with install scripts allowed"}`);
-      return browser && ffmpeg ? 0 : 1;
-    }
-
-    case "inspect": {
-      if (!file) throw new Error("Which MP4? Usage: drawcast inspect <video.mp4> [--step <n> | --at <seconds> | --motion] [-o <file>]");
-      if (!existsSync(file)) throw new Error(`${file} does not exist.`);
-      const requested = values.at?.trim().split(/\s*,\s*|\s+/).map(s => number(s, "at")!);
-      const at = requested?.length === 1 ? requested[0] : requested;
-      const stem = path.join(path.dirname(file), path.parse(file).name);
-      const stepKind = /^\d+$/.test(values.step?.trim() ?? "") ? `.step${Number(values.step)}` : ".steps";
-      const kind = values.step !== undefined ? stepKind : values.motion ? ".motion" : Array.isArray(at) ? ".times" : at === undefined ? "" : `.at${at}`;
-      const output = values.output ?? `${stem}.inspect${kind}.png`;
-      const { files, duration, frames, dimensions, audioCodec } = await inspectVideo(file, output, { at, signal, motion: values.motion, width: number(values.width, "width"), step: values.step });
-      console.log([`${Number(duration.toFixed(3))} s`, dimensions, `${frames} frames`, `${Number((frames / duration).toFixed(3))} fps average`, audioCodec ? `${audioCodec} audio` : "no audio track"].filter(Boolean).join(", "));
-      for (const { file, times, steps } of files) {
-        const seconds = times.map(s => Number(s.toFixed(3)));
-        const shows = steps ? steps.map((ns, i) => `step${ns.length === 1 ? "" : "s"} ${ns.join(", ")} at ${seconds[i]} s`).join("; ") : `encoded frames at ${seconds.join(", ")} s`;
-        console.log(`${file} (${shows})`);
-      }
       return 0;
     }
 

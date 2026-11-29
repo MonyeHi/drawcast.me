@@ -8,7 +8,7 @@ import { check } from "../src/format/check.ts";
 import { axesImageKey, axesLayout } from "../src/shared/axes.ts";
 
 test("the browser timeline", async (t) => {
-  if (!await findBrowser(false, () => {})) return t.skip("requires an installed Chrome, Chromium or Edge");
+  if (!findBrowser()) return t.skip("requires an installed Chrome, Chromium or Edge");
   const root = path.join(import.meta.dirname, "..");
   const { outputFiles } = await build({
     absWorkingDir: root, entryPoints: ["src/player/compile.ts"], outfile: "timeline.js",
@@ -16,7 +16,7 @@ test("the browser timeline", async (t) => {
     define: { "process.env.NODE_ENV": '"production"', "process.env.IS_PREACT": '"false"' },
     loader: { ".woff2": "empty" },
   });
-  const browser = await launchBrowser(() => {});
+  const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
   await page.addScriptTag({ content: outputFiles.find((f) => f.path.endsWith(".js")).text });

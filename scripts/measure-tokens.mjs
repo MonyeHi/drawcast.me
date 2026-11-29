@@ -23,7 +23,7 @@ for (const file of process.argv.slice(2)) {
   const { script } = loaded;
   const narration = script.steps.map((s) => s.say ?? "").join(" ");
 
-  const player = await openPlayer(await playerRequest(loaded, undefined, script.captions ?? true), () => {});
+  const player = await openPlayer(await playerRequest(loaded, undefined, script.captions ?? true));
   let scene;
   try {
     const { duration } = await player.load(estimateNarration(script).steps);

@@ -61,7 +61,7 @@ test("a generated snapshot name cannot overwrite an image used by the script", a
 test("snapshots size and move inline SVG alongside a file with the same name as its id", async (t) => {
   if (!existsSync(path.join(import.meta.dirname, "../dist/player/index.html"))) return t.skip("requires the built player");
   const ffmpeg = findFfmpeg();
-  if (!ffmpeg || !await findBrowser(false, () => {})) return t.skip("requires a browser and ffmpeg");
+  if (!ffmpeg || !findBrowser()) return t.skip("requires a browser and ffmpeg");
   const dir = mkdtempSync(path.join(os.tmpdir(), "drawcast-inline-svg-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const svg = (fill) => `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><rect width="20" height="10" fill="${fill}"/></svg>`;
@@ -87,7 +87,7 @@ test("snapshots size and move inline SVG alongside a file with the same name as 
 test("viewBox-only inline SVG keeps both corners in a snapshot at its display size", async (t) => {
   if (!existsSync(path.join(import.meta.dirname, "../dist/player/index.html"))) return t.skip("requires the built player");
   const ffmpeg = findFfmpeg();
-  if (!ffmpeg || !await findBrowser(false, () => {})) return t.skip("requires a browser and ffmpeg");
+  if (!ffmpeg || !findBrowser()) return t.skip("requires a browser and ffmpeg");
   const dir = mkdtempSync(path.join(os.tmpdir(), "drawcast-viewbox-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const svg = (size = "") => `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="-10,20,40,30">
@@ -125,7 +125,7 @@ test("spoken scripts require a result and point to the export workflow", () => {
 
 test("a silent script renders through either encoder", async (t) => {
   if (!existsSync(path.join(import.meta.dirname, "../dist/player/index.html"))) return t.skip("requires the built player");
-  const browser = await findBrowser(false, () => {});
+  const browser = findBrowser();
   if (!browser || !findFfmpeg()) return t.skip("requires a browser and ffmpeg");
   const dir = mkdtempSync(path.join(os.tmpdir(), "drawcast-timings-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -152,11 +152,17 @@ test("a silent script renders through either encoder", async (t) => {
       assert.equal(pts * tick, i / 2, `${encoder} frame ${i}`);
       assert.equal(duration * tick, 1 / 2, `${encoder} frame ${i}`);
     }
+    // The silent second is still an AAC track that lasts as long as the timeline.
+    const sound = execFileSync(ffmpeg, ["-v", "error", "-i", output, "-map", "0:a:0", "-c", "copy", "-f", "framecrc", "-"], { encoding: "utf8" });
+    assert.match(sound, /^#codec_id 0: aac$/m, encoder);
+    const [, rate] = /^#tb 0: 1\/(\d+)$/m.exec(sound);
+    const heard = Math.max(...sound.split(/\r?\n/).filter((line) => /^0,/.test(line)).map((line) => line.split(",").map(Number)).map(([, , pts, length]) => (pts + length) / rate));
+    assert.ok(heard > 0 && frames.length / 2 - heard >= 0 && frames.length / 2 - heard < 0.5, `${encoder}: ${heard} s of audio for ${frames.length} frames`);
   }
 });
 
 test("interrupting a render preserves the previous MP4 and cleans up", { timeout: 20000 }, async (t) => {
-  const browser = await findBrowser(false, () => {});
+  const browser = findBrowser();
   if (!browser || !findFfmpeg()) return t.skip("requires browser and ffmpeg");
   const dir = mkdtempSync(path.join(os.tmpdir(), "drawcast-interrupt-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -168,7 +174,7 @@ test("interrupting a render preserves the previous MP4 and cleans up", { timeout
   const windows = process.platform === "win32";
   const preload = 'data:text/javascript,' + encodeURIComponent('process.once("message", (name) => { process.emit(name, name); process.disconnect(); });');
   const child = spawn(process.execPath, [...(windows ? ["--import", preload] : []), cli, "render", file, "-o", output], {
-    env: { ...process.env, DRAWCAST_HOME: dir, DRAWCAST_BROWSER: browser }, stdio: ["ignore", "ignore", "pipe", ...(windows ? ["ipc"] : [])],
+    env: { ...process.env, DRAWCAST_BROWSER: browser }, stdio: ["ignore", "ignore", "pipe", ...(windows ? ["ipc"] : [])],
   });
   t.after(() => { if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL"); });
   let stderr = "";
@@ -191,13 +197,23 @@ test("SIGTERM interrupts snapshots without publishing staged files", (t) => {
   const stop = 'const stop = () => process.platform === "win32" ? process.emit("SIGTERM", "SIGTERM") : process.kill(process.pid, "SIGTERM");';
   const output = path.join(dir, "existing.png");
   writeFileSync(output, "previous snapshot");
-  const hook = 'import {watch} from "node:fs"; const w = watch(process.env.DRAWCAST_HOME, {persistent: false}, (_event, file) => { if (file?.startsWith(".drawcast-")) { w.close(); stop(); } });';
+  const hook = 'import {watch} from "node:fs"; const w = watch(process.env.WATCH_DIR, {persistent: false}, (_event, file) => { if (file?.startsWith(".drawcast-")) { w.close(); stop(); } });';
   const args = ["snapshot", sample, "-o", output];
   const preload = "data:text/javascript," + encodeURIComponent(stop + hook);
-  const result = spawnSync(process.execPath, ["--import", preload, cli, ...args], { encoding: "utf8", timeout: 15000, killSignal: "SIGKILL", env: { ...process.env, DRAWCAST_HOME: dir } });
+  const result = spawnSync(process.execPath, ["--import", preload, cli, ...args], { encoding: "utf8", timeout: 15000, killSignal: "SIGKILL", env: { ...process.env, WATCH_DIR: dir } });
   assert.ifError(result.error);
   assert.equal(result.status, 143, result.stderr);
   assert.match(result.stderr, /Interrupted by SIGTERM/);
   assert.equal(readFileSync(output, "utf8"), "previous snapshot");
   assert.deepEqual(readdirSync(dir).filter((name) => name.startsWith(".drawcast-")), []);
+});
+
+test("removed commands say what replaced them", () => {
+  for (const [command, replacement] of [["inspect", /render now checks the MP4.*snapshot/], ["setup", /installed Chrome, Chromium or Edge/]]) {
+    const result = run(command, "anything");
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, new RegExp(`drawcast: ${command} was removed`));
+    assert.match(result.stderr, replacement);
+  }
+  assert.match(run("unknown").stderr, /Unknown command "unknown"/);
 });

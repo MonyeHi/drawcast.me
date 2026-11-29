@@ -4,7 +4,7 @@ import path from "node:path";
 import { sentences, tokens } from "../shared/text.ts";
 import type { Script, StepAudio } from "../shared/types.ts";
 import { type Narration, SAMPLE_RATE, SENTENCE_GAP, timeTokens } from "./timing.ts";
-import { readWav, readWavInfo, resample } from "./wav.ts";
+import { decodeAudio } from "./audio.ts";
 
 export function narrationRequest(script: Script) {
   const steps = script.steps.map((step, i) => ({
@@ -26,22 +26,8 @@ function frame(ms: unknown, field: string): number {
   return Math.round(ms * SAMPLE_RATE / 1000);
 }
 
-interface Recording {
-  frames: number;
-  samples?: Float32Array;
-}
-
-async function recording(file: string, withSamples: boolean): Promise<Recording> {
-  if (withSamples) {
-    const { samples } = resample(await readWav(file), SAMPLE_RATE);
-    return { frames: samples.length, samples };
-  }
-  const info = await readWavInfo(file);
-  return { frames: Math.floor(info.frames / (info.sampleRate / SAMPLE_RATE)) };
-}
-
 /** Assemble step-local timing from file-local positions on the same sample clock as the mixer. */
-export async function importNarration(script: Script, file: string, withSamples: boolean, signal?: AbortSignal): Promise<Narration & { inputs: string[] }> {
+export async function importNarration(script: Script, file: string, ffmpeg: string, signal?: AbortSignal): Promise<Narration & { inputs: string[] }> {
   const request = narrationRequest(script);
   let result: unknown;
   try {
@@ -65,7 +51,7 @@ export async function importNarration(script: Script, file: string, withSamples:
   }
   if (remaining.size) throw new Error("Missing narration for " + [...remaining].join(", "));
 
-  const sources = new Map<string, Recording>();
+  const sources = new Map<string, Float32Array>();
   const steps: Narration["steps"] = [];
   const clips: Narration["clips"] = [];
   for (const step of request.steps) {
@@ -80,20 +66,20 @@ export async function importNarration(script: Script, file: string, withSamples:
       const source = path.resolve(path.dirname(file), entry.audio);
       let sound = sources.get(source);
       if (!sound) {
-        sound = await recording(source, withSamples);
+        sound = (await decodeAudio(ffmpeg, source, SAMPLE_RATE, signal)).samples;
         sources.set(source, sound);
       }
       const ranged = entry.startMs !== undefined || entry.endMs !== undefined;
       const start = ranged ? frame(entry.startMs, sentence.id + ".startMs") : 0;
-      const end = ranged ? frame(entry.endMs, sentence.id + ".endMs") : sound.frames;
-      if (start >= end || end > sound.frames) throw new Error(sentence.id + " needs a nonempty range inside " + entry.audio);
+      const end = ranged ? frame(entry.endMs, sentence.id + ".endMs") : sound.length;
+      if (start >= end || end > sound.length) throw new Error(sentence.id + " needs a nonempty range inside " + entry.audio);
 
       // Adjacent ranges in one take preserve the actual audio between sentences, including breaths.
       const continuous = previous?.file === source && previous.ranged && ranged;
       const copyFrom = continuous ? previous!.end : start;
       if (copyFrom > start) throw new Error(sentence.id + " overlaps or precedes the previous sentence in " + entry.audio);
       if (previous && !continuous) length += Math.round(SENTENCE_GAP * SAMPLE_RATE);
-      if (sound.samples) parts.push({ at: length, samples: sound.samples.subarray(copyFrom, end) });
+      parts.push({ at: length, samples: sound.subarray(copyFrom, end) });
       const sentenceStart = length + start - copyFrom;
       length += end - copyFrom;
       const t0 = sentenceStart / SAMPLE_RATE;
@@ -119,7 +105,7 @@ export async function importNarration(script: Script, file: string, withSamples:
     }
     timing.duration = length / SAMPLE_RATE;
     steps.push(length ? timing : null);
-    const samples = withSamples && length ? new Float32Array(length) : null;
+    const samples = length ? new Float32Array(length) : null;
     if (samples) for (const part of parts) samples.set(part.samples, part.at);
     clips.push(samples ? { sampleRate: SAMPLE_RATE, samples } : null);
   }

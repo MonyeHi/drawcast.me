@@ -18,21 +18,21 @@ Agents can start directly with Node.js 22.12 or newer:
 npx --yes --prefer-online drawcast@latest guide
 ```
 
-Use the printed version for the rest of the task. The guide covers writing the script, preparing the narration, rendering, and inspecting the MP4. [Drawcast skill](skills/drawcast/SKILL.md)
+Use the printed version for the rest of the task. The guide covers writing the script, preparing the narration and rendering. [Drawcast skill](skills/drawcast/SKILL.md)
 
 ## How it works
 
 1. The agent writes a script with sentences to narrate and drawing cues tied to phrases. It can preview the layout before recording.
-2. Drawcast exports a JSON request. The agent generates the WAVs and writes a result JSON matching each sentence ID to its audio. One WAV per sentence is enough. Longer takes can include timestamps.
-3. Drawcast takes the script, result JSON and WAVs, calculates the timeline and writes the video.
+2. Drawcast exports a JSON request. The agent records the sentences in any audio format ffmpeg reads and writes a result JSON matching each sentence ID to its audio. One file per sentence is enough. Longer takes can include timestamps.
+3. Drawcast takes the script, result JSON and recordings, calculates the timeline, writes the video and checks it.
 
 ```sh
 drawcast narration export lesson.drawcast.json -o request.json
-# The agent uses your TTS tool to produce result.json and its WAVs.
+# The agent uses your TTS tool to produce result.json and its recordings.
 drawcast render lesson.drawcast.json --narration result.json -o lesson.mp4
 ```
 
-For a global CLI, run `npm install -g drawcast`. To keep the skill in your agent between sessions, run `npx -y skills add gaojude/drawcast -g -y`. Use `drawcast setup` to find a browser and ffmpeg. It downloads headless Chrome when needed. If ffmpeg is missing, install it or set `DRAWCAST_FFMPEG` to its executable.
+For a global CLI, run `npm install -g drawcast`. To keep the skill in your agent between sessions, run `npx -y skills add gaojude/drawcast -g -y`. Rendering uses an installed Chrome, Chromium or Edge, or the browser in `DRAWCAST_BROWSER`. The ffmpeg it needs comes with the package; set `DRAWCAST_FFMPEG` to use another.
 
 Read `drawcast guide` for authoring and `drawcast guide narration` for the TTS handoff. [Example scripts](examples) · [Format reference](docs/format.md) · [Contributing](CONTRIBUTING.md)
 

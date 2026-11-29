@@ -73,7 +73,7 @@ function png(dataUrl: string): Buffer {
 }
 
 /** Opens the page and loads the script's fonts and images into it, which needs no timing yet. With `video` in the request, the page also starts looking for its encoder. */
-export async function openPlayer(request: PrepareRequest, log: (line: string) => void, signal?: AbortSignal): Promise<Player> {
+export async function openPlayer(request: PrepareRequest, signal?: AbortSignal): Promise<Player> {
   signal?.throwIfAborted();
   const server = await servePlayer();
   let browser: Awaited<ReturnType<typeof launchBrowser>> | undefined;
@@ -85,7 +85,7 @@ export async function openPlayer(request: PrepareRequest, log: (line: string) =>
       await browser?.close();
     })());
   try {
-    browser = await launchBrowser(log, signal);
+    browser = await launchBrowser(signal);
     signal?.throwIfAborted();
     const page = await browser.newPage();
     const problems: string[] = [];

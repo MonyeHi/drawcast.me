@@ -55,6 +55,9 @@ test("installed skills leave authoring details to the CLI guide", () => {
   for (const detail of ["check", "snapshot", "render", "voice", "cover", "math"]) assert.doesNotMatch(body, new RegExp(`\\b${detail}\\b`), detail);
 });
 
-test("the plugin and the package have the same version", () => {
-  assert.equal(JSON.parse(read(".claude-plugin/plugin.json")).version, JSON.parse(read("package.json")).version);
+test("the plugin and the skill carry the package version", () => {
+  const { version } = JSON.parse(read("package.json"));
+  assert.equal(JSON.parse(read(".claude-plugin/plugin.json")).version, version);
+  // installed drawcast CLIs compare this with their own version before refreshing a copy of the skill
+  assert.match(read("skills/drawcast/SKILL.md"), new RegExp(`^metadata:\\n  version: "${version.replace(/\./g, "\\.")}"$`, "m"));
 });

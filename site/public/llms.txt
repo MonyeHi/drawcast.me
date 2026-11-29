@@ -4,14 +4,11 @@
 
 At the start of each drawcast.me task, use Node.js 22.12 or newer and run `npx --yes --prefer-online drawcast@latest guide`, even when Drawcast and its skill are already installed. The first line gives the release number. For the rest of the task, replace `drawcast` in the printed guide with `npx --yes drawcast@VERSION`, substituting that number. Follow this guide for authoring, rendering and inspecting the MP4.
 
-Keep existing installs current:
+Installs keep themselves current. Each run of Drawcast 1.1.0 or newer updates the installed Drawcast skill, and a global `drawcast` command switches to the latest release when it runs. A global install of 1.0.0 or older cannot update itself: if `drawcast --version` prints one of those, run `npm install --global drawcast@latest` once.
 
-- If `npm ls --global drawcast --depth=0` shows an older release, run `npm install --global drawcast@VERSION` with the same number.
-- For a skills.sh install from `gaojude/drawcast`, run `npx --yes skills@latest update drawcast --project --yes` or use `--global` for a user-level install. Update each scope where it is installed.
+Use the freshly printed guide in the current session even if the agent already loaded older skill text. If Drawcast reports that it could not update an installed skill, tell the user which copy remains outdated and continue.
 
-Use the freshly printed guide in the current session even if the agent already loaded older skill text. If an installed copy could not be updated, say which copy remains outdated and continue with the version selected for the task.
-
-Honor an explicitly requested version or development build and its own guide. Keep project dependency pins intact. Offline, use the available CLI's `guide` and tell the user which version ran and that freshness could not be verified.
+Honor an explicitly requested version or development build and its own guide, and set `DRAWCAST_NO_UPDATE=1` so that an installed CLI does not switch away from it. Project dependency pins are kept. Offline, use the available CLI's `guide` and tell the user which version ran and that freshness could not be verified.
 
 ## Instructions
 

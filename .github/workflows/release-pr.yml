@@ -33,9 +33,7 @@ jobs:
         run: |
           npm run changeset -- version
           npm install --package-lock-only --ignore-scripts
-          version=$(node -p "require('./package.json').version")
-          jq --arg version "$version" '.version = $version' .claude-plugin/plugin.json > "$RUNNER_TEMP/plugin.json"
-          mv "$RUNNER_TEMP/plugin.json" .claude-plugin/plugin.json
+          node scripts/sync-version.mjs
           npm run changeset -- --empty
       - if: steps.plan.outputs.release == 'true'
         uses: peter-evans/create-pull-request@v7

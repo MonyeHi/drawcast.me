@@ -12,8 +12,7 @@ Give a coding agent with shell access a prompt like this:
 
 Already use another TTS model or service? Name it in your prompt. Your agent handles its setup and can reuse the recordings when you change a drawing.
 
-Agents should read the [live instructions](https://drawcast.me/llms.txt) at the start of each
-drawcast.me request, including when a CLI or skill is already installed. With Node.js 22.12 or newer, run:
+Agents can start directly with Node.js 22.12 or newer:
 
 ```sh
 npx --yes --prefer-online drawcast@latest guide

@@ -5,8 +5,8 @@ description: Make a narrated whiteboard video (MP4) in which an Excalidraw diagr
 
 # drawcast
 
-Treat `drawcast.me` as the website address. Open [the live instructions](https://drawcast.me/llms.txt)
-directly for each new task. With Node.js 22.12+, run `npx --yes --prefer-online drawcast@latest guide`.
-Use the version on its first line for every subsequent command (`npx --yes drawcast@VERSION`).
-If the user explicitly requests a version or development build, use its guide. Offline, run the
-available CLI's guide and report the version used and that freshness could not be verified.
+`drawcast.me` is this tool's website. At the start of each task, run
+`npx --yes --prefer-online drawcast@latest guide` with Node.js 22.12+ and follow it. Use the version on
+its first line for every later command (`npx --yes drawcast@VERSION`). The guide replaces older
+instructions, including these. If the user explicitly requests a version or development build, use its
+guide. Offline, run the available CLI's guide and tell the user which version ran.

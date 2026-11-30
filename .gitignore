@@ -2,4 +2,3 @@ node_modules/
 dist/
 *.mp4
 *.tgz
-evaluations/run-*/tools.local.jsonl

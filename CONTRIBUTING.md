@@ -61,6 +61,9 @@ generated Markdown file. The **Require changeset** check runs on every pull requ
    version is already on npm. If it isn't, the job builds the tarball, publishes it with
    the `latest` dist-tag, and pushes the matching `v` tag. Pushes that don't change the
    version skip publishing. Confirm with `npm view drawcast dist-tags.latest`.
+3. The same job then creates the GitHub release for the `v` tag, titled `drawcast <version>`,
+   with that version's section of `CHANGELOG.md` as its notes. Any push to `main` creates the
+   release if it is still missing, so re-running the job after a failure is safe.
 
 If publishing fails because the token expired, replace the secret and use **Re-run failed jobs**
 on the merge's workflow run.

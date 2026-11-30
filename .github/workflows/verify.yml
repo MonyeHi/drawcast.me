@@ -57,6 +57,7 @@ jobs:
             echo "Skipping: $version is not a stable version."
             exit 0
           fi
+          echo "stable=$version" >> "$GITHUB_OUTPUT"
           if npm view "drawcast@$version" version > /dev/null 2>&1; then
             echo "Skipping: drawcast@$version is already on npm."
             exit 0
@@ -89,3 +90,28 @@ jobs:
             git tag "v$VERSION"
             git push origin "v$VERSION"
           fi
+      - name: Create the GitHub release
+        if: steps.release.outputs.stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.release.outputs.stable }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "Release v$VERSION already exists."
+            exit 0
+          fi
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::warning::Skipping the release: tag v$VERSION does not exist."
+            exit 0
+          fi
+          awk -v heading="## $VERSION" '
+            $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found && (started || NF) { started = 1; print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [[ ! -s "$RUNNER_TEMP/notes.md" ]]; then
+            echo "::error::CHANGELOG.md has no notes under the heading \"## $VERSION\"."
+            exit 1
+          fi
+          gh release create "v$VERSION" --verify-tag --title "drawcast $VERSION" --notes-file "$RUNNER_TEMP/notes.md"

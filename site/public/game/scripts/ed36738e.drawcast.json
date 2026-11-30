@@ -1,0 +1,206 @@
+{
+  "drawcast": 1,
+  "title": "Consistent hashing: who owns each key?",
+  "cover": 14,
+  "steps": [
+    {
+      "say": "Consistent hashing uses a ring, so a server change only moves cache keys on one arc.",
+      "do": [
+        {"at":0,"duration":0,"camera":{"x":-214,"y":36,"width":1088}},
+        {"at":"Consistent hashing","add":{"id":"ring-title","type":"text","x":330,"y":66,"text":"Consistent hashing","textAlign":"center","fontFamily":"normal","fontSize":40,"strokeColor":"#17324d"}},
+        {"at":"uses a ring","add":{
+          "id":"ring","type":"line","closed":true,"roughness":0,"strokeWidth":2,"strokeColor":"#8798aa",
+          "points":[
+            [330,176],[345,177],[361,179],[376,183],[390,188],[404,195],[418,203],[430,212],
+            [442,222],[452,234],[461,246],[469,260],[476,274],[481,288],[485,303],[487,319],
+            [488,334],[487,349],[485,365],[481,380],[476,394],[469,408],[461,422],[452,434],
+            [442,446],[430,456],[418,465],[404,473],[390,480],[376,485],[361,489],[345,491],
+            [330,492],[315,491],[299,489],[284,485],[270,480],[256,473],[242,465],[230,456],
+            [218,446],[208,434],[199,422],[191,408],[184,394],[179,380],[175,365],[173,349],
+            [172,334],[173,319],[175,303],[179,288],[184,274],[191,260],[199,246],[208,234],
+            [218,222],[230,212],[242,203],[256,195],[270,188],[284,183],[299,179],[315,177]
+          ]
+        }}
+      ]
+    },
+    {
+      "say": "The ring is the range of hash values, with the highest value wrapping back to zero.",
+      "do": [
+        {"at":"zero","enter":"none","add":[
+          {"id":"zero-tick","type":"line","points":[[227,211],[235,221]],"roughness":0,"strokeColor":"#8798aa"},
+          {"id":"zero","type":"text","x":218,"y":181,"text":"0","textAlign":"center","fontFamily":"code","fontSize":20,"strokeColor":"#53687b"}
+        ]}
+      ]
+    },
+    {
+      "say": "Hash each server ID to place the servers, then hash each key onto that same ring.",
+      "do": [
+        {"at":"servers","enter":"fade","duration":0.16,"add":[
+          {"id":"server-a","type":"rectangle","x":310,"y":156,"width":40,"height":40,"label":"A","fontFamily":"code","fontSize":22,"roughness":0,"strokeColor":"#19716b","backgroundColor":"#daf3ee"},
+          {"id":"server-b","type":"rectangle","x":447,"y":393,"width":40,"height":40,"label":"B","fontFamily":"code","fontSize":22,"roughness":0,"strokeColor":"#19716b","backgroundColor":"#daf3ee"},
+          {"id":"server-c","type":"rectangle","x":173,"y":393,"width":40,"height":40,"label":"C","fontFamily":"code","fontSize":22,"roughness":0,"strokeColor":"#19716b","backgroundColor":"#daf3ee"}
+        ]},
+        {"at":"each key","enter":"none","add":[
+          {"id":"key-1","type":"ellipse","x":395,"y":186,"width":14,"height":14,"roughness":0,"strokeColor":"#17324d","backgroundColor":"#17324d"},
+          {"id":"key-2","type":"ellipse","x":455,"y":241,"width":14,"height":14,"roughness":0,"strokeColor":"#17324d","backgroundColor":"#17324d"},
+          {"id":"key-3","type":"ellipse","x":476,"y":368,"width":14,"height":14,"roughness":0,"strokeColor":"#17324d","backgroundColor":"#17324d"},
+          {"id":"key-4","type":"ellipse","x":301,"y":483,"width":14,"height":14,"roughness":0,"strokeColor":"#17324d","backgroundColor":"#17324d"},
+          {"id":"key-5","type":"ellipse","x":174,"y":276,"width":14,"height":14,"roughness":0,"strokeColor":"#17324d","backgroundColor":"#17324d"},
+          {"id":"key-1-label","type":"text","x":427,"y":161,"text":"k1","fontFamily":"code","fontSize":20,"strokeColor":"#17324d"},
+          {"id":"key-2-label","type":"text","x":484,"y":222,"text":"k2","fontFamily":"code","fontSize":20,"strokeColor":"#17324d"}
+        ]}
+      ]
+    },
+    {
+      "say": "For a key, walk clockwise and stop at the first server you meet.",
+      "do": [
+        {"at":"a key","point":"key-1"},
+        {"at":"walk clockwise","duration":0.8,"add":{
+          "id":"lookup","type":"arrow","from":"key-1","to":"server-b","via":[[423,227],[447,256],[462,288],[470,323],[468,359],[459,383]],"rounded":true,"endArrowhead":"triangle","roughness":0,"strokeWidth":2,"strokeColor":"#19716b"
+        }},
+        {"at":"first server","enter":"fade","add":{"id":"lookup-rule","type":"text","x":321,"y":305,"text":"Clockwise to\nthe first server","textAlign":"center","fontFamily":"normal","fontSize":24,"strokeColor":"#53687b"}}
+      ]
+    },
+    {
+      "say": "This key belongs to server B.",
+      "do": [
+        {"at":"belongs","duration":0.85,"send":{"along":"lookup","color":"teal"}},
+        {"at":"B","pulse":"server-b"}
+      ]
+    },
+    {
+      "say": "Add server D between A and B.",
+      "do": [
+        {"at":"Add","duration":0.2,"remove":"lookup"},
+        {"at":"server D","enter":"fade","add":{"id":"server-d","type":"rectangle","x":468,"y":314,"width":40,"height":40,"label":"D","fontFamily":"code","fontSize":22,"roughness":0,"strokeColor":"#19716b","backgroundColor":"#daf3ee"}}
+      ]
+    },
+    {
+      "say": "Only keys on the clockwise arc from A to D meet D first, so those keys move from B to D.",
+      "do": [
+        {"at":"arc from A to D","duration":0.7,"add":{
+          "id":"changed-arc","type":"line","points":[[355,190],[368,193],[380,197],[392,202],[403,208],[414,215],[424,223],[433,232],[442,241],[450,251],[457,262],[463,273],[468,285],[471,297],[474,309]],"rounded":true,"roughness":0,"strokeWidth":4,"strokeColor":"#b85519"
+        }},
+        {"at":"meet D first","duration":0.2,"update":[
+          {"id":["key-1","key-2"],"strokeColor":"#b85519","backgroundColor":"#b85519"},
+          {"id":["key-1-label","key-2-label"],"strokeColor":"#a34410"}
+        ]},
+        {"at":"meet D first","duration":0.6,"add":{
+          "id":"lookup-d","type":"arrow","from":"key-1","to":"server-d","via":[[415,230],[436,262],[449,297]],"rounded":true,"endArrowhead":"triangle","roughness":0,"strokeWidth":2,"strokeColor":"#19716b"
+        }},
+        {"at":"move from B to D","enter":"fade","add":{"id":"ring-result","type":"text","x":330,"y":512,"text":"k1, k2   B → D","textAlign":"center","fontFamily":"code","fontSize":29,"strokeColor":"#a34410"}}
+      ]
+    },
+    {
+      "say": "Remove D and those keys continue clockwise to B.",
+      "do": [
+        {"at":"Remove D","duration":0,"update":{"id":"server-d","strokeStyle":"dashed","strokeColor":"#8798aa","backgroundColor":"#ffffff","opacity":65}},
+        {"at":"Remove D","duration":0.2,"remove":"lookup-d"},
+        {"at":"continue clockwise","duration":0.75,"add":{
+          "id":"lookup-back","type":"arrow","from":"key-1","to":"server-b","via":[[415,230],[436,262],[449,297],[455,329],[455,362],[452,382]],"rounded":true,"endArrowhead":"triangle","roughness":0,"strokeWidth":2,"strokeColor":"#19716b"
+        }},
+        {"at":"to B","duration":0,"update":{"id":"ring-result","text":"k1, k2   D → B"}},
+        {"at":"to B","pulse":"server-b"}
+      ]
+    },
+    {
+      "say": "Every other key still meets the same first server.",
+      "do": [
+        {"at":"Every other key","pulse":["key-3","key-4","key-5"]}
+      ],
+      "pause":0.45
+    },
+    {
+      "say": "With hash modulo the server count, adding a fourth server changes the divisor for every key.",
+      "do": [
+        {"at":"hash modulo","duration":0.7,"camera":"reset"},
+        {"at":"hash modulo","duration":0.2,"remove":"lookup-back"},
+        {"at":"hash modulo","enter":"none","add":[
+          {"id":"divider","type":"line","points":[[611,69],[611,573]],"roughness":0,"strokeWidth":1,"strokeColor":"#c7d1da"},
+          {"id":"mod-title","type":"text","x":936,"y":66,"text":"Hash modulo N","textAlign":"center","fontFamily":"normal","fontSize":40,"strokeColor":"#17324d"},
+          {"id":"mod-rule","type":"text","x":936,"y":144,"text":"hash(key) % N","textAlign":"center","fontFamily":"code","fontSize":27,"strokeColor":"#53687b"},
+          {"id":"hash-label","type":"text","x":647,"y":245,"text":"Hash","fontFamily":"normal","fontSize":22,"strokeColor":"#53687b"},
+          {"id":"table-rule","type":"line","points":[[647,284],[1206,284]],"roughness":0,"strokeWidth":1,"strokeColor":"#c7d1da"},
+          {"id":"mod-three-label","type":"text","x":647,"y":309,"text":"mod 3","fontFamily":"code","fontSize":22,"strokeColor":"#17324d"},
+          {"id":"hash-0","type":"text","x":746,"y":245,"text":"0","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-1","type":"text","x":786,"y":245,"text":"1","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-2","type":"text","x":826,"y":245,"text":"2","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-3","type":"text","x":866,"y":245,"text":"3","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-4","type":"text","x":906,"y":245,"text":"4","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-5","type":"text","x":946,"y":245,"text":"5","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-6","type":"text","x":986,"y":245,"text":"6","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-7","type":"text","x":1026,"y":245,"text":"7","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-8","type":"text","x":1066,"y":245,"text":"8","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-9","type":"text","x":1106,"y":245,"text":"9","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-10","type":"text","x":1146,"y":245,"text":"10","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"hash-11","type":"text","x":1186,"y":245,"text":"11","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#53687b"},
+          {"id":"mod-three-0","type":"text","x":746,"y":309,"text":"0","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-1","type":"text","x":786,"y":309,"text":"1","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-2","type":"text","x":826,"y":309,"text":"2","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-3","type":"text","x":866,"y":309,"text":"0","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-4","type":"text","x":906,"y":309,"text":"1","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-5","type":"text","x":946,"y":309,"text":"2","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-6","type":"text","x":986,"y":309,"text":"0","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-7","type":"text","x":1026,"y":309,"text":"1","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-8","type":"text","x":1066,"y":309,"text":"2","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-9","type":"text","x":1106,"y":309,"text":"0","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-10","type":"text","x":1146,"y":309,"text":"1","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-three-11","type":"text","x":1186,"y":309,"text":"2","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"}
+        ]},
+        {"at":"adding a fourth server","duration":0,"update":[
+          {"id":"server-d","strokeStyle":"solid","strokeColor":"#19716b","backgroundColor":"#daf3ee","opacity":100},
+          {"id":"ring-result","text":"k1, k2   B → D"}
+        ]},
+        {"at":"changes the divisor","enter":"none","add":[
+          {"id":"mod-four-label","type":"text","x":647,"y":376,"text":"mod 4","fontFamily":"code","fontSize":22,"strokeColor":"#17324d"},
+          {"id":"mod-four-0","type":"text","x":746,"y":376,"text":"0","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-1","type":"text","x":786,"y":376,"text":"1","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-2","type":"text","x":826,"y":376,"text":"2","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-3","type":"text","x":866,"y":376,"text":"3","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-4","type":"text","x":906,"y":376,"text":"0","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-5","type":"text","x":946,"y":376,"text":"1","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-6","type":"text","x":986,"y":376,"text":"2","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-7","type":"text","x":1026,"y":376,"text":"3","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-8","type":"text","x":1066,"y":376,"text":"0","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-9","type":"text","x":1106,"y":376,"text":"1","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-10","type":"text","x":1146,"y":376,"text":"2","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"},
+          {"id":"mod-four-11","type":"text","x":1186,"y":376,"text":"3","textAlign":"center","fontFamily":"code","fontSize":24,"strokeColor":"#17324d"}
+        ]}
+      ]
+    },
+    {
+      "say": "Take hash three. The remainder is zero with three servers, and three with four.",
+      "do": [
+        {"at":"hash three","point":"hash-3"},
+        {"at":"zero","pulse":"mod-three-3"},
+        {"at":"and three","pulse":"mod-four-3"}
+      ]
+    },
+    {
+      "say": "For these twelve hash values, nine change their server index.",
+      "do": [
+        {"at":"nine change","duration":0,"update":{
+          "id":["mod-three-3","mod-four-3","mod-three-4","mod-four-4","mod-three-5","mod-four-5","mod-three-6","mod-four-6","mod-three-7","mod-four-7","mod-three-8","mod-four-8","mod-three-9","mod-four-9","mod-three-10","mod-four-10","mod-three-11","mod-four-11"],"strokeColor":"#a34410"
+        }},
+        {"at":"nine change","duration":0.5,"add":{
+          "id":"changed-indices","type":"line","points":[[850,416],[850,428],[1202,428],[1202,416]],"roughness":0,"strokeWidth":3,"strokeColor":"#b85519"
+        }},
+        {"at":"nine change","enter":"fade","add":{"id":"mod-result","type":"text","x":1025,"y":454,"text":"9 of 12 move","textAlign":"center","fontFamily":"normal","fontSize":28,"strokeColor":"#a34410"}}
+      ]
+    },
+    {
+      "say": "That pattern repeats every twelve hash values, so with evenly spread hashes, about three quarters of the keys move.",
+      "do": [
+        {"at":"three quarters","duration":0,"update":{"id":"mod-result","text":"9 of 12 move (75%)"}}
+      ]
+    },
+    {
+      "say": "On a balanced ring, that one arc is roughly one server's share. Here it covers a quarter of the ring, so about a quarter of evenly spread keys move.",
+      "do": [
+        {"at":"one arc","pulse":"changed-arc"},
+        {"at":"a quarter of evenly spread keys","enter":"fade","add":{"id":"ring-share","type":"text","x":330,"y":555,"text":"About 25% move","textAlign":"center","fontFamily":"normal","fontSize":25,"strokeColor":"#a34410"}}
+      ],
+      "pause":1
+    }
+  ]
+}

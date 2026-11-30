@@ -1,0 +1,2378 @@
+{
+ "drawcast": 1,
+ "title": "Consistent hashing: why one server moves so few keys",
+ "cover": 8,
+ "steps": [
+  {
+   "say": "Add one cache server, and hash mod N moves most keys. Consistent hashing moves only a few.",
+   "do": [
+    {
+     "at": "Add",
+     "duration": 0.3,
+     "add": {
+      "id": "div",
+      "type": "line",
+      "points": [
+       [
+        622,
+        30
+       ],
+       [
+        622,
+        600
+       ]
+      ],
+      "strokeColor": "#ced4da",
+      "strokeStyle": "dashed",
+      "roughness": 0
+     }
+    },
+    {
+     "at": "one cache server",
+     "duration": 0.5,
+     "add": {
+      "id": "plusL",
+      "type": "ellipse",
+      "x": 267.0,
+      "y": 150,
+      "width": 84,
+      "height": 84,
+      "label": "+1",
+      "fontSize": 28,
+      "color": "violet"
+     }
+    },
+    {
+     "at": "one cache server",
+     "duration": 0.5,
+     "add": {
+      "id": "plusR",
+      "type": "ellipse",
+      "x": 893,
+      "y": 150,
+      "width": 84,
+      "height": 84,
+      "label": "+1",
+      "fontSize": 28,
+      "color": "violet"
+     }
+    },
+    {
+     "at": "hash mod N",
+     "enter": "fade",
+     "duration": 0.04,
+     "add": [
+      {
+       "id": "pL0",
+       "type": "rectangle",
+       "x": 91.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL1",
+       "type": "rectangle",
+       "x": 167.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL2",
+       "type": "rectangle",
+       "x": 243.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL3",
+       "type": "rectangle",
+       "x": 319.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL4",
+       "type": "rectangle",
+       "x": 395.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL5",
+       "type": "rectangle",
+       "x": 471.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL6",
+       "type": "rectangle",
+       "x": 91.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL7",
+       "type": "rectangle",
+       "x": 167.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL8",
+       "type": "rectangle",
+       "x": 243.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL9",
+       "type": "rectangle",
+       "x": 319.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL10",
+       "type": "rectangle",
+       "x": 395.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pL11",
+       "type": "rectangle",
+       "x": 471.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      }
+     ]
+    },
+    {
+     "at": "hash mod N",
+     "duration": 0.6,
+     "add": {
+      "id": "tl",
+      "type": "text",
+      "x": 309.0,
+      "y": 26,
+      "text": "hash(key) mod N",
+      "fontFamily": "code",
+      "fontSize": 28,
+      "textAlign": "center"
+     }
+    },
+    {
+     "at": "most",
+     "duration": 0.4,
+     "update": {
+      "id": [
+       "pL0",
+       "pL2",
+       "pL3",
+       "pL4",
+       "pL6",
+       "pL7",
+       "pL8",
+       "pL10",
+       "pL11"
+      ],
+      "strokeColor": "#c92a2a",
+      "strokeWidth": 4
+     }
+    },
+    {
+     "at": "most",
+     "duration": 0.6,
+     "add": {
+      "id": "cl",
+      "type": "text",
+      "x": 309.0,
+      "y": 70,
+      "text": "most keys move",
+      "fontSize": 32,
+      "textAlign": "center",
+      "strokeColor": "#c92a2a"
+     }
+    },
+    {
+     "at": "Consistent",
+     "enter": "fade",
+     "duration": 0.04,
+     "add": [
+      {
+       "id": "pR0",
+       "type": "rectangle",
+       "x": 717.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR1",
+       "type": "rectangle",
+       "x": 793.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR2",
+       "type": "rectangle",
+       "x": 869.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR3",
+       "type": "rectangle",
+       "x": 945.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR4",
+       "type": "rectangle",
+       "x": 1021.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR5",
+       "type": "rectangle",
+       "x": 1097.0,
+       "y": 290,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR6",
+       "type": "rectangle",
+       "x": 717.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR7",
+       "type": "rectangle",
+       "x": 793.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR8",
+       "type": "rectangle",
+       "x": 869.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR9",
+       "type": "rectangle",
+       "x": 945.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR10",
+       "type": "rectangle",
+       "x": 1021.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      },
+      {
+       "id": "pR11",
+       "type": "rectangle",
+       "x": 1097.0,
+       "y": 358,
+       "width": 56,
+       "height": 46,
+       "color": "gray"
+      }
+     ]
+    },
+    {
+     "at": "Consistent",
+     "duration": 0.6,
+     "add": {
+      "id": "tr",
+      "type": "text",
+      "x": 935,
+      "y": 26,
+      "text": "consistent hashing",
+      "fontFamily": "code",
+      "fontSize": 28,
+      "textAlign": "center"
+     }
+    },
+    {
+     "at": "only a few",
+     "duration": 0.4,
+     "update": {
+      "id": [
+       "pR2",
+       "pR3",
+       "pR4"
+      ],
+      "strokeColor": "#c92a2a",
+      "strokeWidth": 4
+     }
+    },
+    {
+     "at": "only a few",
+     "duration": 0.6,
+     "add": {
+      "id": "cr",
+      "type": "text",
+      "x": 935,
+      "y": 70,
+      "text": "a few keys move",
+      "fontSize": 32,
+      "textAlign": "center",
+      "strokeColor": "#c92a2a"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Here are 12 keys, labeled by hash. With servers A, B and C, hash mod 3 picks the server: 40 mod 3 is 1, so B.",
+   "do": [
+    {
+     "at": "Here",
+     "duration": 0.3,
+     "remove": [
+      "pL0",
+      "pL1",
+      "pL2",
+      "pL3",
+      "pL4",
+      "pL5",
+      "pL6",
+      "pL7",
+      "pL8",
+      "pL9",
+      "pL10",
+      "pL11",
+      "pR0",
+      "pR1",
+      "pR2",
+      "pR3",
+      "pR4",
+      "pR5",
+      "pR6",
+      "pR7",
+      "pR8",
+      "pR9",
+      "pR10",
+      "pR11",
+      "plusL",
+      "plusR"
+     ]
+    },
+    {
+     "at": "12 keys",
+     "enter": "fade",
+     "duration": 0.1,
+     "add": [
+      {
+       "id": "m3",
+       "type": "rectangle",
+       "x": 127.0,
+       "y": 508,
+       "width": 44,
+       "height": 38,
+       "label": "3",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m14",
+       "type": "rectangle",
+       "x": 191.0,
+       "y": 508,
+       "width": 44,
+       "height": 38,
+       "label": "14",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m19",
+       "type": "rectangle",
+       "x": 255.0,
+       "y": 508,
+       "width": 44,
+       "height": 38,
+       "label": "19",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m24",
+       "type": "rectangle",
+       "x": 319.0,
+       "y": 508,
+       "width": 44,
+       "height": 38,
+       "label": "24",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m35",
+       "type": "rectangle",
+       "x": 383.0,
+       "y": 508,
+       "width": 44,
+       "height": 38,
+       "label": "35",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m40",
+       "type": "rectangle",
+       "x": 447.0,
+       "y": 508,
+       "width": 44,
+       "height": 38,
+       "label": "40",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m45",
+       "type": "rectangle",
+       "x": 127.0,
+       "y": 560,
+       "width": 44,
+       "height": 38,
+       "label": "45",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m65",
+       "type": "rectangle",
+       "x": 191.0,
+       "y": 560,
+       "width": 44,
+       "height": 38,
+       "label": "65",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m70",
+       "type": "rectangle",
+       "x": 255.0,
+       "y": 560,
+       "width": 44,
+       "height": 38,
+       "label": "70",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m78",
+       "type": "rectangle",
+       "x": 319.0,
+       "y": 560,
+       "width": 44,
+       "height": 38,
+       "label": "78",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m92",
+       "type": "rectangle",
+       "x": 383.0,
+       "y": 560,
+       "width": 44,
+       "height": 38,
+       "label": "92",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "m97",
+       "type": "rectangle",
+       "x": 447.0,
+       "y": 560,
+       "width": 44,
+       "height": 38,
+       "label": "97",
+       "fontSize": 20,
+       "color": "gray"
+      }
+     ]
+    },
+    {
+     "at": "A, B and C",
+     "duration": 0.12,
+     "enter": "fade",
+     "add": [
+      {
+       "id": "hA",
+       "type": "ellipse",
+       "x": 69.0,
+       "y": 122,
+       "width": 54,
+       "height": 54,
+       "label": "A",
+       "fontSize": 22,
+       "color": "blue"
+      },
+      {
+       "id": "binA",
+       "type": "rectangle",
+       "x": 40,
+       "y": 186,
+       "width": 112,
+       "height": 284,
+       "strokeColor": "#adb5bd",
+       "roughness": 0
+      },
+      {
+       "id": "remA",
+       "type": "text",
+       "x": 96.0,
+       "y": 478,
+       "text": "remainder 0",
+       "fontSize": 20,
+       "textAlign": "center"
+      },
+      {
+       "id": "hB",
+       "type": "ellipse",
+       "x": 211.0,
+       "y": 122,
+       "width": 54,
+       "height": 54,
+       "label": "B",
+       "fontSize": 22,
+       "color": "yellow",
+       "strokeColor": "#995200"
+      },
+      {
+       "id": "binB",
+       "type": "rectangle",
+       "x": 182,
+       "y": 186,
+       "width": 112,
+       "height": 284,
+       "strokeColor": "#adb5bd",
+       "roughness": 0
+      },
+      {
+       "id": "remB",
+       "type": "text",
+       "x": 238.0,
+       "y": 478,
+       "text": "remainder 1",
+       "fontSize": 20,
+       "textAlign": "center"
+      },
+      {
+       "id": "hC",
+       "type": "ellipse",
+       "x": 353.0,
+       "y": 122,
+       "width": 54,
+       "height": 54,
+       "label": "C",
+       "fontSize": 22,
+       "color": "green"
+      },
+      {
+       "id": "binC",
+       "type": "rectangle",
+       "x": 324,
+       "y": 186,
+       "width": 112,
+       "height": 284,
+       "strokeColor": "#adb5bd",
+       "roughness": 0
+      },
+      {
+       "id": "remC",
+       "type": "text",
+       "x": 380.0,
+       "y": 478,
+       "text": "remainder 2",
+       "fontSize": 20,
+       "textAlign": "center"
+      }
+     ]
+    },
+    {
+     "at": "mod 3",
+     "duration": 0.3,
+     "update": {
+      "id": "tl",
+      "text": "hash(key) mod 3"
+     }
+    },
+    {
+     "at": "picks",
+     "duration": 1.2,
+     "update": [
+      {
+       "id": "m3",
+       "x": 74.0,
+       "y": 254,
+       "color": "blue"
+      },
+      {
+       "id": "m14",
+       "x": 358.0,
+       "y": 200,
+       "color": "green"
+      },
+      {
+       "id": "m19",
+       "x": 216.0,
+       "y": 254,
+       "color": "yellow",
+       "strokeColor": "#995200"
+      },
+      {
+       "id": "m24",
+       "x": 74.0,
+       "y": 200,
+       "color": "blue"
+      },
+      {
+       "id": "m35",
+       "x": 358.0,
+       "y": 254,
+       "color": "green"
+      },
+      {
+       "id": "m40",
+       "x": 216.0,
+       "y": 308,
+       "color": "yellow",
+       "strokeColor": "#995200"
+      },
+      {
+       "id": "m45",
+       "x": 74.0,
+       "y": 308,
+       "color": "blue"
+      },
+      {
+       "id": "m65",
+       "x": 358.0,
+       "y": 308,
+       "color": "green"
+      },
+      {
+       "id": "m70",
+       "x": 216.0,
+       "y": 362,
+       "color": "yellow",
+       "strokeColor": "#995200"
+      },
+      {
+       "id": "m78",
+       "x": 74.0,
+       "y": 362,
+       "color": "blue"
+      },
+      {
+       "id": "m92",
+       "x": 358.0,
+       "y": 362,
+       "color": "green"
+      },
+      {
+       "id": "m97",
+       "x": 216.0,
+       "y": 200,
+       "color": "yellow",
+       "strokeColor": "#995200"
+      }
+     ]
+    },
+    {
+     "at": "40 mod 3",
+     "add": {
+      "id": "calc",
+      "type": "text",
+      "x": 309.0,
+      "y": 532,
+      "text": "40 mod 3 = 1, so B",
+      "fontFamily": "code",
+      "fontSize": 24,
+      "textAlign": "center"
+     }
+    },
+    {
+     "at": "so B",
+     "point": "m40"
+    }
+   ]
+  },
+  {
+   "say": "Add D, and N becomes 4, so remainders change: 40 mod 4 is 0, so 40 jumps to A. In all, 9 keys move, each a cache miss. Only 3 go to D; the rest shuffle between old servers.",
+   "do": [
+    {
+     "at": "D",
+     "duration": 0.3,
+     "add": [
+      {
+       "id": "hD",
+       "type": "ellipse",
+       "x": 495.0,
+       "y": 122,
+       "width": 54,
+       "height": 54,
+       "label": "D",
+       "fontSize": 22,
+       "color": "violet"
+      },
+      {
+       "id": "binD",
+       "type": "rectangle",
+       "x": 466,
+       "y": 186,
+       "width": 112,
+       "height": 284,
+       "strokeColor": "#adb5bd",
+       "roughness": 0
+      },
+      {
+       "id": "remD",
+       "type": "text",
+       "x": 522.0,
+       "y": 478,
+       "text": "remainder 3",
+       "fontSize": 20,
+       "textAlign": "center"
+      }
+     ]
+    },
+    {
+     "at": "N becomes 4",
+     "duration": 0.3,
+     "update": {
+      "id": "tl",
+      "text": "hash(key) mod 4"
+     }
+    },
+    {
+     "at": "40 mod 4",
+     "duration": 0.3,
+     "update": {
+      "id": "calc",
+      "text": "40 mod 4 = 0, so A"
+     }
+    },
+    {
+     "at": "jumps",
+     "duration": 1,
+     "update": {
+      "id": "m40",
+      "x": 74.0,
+      "y": 416,
+      "color": "blue",
+      "strokeColor": "#c92a2a",
+      "strokeWidth": 4
+     }
+    },
+    {
+     "at": "9 keys",
+     "duration": 1.2,
+     "update": [
+      {
+       "id": "m3",
+       "x": 500.0,
+       "y": 200,
+       "color": "violet",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "m19",
+       "x": 500.0,
+       "y": 254,
+       "color": "violet",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "m35",
+       "x": 500.0,
+       "y": 308,
+       "color": "violet",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "m40",
+       "x": 74.0,
+       "y": 254,
+       "color": "blue",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "m45",
+       "x": 216.0,
+       "y": 254,
+       "color": "yellow",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "m65",
+       "x": 216.0,
+       "y": 308,
+       "color": "yellow",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "m70",
+       "x": 358.0,
+       "y": 254,
+       "color": "green",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "m78",
+       "x": 358.0,
+       "y": 308,
+       "color": "green",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "m92",
+       "x": 74.0,
+       "y": 308,
+       "color": "blue",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      }
+     ]
+    },
+    {
+     "at": "cache miss",
+     "duration": 0.4,
+     "update": {
+      "id": "cl",
+      "text": "9 of 12 keys move"
+     }
+    },
+    {
+     "at": "3 go to D",
+     "pulse": [
+      "m3",
+      "m19",
+      "m35"
+     ]
+    },
+    {
+     "at": "shuffle",
+     "pulse": [
+      "m40",
+      "m45",
+      "m65",
+      "m70",
+      "m78",
+      "m92"
+     ]
+    }
+   ]
+  },
+  {
+   "say": "Consistent hashing drops N. It bends the hash range into a ring, with each key at its hash. Servers A, B and C are hashed onto it too.",
+   "do": [
+    {
+     "at": "drops N",
+     "update": {
+      "id": [
+       "m3",
+       "m14",
+       "m19",
+       "m24",
+       "m35",
+       "m40",
+       "m45",
+       "m65",
+       "m70",
+       "m78",
+       "m92",
+       "m97",
+       "hA",
+       "binA",
+       "remA",
+       "hB",
+       "binB",
+       "remB",
+       "hC",
+       "binC",
+       "remC",
+       "hD",
+       "binD",
+       "remD",
+       "calc",
+       "cl"
+      ],
+      "opacity": 30
+     }
+    },
+    {
+     "at": "ring",
+     "duration": 0.25,
+     "add": [
+      {
+       "id": "segA3",
+       "type": "line",
+       "points": [
+        [
+         935.0,
+         174.0
+        ],
+        [
+         946.9,
+         174.4
+        ],
+        [
+         958.8,
+         175.5
+        ],
+        [
+         970.6,
+         177.4
+        ],
+        [
+         982.3,
+         180.0
+        ],
+        [
+         993.7,
+         183.3
+        ],
+        [
+         1004.9,
+         187.3
+        ],
+        [
+         1015.9,
+         192.1
+        ],
+        [
+         1026.5,
+         197.5
+        ]
+       ],
+       "rounded": true,
+       "strokeColor": "#adb5bd",
+       "strokeWidth": 10,
+       "roughness": 0
+      },
+      {
+       "id": "segB",
+       "type": "line",
+       "points": [
+        [
+         1026.5,
+         197.5
+        ],
+        [
+         1036.8,
+         203.6
+        ],
+        [
+         1046.7,
+         210.3
+        ],
+        [
+         1056.1,
+         217.6
+        ],
+        [
+         1065.1,
+         225.5
+        ],
+        [
+         1073.5,
+         233.9
+        ],
+        [
+         1081.4,
+         242.9
+        ],
+        [
+         1088.7,
+         252.3
+        ],
+        [
+         1095.4,
+         262.2
+        ],
+        [
+         1101.5,
+         272.5
+        ],
+        [
+         1106.9,
+         283.1
+        ],
+        [
+         1111.7,
+         294.1
+        ],
+        [
+         1115.7,
+         305.3
+        ],
+        [
+         1119.0,
+         316.7
+        ],
+        [
+         1121.6,
+         328.4
+        ],
+        [
+         1123.5,
+         340.2
+        ],
+        [
+         1124.6,
+         352.1
+        ],
+        [
+         1125.0,
+         364.0
+        ],
+        [
+         1124.6,
+         375.9
+        ],
+        [
+         1123.5,
+         387.8
+        ],
+        [
+         1121.6,
+         399.6
+        ],
+        [
+         1119.0,
+         411.3
+        ],
+        [
+         1115.7,
+         422.7
+        ]
+       ],
+       "rounded": true,
+       "strokeColor": "#adb5bd",
+       "strokeWidth": 10,
+       "roughness": 0
+      },
+      {
+       "id": "segC",
+       "type": "line",
+       "points": [
+        [
+         1115.7,
+         422.7
+        ],
+        [
+         1111.7,
+         433.9
+        ],
+        [
+         1106.9,
+         444.9
+        ],
+        [
+         1101.5,
+         455.5
+        ],
+        [
+         1095.4,
+         465.8
+        ],
+        [
+         1088.7,
+         475.7
+        ],
+        [
+         1081.4,
+         485.1
+        ],
+        [
+         1073.5,
+         494.1
+        ],
+        [
+         1065.1,
+         502.5
+        ],
+        [
+         1056.1,
+         510.4
+        ],
+        [
+         1046.7,
+         517.7
+        ],
+        [
+         1036.8,
+         524.4
+        ],
+        [
+         1026.5,
+         530.5
+        ],
+        [
+         1015.9,
+         535.9
+        ],
+        [
+         1004.9,
+         540.7
+        ],
+        [
+         993.7,
+         544.7
+        ],
+        [
+         982.3,
+         548.0
+        ],
+        [
+         970.6,
+         550.6
+        ],
+        [
+         958.8,
+         552.5
+        ],
+        [
+         946.9,
+         553.6
+        ],
+        [
+         935.0,
+         554.0
+        ],
+        [
+         923.1,
+         553.6
+        ],
+        [
+         911.2,
+         552.5
+        ],
+        [
+         899.4,
+         550.6
+        ],
+        [
+         887.7,
+         548.0
+        ],
+        [
+         876.3,
+         544.7
+        ],
+        [
+         865.1,
+         540.7
+        ],
+        [
+         854.1,
+         535.9
+        ],
+        [
+         843.5,
+         530.5
+        ]
+       ],
+       "rounded": true,
+       "strokeColor": "#adb5bd",
+       "strokeWidth": 10,
+       "roughness": 0
+      },
+      {
+       "id": "segA1",
+       "type": "line",
+       "points": [
+        [
+         843.5,
+         530.5
+        ],
+        [
+         833.2,
+         524.4
+        ],
+        [
+         823.3,
+         517.7
+        ],
+        [
+         813.9,
+         510.4
+        ],
+        [
+         804.9,
+         502.5
+        ],
+        [
+         796.5,
+         494.1
+        ],
+        [
+         788.6,
+         485.1
+        ],
+        [
+         781.3,
+         475.7
+        ],
+        [
+         774.6,
+         465.8
+        ],
+        [
+         768.5,
+         455.5
+        ],
+        [
+         763.1,
+         444.9
+        ],
+        [
+         758.3,
+         433.9
+        ],
+        [
+         754.3,
+         422.7
+        ],
+        [
+         751.0,
+         411.3
+        ],
+        [
+         748.4,
+         399.6
+        ],
+        [
+         746.5,
+         387.8
+        ],
+        [
+         745.4,
+         375.9
+        ],
+        [
+         745.0,
+         364.0
+        ],
+        [
+         745.4,
+         352.1
+        ],
+        [
+         746.5,
+         340.2
+        ],
+        [
+         748.4,
+         328.4
+        ],
+        [
+         751.0,
+         316.7
+        ],
+        [
+         754.3,
+         305.3
+        ],
+        [
+         758.3,
+         294.1
+        ],
+        [
+         763.1,
+         283.1
+        ],
+        [
+         768.5,
+         272.5
+        ]
+       ],
+       "rounded": true,
+       "strokeColor": "#adb5bd",
+       "strokeWidth": 10,
+       "roughness": 0
+      },
+      {
+       "id": "segA2",
+       "type": "line",
+       "points": [
+        [
+         768.5,
+         272.5
+        ],
+        [
+         774.6,
+         262.2
+        ],
+        [
+         781.3,
+         252.3
+        ],
+        [
+         788.6,
+         242.9
+        ],
+        [
+         796.5,
+         233.9
+        ],
+        [
+         804.9,
+         225.5
+        ],
+        [
+         813.9,
+         217.6
+        ],
+        [
+         823.3,
+         210.3
+        ],
+        [
+         833.2,
+         203.6
+        ],
+        [
+         843.5,
+         197.5
+        ],
+        [
+         854.1,
+         192.1
+        ],
+        [
+         865.1,
+         187.3
+        ],
+        [
+         876.3,
+         183.3
+        ],
+        [
+         887.7,
+         180.0
+        ],
+        [
+         899.4,
+         177.4
+        ],
+        [
+         911.2,
+         175.5
+        ],
+        [
+         923.1,
+         174.4
+        ],
+        [
+         935.0,
+         174.0
+        ]
+       ],
+       "rounded": true,
+       "strokeColor": "#adb5bd",
+       "strokeWidth": 10,
+       "roughness": 0
+      }
+     ]
+    },
+    {
+     "duration": 0.2,
+     "add": [
+      {
+       "id": "zero",
+       "type": "line",
+       "points": [
+        [
+         935.0,
+         210.0
+        ],
+        [
+         935.0,
+         160.0
+        ]
+       ],
+       "roughness": 0
+      },
+      {
+       "id": "zt",
+       "type": "text",
+       "x": 935,
+       "y": 216,
+       "text": "99 | 0",
+       "fontSize": 20,
+       "textAlign": "center"
+      }
+     ]
+    },
+    {
+     "at": "each key",
+     "enter": "none",
+     "add": [
+      {
+       "id": "k3",
+       "type": "rectangle",
+       "x": 500.0,
+       "y": 200,
+       "width": 44,
+       "height": 38,
+       "label": "3",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k14",
+       "type": "rectangle",
+       "x": 358.0,
+       "y": 200,
+       "width": 44,
+       "height": 38,
+       "label": "14",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k19",
+       "type": "rectangle",
+       "x": 500.0,
+       "y": 254,
+       "width": 44,
+       "height": 38,
+       "label": "19",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k24",
+       "type": "rectangle",
+       "x": 74.0,
+       "y": 200,
+       "width": 44,
+       "height": 38,
+       "label": "24",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k35",
+       "type": "rectangle",
+       "x": 500.0,
+       "y": 308,
+       "width": 44,
+       "height": 38,
+       "label": "35",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k40",
+       "type": "rectangle",
+       "x": 74.0,
+       "y": 254,
+       "width": 44,
+       "height": 38,
+       "label": "40",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k45",
+       "type": "rectangle",
+       "x": 216.0,
+       "y": 254,
+       "width": 44,
+       "height": 38,
+       "label": "45",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k65",
+       "type": "rectangle",
+       "x": 216.0,
+       "y": 308,
+       "width": 44,
+       "height": 38,
+       "label": "65",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k70",
+       "type": "rectangle",
+       "x": 358.0,
+       "y": 254,
+       "width": 44,
+       "height": 38,
+       "label": "70",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k78",
+       "type": "rectangle",
+       "x": 358.0,
+       "y": 308,
+       "width": 44,
+       "height": 38,
+       "label": "78",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k92",
+       "type": "rectangle",
+       "x": 74.0,
+       "y": 308,
+       "width": 44,
+       "height": 38,
+       "label": "92",
+       "fontSize": 20,
+       "color": "gray"
+      },
+      {
+       "id": "k97",
+       "type": "rectangle",
+       "x": 216.0,
+       "y": 200,
+       "width": 44,
+       "height": 38,
+       "label": "97",
+       "fontSize": 20,
+       "color": "gray"
+      }
+     ]
+    },
+    {
+     "at": "each key",
+     "duration": 1.4,
+     "update": [
+      {
+       "id": "k3",
+       "x": 948.6,
+       "y": 158.4
+      },
+      {
+       "id": "k14",
+       "x": 1059.4,
+       "y": 223.9
+      },
+      {
+       "id": "k19",
+       "x": 1089.7,
+       "y": 275.1
+      },
+      {
+       "id": "k24",
+       "x": 1102.6,
+       "y": 333.1
+      },
+      {
+       "id": "k35",
+       "x": 1066.7,
+       "y": 456.7
+      },
+      {
+       "id": "k40",
+       "x": 1024.7,
+       "y": 498.70000000000005
+      },
+      {
+       "id": "k45",
+       "x": 971.7,
+       "y": 525.7
+      },
+      {
+       "id": "k65",
+       "x": 759.3,
+       "y": 456.7
+      },
+      {
+       "id": "k70",
+       "x": 732.3,
+       "y": 403.7
+      },
+      {
+       "id": "k78",
+       "x": 726.4,
+       "y": 309.4
+      },
+      {
+       "id": "k92",
+       "x": 821.5,
+       "y": 178.5
+      },
+      {
+       "id": "k97",
+       "x": 877.4,
+       "y": 158.4
+      }
+     ]
+    },
+    {
+     "at": "Servers A",
+     "duration": 0.4,
+     "add": {
+      "id": "rA",
+      "type": "ellipse",
+      "x": 999.5,
+      "y": 170.5,
+      "width": 54,
+      "height": 54,
+      "label": "A",
+      "fontSize": 22,
+      "color": "blue"
+     }
+    },
+    {
+     "at": "B",
+     "duration": 0.4,
+     "add": {
+      "id": "rB",
+      "type": "ellipse",
+      "x": 1088.7,
+      "y": 395.7,
+      "width": 54,
+      "height": 54,
+      "label": "B",
+      "fontSize": 22,
+      "color": "yellow",
+      "strokeColor": "#995200"
+     }
+    },
+    {
+     "at": "C",
+     "duration": 0.4,
+     "add": {
+      "id": "rC",
+      "type": "ellipse",
+      "x": 816.5,
+      "y": 503.5,
+      "width": 54,
+      "height": 54,
+      "label": "C",
+      "fontSize": 22,
+      "color": "green"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Each key goes clockwise to the first server: 40 to C, 70 to A. So each server owns the arc before it.",
+   "do": [
+    {
+     "at": "clockwise",
+     "send": {
+      "along": [
+       "segA3",
+       "segB",
+       "segC",
+       "segA1",
+       "segA2"
+      ],
+      "color": "blue"
+     }
+    },
+    {
+     "at": "40",
+     "duration": 1,
+     "add": {
+      "id": "w40",
+      "type": "arrow",
+      "from": "k40",
+      "to": "rC",
+      "via": [
+       [
+        1035.5,
+        577.5
+       ],
+       [
+        1012.3,
+        587.0
+       ],
+       [
+        988.3,
+        593.9
+       ],
+       [
+        963.7,
+        598.2
+       ],
+       [
+        938.8,
+        600.0
+       ],
+       [
+        913.8,
+        599.0
+       ],
+       [
+        889.1,
+        595.5
+       ],
+       [
+        864.9,
+        589.3
+       ]
+      ],
+      "rounded": true,
+      "strokeWidth": 3
+     }
+    },
+    {
+     "at": "70",
+     "duration": 1.2,
+     "add": {
+      "id": "w70a",
+      "type": "arrow",
+      "from": "k70",
+      "to": "rA",
+      "via": [
+       [
+        700.9,
+        393.6
+       ],
+       [
+        699.0,
+        362.2
+       ],
+       [
+        701.3,
+        330.9
+       ],
+       [
+        707.8,
+        300.2
+       ],
+       [
+        718.3,
+        270.5
+       ],
+       [
+        732.6,
+        242.6
+       ],
+       [
+        750.5,
+        216.8
+       ],
+       [
+        771.7,
+        193.6
+       ],
+       [
+        795.8,
+        173.4
+       ],
+       [
+        822.3,
+        156.6
+       ],
+       [
+        850.9,
+        143.5
+       ],
+       [
+        880.9,
+        134.3
+       ],
+       [
+        911.9,
+        129.1
+       ],
+       [
+        943.3,
+        128.1
+       ],
+       [
+        974.6,
+        131.3
+       ],
+       [
+        1005.1,
+        138.7
+       ]
+      ],
+      "rounded": true,
+      "strokeWidth": 3
+     }
+    },
+    {
+     "at": "owns",
+     "duration": 0.8,
+     "update": [
+      {
+       "id": [
+        "segA1",
+        "segA2",
+        "segA3"
+       ],
+       "strokeColor": "#1971c2"
+      },
+      {
+       "id": "segB",
+       "strokeColor": "#f08c00"
+      },
+      {
+       "id": "segC",
+       "strokeColor": "#2f9e44"
+      },
+      {
+       "id": "k3",
+       "color": "blue"
+      },
+      {
+       "id": "k14",
+       "color": "yellow",
+       "strokeColor": "#995200"
+      },
+      {
+       "id": "k19",
+       "color": "yellow",
+       "strokeColor": "#995200"
+      },
+      {
+       "id": "k24",
+       "color": "yellow",
+       "strokeColor": "#995200"
+      },
+      {
+       "id": "k35",
+       "color": "green"
+      },
+      {
+       "id": "k40",
+       "color": "green"
+      },
+      {
+       "id": "k45",
+       "color": "green"
+      },
+      {
+       "id": "k65",
+       "color": "blue"
+      },
+      {
+       "id": "k70",
+       "color": "blue"
+      },
+      {
+       "id": "k78",
+       "color": "blue"
+      },
+      {
+       "id": "k92",
+       "color": "blue"
+      },
+      {
+       "id": "k97",
+       "color": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "say": "Now add D. It splits A's arc, so 70 meets D first. Only 3 keys move, all to D. The rest, like 40, still meet the same server first.",
+   "do": [
+    {
+     "at": "D",
+     "duration": 0.5,
+     "add": {
+      "id": "rD",
+      "type": "ellipse",
+      "x": 741.5,
+      "y": 245.5,
+      "width": 54,
+      "height": 54,
+      "label": "D",
+      "fontSize": 22,
+      "color": "violet"
+     }
+    },
+    {
+     "at": "splits",
+     "update": {
+      "id": "segA1",
+      "strokeColor": "#6741d9"
+     }
+    },
+    {
+     "at": "70",
+     "duration": 0.3,
+     "remove": [
+      "w70a"
+     ]
+    },
+    {
+     "duration": 0.7,
+     "add": {
+      "id": "w70d",
+      "type": "arrow",
+      "from": "k70",
+      "to": "rD",
+      "via": [
+       [
+        700.9,
+        393.6
+       ],
+       [
+        699.2,
+        373.5
+       ],
+       [
+        699.2,
+        353.3
+       ],
+       [
+        701.0,
+        333.2
+       ],
+       [
+        704.5,
+        313.4
+       ],
+       [
+        709.7,
+        293.9
+       ]
+      ],
+      "rounded": true,
+      "strokeWidth": 3
+     }
+    },
+    {
+     "at": "3 keys",
+     "duration": 0.6,
+     "update": [
+      {
+       "id": "k65",
+       "color": "violet",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "k70",
+       "color": "violet",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      },
+      {
+       "id": "k78",
+       "color": "violet",
+       "strokeColor": "#c92a2a",
+       "strokeWidth": 4
+      }
+     ]
+    },
+    {
+     "at": "all to D",
+     "duration": 0.4,
+     "update": {
+      "id": "cr",
+      "text": "3 of 12 keys move"
+     }
+    },
+    {
+     "at": "like 40",
+     "pulse": [
+      "w40",
+      "k40"
+     ]
+    }
+   ]
+  },
+  {
+   "say": "Remove D, and just those 3 carry on to A. With mod N, going back moves 9 again.",
+   "do": [
+    {
+     "at": "Remove D",
+     "update": [
+      {
+       "id": "rD",
+       "opacity": 25
+      },
+      {
+       "id": "w70d",
+       "opacity": 0
+      }
+     ]
+    },
+    {
+     "at": "those 3",
+     "duration": 0.8,
+     "update": [
+      {
+       "id": "k65",
+       "color": "blue",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "k70",
+       "color": "blue",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "k78",
+       "color": "blue",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "segA1",
+       "strokeColor": "#1971c2"
+      }
+     ]
+    },
+    {
+     "at": "With mod N",
+     "update": {
+      "id": [
+       "m3",
+       "m14",
+       "m19",
+       "m24",
+       "m35",
+       "m40",
+       "m45",
+       "m65",
+       "m70",
+       "m78",
+       "m92",
+       "m97",
+       "hA",
+       "binA",
+       "remA",
+       "hB",
+       "binB",
+       "remB",
+       "hC",
+       "binC",
+       "remC",
+       "hD",
+       "binD",
+       "remD",
+       "calc",
+       "cl"
+      ],
+      "opacity": 100
+     }
+    },
+    {
+     "at": "going back",
+     "duration": 0.4,
+     "update": [
+      {
+       "id": [
+        "hD",
+        "binD",
+        "remD"
+       ],
+       "opacity": 25
+      },
+      {
+       "id": "tl",
+       "text": "hash(key) mod 3"
+      },
+      {
+       "id": "calc",
+       "text": "40 mod 3 = 1, so B"
+      }
+     ]
+    },
+    {
+     "at": "moves 9",
+     "duration": 1.2,
+     "update": [
+      {
+       "id": "m3",
+       "x": 74.0,
+       "y": 254,
+       "color": "blue",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m19",
+       "x": 216.0,
+       "y": 254,
+       "color": "yellow",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m35",
+       "x": 358.0,
+       "y": 254,
+       "color": "green",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m40",
+       "x": 216.0,
+       "y": 308,
+       "color": "yellow",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m45",
+       "x": 74.0,
+       "y": 308,
+       "color": "blue",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m65",
+       "x": 358.0,
+       "y": 308,
+       "color": "green",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m70",
+       "x": 216.0,
+       "y": 362,
+       "color": "yellow",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m78",
+       "x": 74.0,
+       "y": 362,
+       "color": "blue",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m92",
+       "x": 358.0,
+       "y": 362,
+       "color": "green",
+       "strokeColor": "#c92a2a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "say": "So mod N ties every key to the server count. On the ring, one server changes only one arc. Adding the 100th server moves 99% of keys with mod N. The ring moves about 1%, on average.",
+   "do": [
+    {
+     "at": "mod N",
+     "duration": 0.3,
+     "update": {
+      "id": "tl",
+      "text": "hash(key) mod N"
+     }
+    },
+    {
+     "at": "every key",
+     "duration": 1.2,
+     "update": [
+      {
+       "id": [
+        "hD",
+        "binD",
+        "remD"
+       ],
+       "opacity": 100
+      },
+      {
+       "id": "calc",
+       "text": "40 mod 4 = 0, so A"
+      },
+      {
+       "id": "m3",
+       "x": 500.0,
+       "y": 200,
+       "color": "violet",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m19",
+       "x": 500.0,
+       "y": 254,
+       "color": "violet",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m35",
+       "x": 500.0,
+       "y": 308,
+       "color": "violet",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m40",
+       "x": 74.0,
+       "y": 254,
+       "color": "blue",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m45",
+       "x": 216.0,
+       "y": 254,
+       "color": "yellow",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m65",
+       "x": 216.0,
+       "y": 308,
+       "color": "yellow",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m70",
+       "x": 358.0,
+       "y": 254,
+       "color": "green",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m78",
+       "x": 358.0,
+       "y": 308,
+       "color": "green",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "m92",
+       "x": 74.0,
+       "y": 308,
+       "color": "blue",
+       "strokeColor": "#c92a2a"
+      }
+     ]
+    },
+    {
+     "at": "one server",
+     "update": [
+      {
+       "id": [
+        "rD",
+        "w70d"
+       ],
+       "opacity": 100
+      },
+      {
+       "id": "segA1",
+       "strokeColor": "#6741d9"
+      },
+      {
+       "id": "k65",
+       "color": "violet",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "k70",
+       "color": "violet",
+       "strokeColor": "#c92a2a"
+      },
+      {
+       "id": "k78",
+       "color": "violet",
+       "strokeColor": "#c92a2a"
+      }
+     ]
+    },
+    {
+     "at": "one arc",
+     "pulse": "segA1"
+    },
+    {
+     "at": "99%",
+     "duration": 0.4,
+     "update": {
+      "id": "calc",
+      "text": "100th server: 99% move",
+      "fontSize": 28,
+      "strokeColor": "#c92a2a"
+     }
+    },
+    {
+     "at": "about 1%",
+     "duration": 0.8,
+     "add": {
+      "id": "one",
+      "type": "text",
+      "x": 935,
+      "y": 328,
+      "text": "100th server:\nabout 1% move",
+      "fontFamily": "code",
+      "fontSize": 28,
+      "strokeColor": "#c92a2a",
+      "textAlign": "center"
+     }
+    }
+   ],
+   "pause": 1.5
+  }
+ ]
+}

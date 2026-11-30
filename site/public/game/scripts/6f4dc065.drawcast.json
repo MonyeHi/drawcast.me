@@ -1,0 +1,137 @@
+{
+  "drawcast": 1,
+  "title": "Consistent hashing: one arc moves",
+  "cover": 12,
+  "canvas": { "width": 1280, "height": 720, "background": "#ffffff" },
+  "steps": [
+    {
+      "say": "Consistent hashing puts keys on a hash ring and limits a server change to one small arc.",
+      "do": [
+        { "at": "Consistent hashing", "enter": "none", "add": [
+          { "id": "title", "type": "text", "x": 640, "y": 24, "textAlign": "center", "text": "Consistent hashing", "fontSize": 32, "fontFamily": "normal", "strokeColor": "#202a35" },
+          { "id": "ringTitle", "type": "text", "x": 930, "y": 76, "textAlign": "center", "text": "Hash ring", "fontSize": 24, "fontFamily": "normal", "strokeColor": "#315064" }
+        ] },
+        { "at": "hash ring", "add": { "id": "ring", "type": "ellipse", "x": 710, "y": 120, "width": 440, "height": 440, "strokeColor": "#9aa7af", "strokeWidth": 3, "roughness": 0 } },
+        { "at": "small arc", "add": { "id": "previewArc", "type": "line", "points": [[967, 130], [996, 138], [1027, 151], [1053, 170]], "strokeColor": "#e8590c", "strokeWidth": 5, "roughness": 0 } }
+      ]
+    },
+    {
+      "say": "First, the familiar shortcut: assign a key to bucket hash of key modulo N.",
+      "do": [
+        { "at": "familiar shortcut", "remove": "previewArc" },
+        { "at": "familiar shortcut", "add": { "id": "modTitle", "type": "text", "x": 316, "y": 76, "textAlign": "center", "text": "Modulo N", "fontSize": 24, "fontFamily": "normal", "strokeColor": "#315064" } },
+        { "at": "hash of key modulo N", "add": { "id": "formula", "type": "text", "x": 310, "y": 150, "textAlign": "center", "text": "hash(key) % N", "fontSize": 28, "fontFamily": "code", "strokeColor": "#202a35" } }
+      ]
+    },
+    {
+      "say": "With four servers, these four hash values map to buckets three, one, three, and one.",
+      "do": [
+        { "at": "four servers", "enter": "none", "add": [
+          { "id": "hHead", "type": "text", "x": 155, "y": 238, "textAlign": "center", "text": "hash", "fontSize": 19, "fontFamily": "code", "strokeColor": "#52616b" },
+          { "id": "m4Head", "type": "text", "x": 300, "y": 238, "textAlign": "center", "text": "% 4", "fontSize": 19, "fontFamily": "code", "strokeColor": "#1971c2" }
+        ] },
+        { "at": "hash values", "enter": "none", "add": [
+          { "id": "h7", "type": "text", "x": 155, "y": 285, "textAlign": "center", "text": "7", "fontSize": 23, "fontFamily": "code" },
+          { "id": "h13", "type": "text", "x": 155, "y": 333, "textAlign": "center", "text": "13", "fontSize": 23, "fontFamily": "code" },
+          { "id": "h19", "type": "text", "x": 155, "y": 381, "textAlign": "center", "text": "19", "fontSize": 23, "fontFamily": "code" },
+          { "id": "h25", "type": "text", "x": 155, "y": 429, "textAlign": "center", "text": "25", "fontSize": 23, "fontFamily": "code" }
+        ] },
+        { "at": "buckets three", "enter": "none", "add": [
+          { "id": "four7", "type": "text", "x": 300, "y": 285, "textAlign": "center", "text": "3", "fontSize": 23, "fontFamily": "code", "strokeColor": "#1971c2" },
+          { "id": "four13", "type": "text", "x": 300, "y": 333, "textAlign": "center", "text": "1", "fontSize": 23, "fontFamily": "code", "strokeColor": "#1971c2" },
+          { "id": "four19", "type": "text", "x": 300, "y": 381, "textAlign": "center", "text": "3", "fontSize": 23, "fontFamily": "code", "strokeColor": "#1971c2" },
+          { "id": "four25", "type": "text", "x": 300, "y": 429, "textAlign": "center", "text": "1", "fontSize": 23, "fontFamily": "code", "strokeColor": "#1971c2" }
+        ] }
+      ]
+    },
+    {
+      "say": "Add a fifth server. Now modulo five sends those same keys to two, three, four, and zero.",
+      "do": [
+        { "at": "fifth server", "add": { "id": "m5Head", "type": "text", "x": 445, "y": 238, "textAlign": "center", "text": "% 5", "fontSize": 19, "fontFamily": "code", "strokeColor": "#e03131" } },
+        { "at": "two, three, four, and zero", "enter": "none", "add": [
+          { "id": "five7", "type": "text", "x": 445, "y": 285, "textAlign": "center", "text": "2", "fontSize": 23, "fontFamily": "code", "strokeColor": "#e03131" },
+          { "id": "five13", "type": "text", "x": 445, "y": 333, "textAlign": "center", "text": "3", "fontSize": 23, "fontFamily": "code", "strokeColor": "#e03131" },
+          { "id": "five19", "type": "text", "x": 445, "y": 381, "textAlign": "center", "text": "4", "fontSize": 23, "fontFamily": "code", "strokeColor": "#e03131" },
+          { "id": "five25", "type": "text", "x": 445, "y": 429, "textAlign": "center", "text": "0", "fontSize": 23, "fontFamily": "code", "strokeColor": "#e03131" }
+        ] }
+      ]
+    },
+    {
+      "say": "All four changed in this sample. In general, changing the divisor reshuffles most keys across the buckets.",
+      "do": [
+        { "at": "All four changed", "add": { "id": "modResult", "type": "text", "x": 310, "y": 520, "textAlign": "center", "text": "4 / 4 moved", "fontSize": 24, "fontFamily": "normal", "strokeColor": "#e03131" } },
+        { "at": "reshuffles most keys", "pulse": ["five7", "five13", "five19", "five25"] }
+      ]
+    },
+    {
+      "say": "Consistent hashing instead places server hashes around a circle, and places each key hash on that same circle.",
+      "do": [
+        { "at": "server hashes", "enter": "none", "add": [
+          { "id": "A", "type": "ellipse", "x": 901, "y": 121, "width": 58, "height": 58, "label": "A", "color": "blue", "fontSize": 23, "roughness": 0 },
+          { "id": "B", "type": "ellipse", "x": 1091, "y": 311, "width": 58, "height": 58, "label": "B", "color": "blue", "fontSize": 23, "roughness": 0 },
+          { "id": "C", "type": "ellipse", "x": 901, "y": 501, "width": 58, "height": 58, "label": "C", "color": "blue", "fontSize": 23, "roughness": 0 },
+          { "id": "D", "type": "ellipse", "x": 711, "y": 311, "width": 58, "height": 58, "label": "D", "color": "blue", "fontSize": 23, "roughness": 0 }
+        ] },
+        { "at": "each key hash", "enter": "none", "add": [
+          { "id": "k1", "type": "ellipse", "x": 967, "y": 178, "width": 52, "height": 52, "label": "1", "color": "teal", "fontSize": 18, "roughness": 0 },
+          { "id": "k2", "type": "ellipse", "x": 1043, "y": 258, "width": 52, "height": 52, "label": "2", "color": "teal", "fontSize": 18, "roughness": 0 },
+          { "id": "k3", "type": "ellipse", "x": 990, "y": 437, "width": 52, "height": 52, "label": "3", "color": "teal", "fontSize": 18, "roughness": 0 },
+          { "id": "k4", "type": "ellipse", "x": 798, "y": 420, "width": 52, "height": 52, "label": "4", "color": "teal", "fontSize": 18, "roughness": 0 },
+          { "id": "k5", "type": "ellipse", "x": 774, "y": 239, "width": 52, "height": 52, "label": "5", "color": "teal", "fontSize": 18, "roughness": 0 }
+        ] }
+      ]
+    },
+    {
+      "say": "For each key, walk clockwise to the first server. Here, both highlighted keys reach B.",
+      "do": [
+        { "at": "walk clockwise", "add": { "id": "clockwise", "type": "text", "x": 930, "y": 580, "textAlign": "center", "text": "clockwise -> first server", "fontSize": 19, "fontFamily": "normal", "strokeColor": "#52616b" } },
+        { "at": "both highlighted keys", "add": [
+          { "id": "k1B", "type": "arrow", "from": "k1", "to": "B", "via": [[1018, 143], [1064, 121], [1120, 144], [1160, 220], [1156, 286]], "rounded": true, "strokeColor": "#1971c2", "strokeWidth": 3, "roughness": 0 },
+          { "id": "k2B", "type": "arrow", "from": "k2", "to": "B", "strokeColor": "#1971c2", "strokeWidth": 3, "roughness": 0 }
+        ] }
+      ]
+    },
+    {
+      "say": "Now add server E between A and B.",
+      "do": [
+        { "at": "server E", "add": { "id": "E", "type": "ellipse", "x": 1057, "y": 155, "width": 58, "height": 58, "label": "E", "color": "orange", "fontSize": 23, "roughness": 0 } }
+      ]
+    },
+    {
+      "say": "The first key now reaches E. Only keys on this short arc change owners; the second still reaches B.",
+      "do": [
+        { "at": "first key now reaches E", "remove": "k1B" },
+        { "at": "first key now reaches E", "add": { "id": "k1E", "type": "arrow", "from": "k1", "to": "E", "strokeColor": "#e8590c", "strokeWidth": 4, "roughness": 0 } },
+        { "at": "first key now reaches E", "update": { "id": "k1", "color": "orange" } },
+        { "at": "short arc", "add": { "id": "changedArc", "type": "line", "points": [[967, 130], [996, 138], [1027, 151], [1053, 170]], "strokeColor": "#e8590c", "strokeWidth": 5, "roughness": 0 } },
+        { "at": "short arc", "update": { "id": "clockwise", "text": "A-E arc changes" } },
+        { "at": "second still reaches B", "pulse": ["k2", "B"] }
+      ]
+    },
+    {
+      "say": "Keys elsewhere still meet the same first server, because their clockwise order did not change.",
+      "do": [
+        { "at": "Keys elsewhere", "pulse": ["k2", "k3", "k4", "k5"] },
+        { "at": "same first server", "pulse": ["A", "B", "C", "D"] }
+      ]
+    },
+    {
+      "say": "Remove E and its keys pass back to B. No other keys need to move.",
+      "do": [
+        { "at": "Remove E", "update": { "id": "E", "backgroundColor": "#ffffff", "strokeColor": "#aab4ba", "strokeStyle": "dashed", "opacity": 45 } },
+        { "at": "keys pass back to B", "remove": "k1E" },
+        { "at": "keys pass back to B", "add": { "id": "k1BReturn", "type": "arrow", "from": "k1", "to": "B", "via": [[1018, 143], [1064, 121], [1120, 144], [1160, 220], [1156, 286]], "rounded": true, "strokeColor": "#1971c2", "strokeWidth": 3, "roughness": 0 } },
+        { "at": "keys pass back to B", "update": [{ "id": "k1", "color": "teal" }, { "id": "clockwise", "text": "E's arc returns to B" }] },
+        { "at": "No other keys", "pulse": ["k2", "k3", "k4", "k5"] }
+      ]
+    },
+    {
+      "say": "That is the contrast: modulo N changes the buckets everywhere; the ring changes only one neighboring arc.",
+      "do": [
+        { "at": "modulo N", "pulse": "modResult" },
+        { "at": "one neighboring arc", "update": { "id": "clockwise", "text": "only one arc moves" } },
+        { "at": "one neighboring arc", "pulse": "changedArc" }
+      ]
+    }
+  ]
+}

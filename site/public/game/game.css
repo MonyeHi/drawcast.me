@@ -1,0 +1,57 @@
+/* The ranking game. It builds on /site.css and follows the rules in /design.md. */
+.game { display: block; height: auto; }
+.game [hidden] { display: none !important; } /* stronger than the layout rules below */
+.game main { display: block; max-width: 1400px; margin: 0 auto; padding: 8px clamp(16px, 2.2vw, 32px) 32px; container-type: normal; }
+.game h1 { margin: 0 0 8px; font: inherit; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.15; text-wrap: balance; }
+.game h1:focus { outline: none; }
+.game h2 { margin: 32px 0 12px; font: inherit; font-size: 1.25rem; }
+.game p { margin: 0; font-weight: 400; }
+.game .small { font-size: 0.9375rem; }
+.game video { width: 100%; border-radius: 8px; }
+.game main a { color: inherit; text-underline-offset: 0.25em; }
+
+.game .quiet { min-width: 0; min-height: 48px; background: var(--board); font-size: 1rem; }
+.game .quiet:hover:enabled { background: var(--horn-2); }
+.game button:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+#start { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: calc(100dvh - 120px); text-align: center; }
+#start h1 { max-width: 18ch; font-size: clamp(2rem, 5.5vw, 4rem); }
+#start p:not(.small) { font-size: 1.25rem; }
+#start button { margin-top: 12px; }
+
+#progress { height: 14px; margin: 12px 0 20px; border: 2px solid var(--horn); border-radius: 12px; overflow: clip; }
+#progress i { display: block; width: 0; height: 100%; background: var(--gold); transition: width 300ms; }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.2vw, 32px); }
+.side { padding: 12px; border: 2px solid var(--horn); border-radius: 12px; }
+.side.playing { box-shadow: 0 0 0 4px var(--gold); }
+.side .label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-weight: 600; }
+.side .state { font-weight: 400; }
+.side .pick { width: 100%; min-width: 0; margin-top: 12px; }
+
+#chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#chips li { padding: 6px 12px; border: 2px solid var(--horn); border-radius: 12px; }
+#undo { margin-top: 24px; }
+
+#ranks { display: grid; gap: 12px; margin: 20px 0; padding: 0; list-style: none; }
+#ranks li { display: grid; grid-template-columns: 72px minmax(0, 260px) minmax(0, 1fr); align-items: center; gap: 12px 20px; padding: 12px; border: 2px solid var(--horn); border-radius: 12px; }
+#ranks li.winner { background: var(--gold); }
+#ranks .place { font-size: 1.75rem; font-weight: 600; text-align: center; }
+#ranks .name { margin-bottom: 4px; font-size: 1.375rem; font-weight: 600; overflow-wrap: anywhere; }
+#ranks .details a { display: inline-flex; align-items: center; min-height: 44px; }
+.actions { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: var(--board); }
+.actions #next { min-width: 200px; }
+#notes { margin: 0; padding-left: 1.25em; font-weight: 400; line-height: 1.5; }
+#notes li { max-width: 80ch; margin-bottom: 8px; }
+
+@media (max-width: 759px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  #ranks li { grid-template-columns: 48px minmax(0, 1fr); }
+  #ranks video { grid-column: 1 / -1; grid-row: 2; }
+  #ranks .place { font-size: 1.375rem; }
+  .actions button { flex: 1 1 40%; width: auto; padding: 0 12px; }
+  .actions #next { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #progress i { transition: none; }
+}

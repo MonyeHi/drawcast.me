@@ -34,6 +34,11 @@ directory and `main` as its production branch. It serves `site/public` without a
 together, along with `sitemap.xml` when a video or address changes. The design rules are in
 `site/public/design.md`.
 
+`game.html` is the ranking game, served at `/game`. Its other files are in `site/public/game`.
+Video and script file names are random so they don't give the models away, and the model names
+are only in `reveal.json`. To change the videos, update the list in `game.js`, `reveal.json`, and
+the number and length on the start screen.
+
 At `/`, browsers and search engines get the English page. Requests that prefer Markdown or plain
 text, or don't ask for HTML, get `llms.txt`. `/` and `/llms.txt` read that file from GitHub's
 `main` branch, so a preview shows the version on `main`, and edits appear after GitHub's cache

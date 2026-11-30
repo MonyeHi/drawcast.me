@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawcast game: which AI explains it best?</title>
+<meta name="description" content="Rank 13 whiteboard videos about consistent hashing, each made by a different AI model. The models are revealed at the end.">
+<link rel="canonical" href="https://drawcast.me/game">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/sansita-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/game/game.css">
+<script type="module" src="/game/game.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Drawcast">
+<meta property="og:url" content="https://drawcast.me/game">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Drawcast game: which AI explains it best?">
+<meta property="og:description" content="Rank 13 whiteboard videos about consistent hashing, each made by a different AI model. The models are revealed at the end.">
+<meta name="twitter:card" content="summary">
+<noscript><style>#begin { display: none }</style></noscript>
+</head>
+<body class="game">
+<header>
+  <a class="logo" href="/" aria-label="Drawcast home">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M0 0 Q10 14 28 3 Q12 4 0 0Z"/><path d="M1 8 Q11 22 27 11 Q13 12 1 8Z"/><path d="M4 16 Q13 29 25 19 Q14 20 4 16Z"/></svg>
+    drawcast
+  </a>
+  <a class="github" href="https://github.com/gaojude/drawcast">GitHub</a>
+</header>
+<main>
+  <section id="start">
+    <h1>All these videos are about consistent hashing</h1>
+    <p>The model will be revealed in the end.</p>
+    <button id="begin" type="button">Start</button>
+    <p class="small">13 videos, about 16 minutes</p>
+    <noscript><p>This game needs JavaScript.</p></noscript>
+  </section>
+
+  <section id="play" hidden>
+    <h1 id="playtitle" tabindex="-1">Which one explains it better?</h1>
+    <p id="status" class="small" role="status"></p>
+    <div id="progress" role="progressbar" aria-label="Videos ranked" aria-valuemin="0"><i></i></div>
+    <div class="pair">
+      <div class="side" id="left"><p class="label"><span class="name"></span><span class="state"></span></p><video controls playsinline preload="metadata" width="1920" height="1080"></video><button class="pick" type="button"></button></div>
+      <div class="side" id="right"><p class="label"><span class="name"></span><span class="state"></span></p><video controls playsinline preload="metadata" width="1920" height="1080"></video><button class="pick" type="button"></button></div>
+    </div>
+    <div id="sofar"><h2>Your ranking so far, best first</h2><ol id="chips"></ol></div>
+    <button class="quiet" id="undo" type="button">Undo last pick</button>
+  </section>
+
+  <section id="reveal" hidden>
+    <h1 id="revealtitle" tabindex="-1">Your ranking is final</h1>
+    <p id="said" role="status"></p>
+    <ol id="ranks"></ol>
+    <div class="actions">
+      <button id="next" type="button"></button>
+      <button class="quiet" id="everyone" type="button">Reveal all</button>
+      <button class="quiet" id="change" type="button">Change last pick</button>
+      <button class="quiet" id="again" type="button">Play again</button>
+      <p id="problem" role="alert" hidden>The names didn’t load. Check your connection and try again.</p>
+    </div>
+    <div id="after" hidden><h2>Keep in mind</h2><ul id="notes"></ul></div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,623 @@
+{
+  "drawcast": 1,
+  "title": "Consistent hashing",
+  "cover": 6,
+  "steps": [
+    {
+      "say": "Consistent hashing lets a cache add or remove a server while moving only a small share of its keys. To see why, start with the common method: hash the key, then take it mod the number of servers.",
+      "do": [
+        {
+          "at": "common method",
+          "add": {
+            "id": "formula",
+            "type": "text",
+            "x": 640,
+            "y": 84,
+            "textAlign": "center",
+            "text": "server = hash(key) mod 3",
+            "fontSize": 28
+          }
+        },
+        {
+          "at": "hash the key",
+          "add": [
+            {
+              "id": "k0",
+              "type": "rectangle",
+              "x": 146,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "0",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k1",
+              "type": "rectangle",
+              "x": 230,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "1",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k2",
+              "type": "rectangle",
+              "x": 314,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "2",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k3",
+              "type": "rectangle",
+              "x": 398,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "3",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k4",
+              "type": "rectangle",
+              "x": 482,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "4",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k5",
+              "type": "rectangle",
+              "x": 566,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "5",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k6",
+              "type": "rectangle",
+              "x": 650,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "6",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k7",
+              "type": "rectangle",
+              "x": 734,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "7",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k8",
+              "type": "rectangle",
+              "x": 818,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "8",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k9",
+              "type": "rectangle",
+              "x": 902,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "9",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k10",
+              "type": "rectangle",
+              "x": 986,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "10",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            },
+            {
+              "id": "k11",
+              "type": "rectangle",
+              "x": 1070,
+              "y": 170,
+              "width": 64,
+              "height": 64,
+              "label": "11",
+              "strokeColor": "#868e96",
+              "backgroundColor": "transparent",
+              "strokeWidth": 4,
+              "roughness": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "say": "With three servers, each key lands on the server matching its remainder. Keys sharing a color share a server, so each server holds four keys.",
+      "do": [
+        {
+          "at": "three servers",
+          "add": [
+            {
+              "id": "srv0",
+              "type": "rectangle",
+              "x": 180,
+              "y": 400,
+              "width": 150,
+              "height": 56,
+              "label": "Server 0",
+              "strokeColor": "#1971c2",
+              "backgroundColor": "#d0ebff",
+              "roughness": 0
+            },
+            {
+              "id": "srv1",
+              "type": "rectangle",
+              "x": 440,
+              "y": 400,
+              "width": 150,
+              "height": 56,
+              "label": "Server 1",
+              "strokeColor": "#2f9e44",
+              "backgroundColor": "#d3f9d8",
+              "roughness": 0
+            },
+            {
+              "id": "srv2",
+              "type": "rectangle",
+              "x": 700,
+              "y": 400,
+              "width": 150,
+              "height": 56,
+              "label": "Server 2",
+              "strokeColor": "#e8590c",
+              "backgroundColor": "#ffe8cc",
+              "roughness": 0
+            }
+          ]
+        },
+        {
+          "at": "matching its remainder",
+          "update": [
+            {
+              "id": [
+                "k0",
+                "k3",
+                "k6",
+                "k9"
+              ],
+              "strokeColor": "#1971c2"
+            },
+            {
+              "id": [
+                "k1",
+                "k4",
+                "k7",
+                "k10"
+              ],
+              "strokeColor": "#2f9e44"
+            },
+            {
+              "id": [
+                "k2",
+                "k5",
+                "k8",
+                "k11"
+              ],
+              "strokeColor": "#e8590c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "say": "Now a fourth server joins. The formula becomes mod four, and nine of the twelve keys change server.",
+      "do": [
+        {
+          "at": "fourth server",
+          "add": {
+            "id": "srv3",
+            "type": "rectangle",
+            "x": 960,
+            "y": 400,
+            "width": 150,
+            "height": 56,
+            "label": "Server 3",
+            "strokeColor": "#9c36b5",
+            "backgroundColor": "#eebefa",
+            "roughness": 0
+          }
+        },
+        {
+          "at": "mod four",
+          "duration": 0,
+          "update": {
+            "id": "formula",
+            "text": "server = hash(key) mod 4"
+          }
+        },
+        {
+          "at": "nine of the twelve",
+          "duration": 0.8,
+          "update": [
+            {
+              "id": [
+                "k4",
+                "k8"
+              ],
+              "strokeColor": "#1971c2"
+            },
+            {
+              "id": [
+                "k5",
+                "k9"
+              ],
+              "strokeColor": "#2f9e44"
+            },
+            {
+              "id": [
+                "k6",
+                "k10"
+              ],
+              "strokeColor": "#e8590c"
+            },
+            {
+              "id": [
+                "k3",
+                "k7",
+                "k11"
+              ],
+              "strokeColor": "#9c36b5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "say": "Consistent hashing works differently. It places servers and keys on a ring of hash values.",
+      "do": [
+        {
+          "at": "Consistent hashing",
+          "remove": [
+            "formula",
+            "k0",
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5",
+            "k6",
+            "k7",
+            "k8",
+            "k9",
+            "k10",
+            "k11",
+            "srv0",
+            "srv1",
+            "srv2",
+            "srv3"
+          ]
+        },
+        {
+          "at": "ring of hash values",
+          "add": {
+            "id": "ring",
+            "type": "ellipse",
+            "x": 440,
+            "y": 130,
+            "width": 400,
+            "height": 400,
+            "strokeColor": "#868e96",
+            "backgroundColor": "transparent",
+            "strokeWidth": 2,
+            "roughness": 0
+          }
+        }
+      ]
+    },
+    {
+      "say": "Each server hashes onto the ring too. A key belongs to the first server found clockwise from it, shown here by color.",
+      "do": [
+        {
+          "at": "Each server hashes",
+          "add": [
+            {
+              "id": "srvA",
+              "type": "ellipse",
+              "x": 614,
+              "y": 104,
+              "width": 52,
+              "height": 52,
+              "strokeColor": "#1971c2",
+              "backgroundColor": "#1971c2",
+              "roughness": 0
+            },
+            {
+              "id": "lblA",
+              "type": "text",
+              "x": 640,
+              "y": 62,
+              "textAlign": "center",
+              "text": "Server A",
+              "fontSize": 24
+            },
+            {
+              "id": "srvB",
+              "type": "ellipse",
+              "x": 787,
+              "y": 404,
+              "width": 52,
+              "height": 52,
+              "strokeColor": "#2f9e44",
+              "backgroundColor": "#2f9e44",
+              "roughness": 0
+            },
+            {
+              "id": "lblB",
+              "type": "text",
+              "x": 852,
+              "y": 389,
+              "text": "Server B",
+              "fontSize": 24
+            },
+            {
+              "id": "srvC",
+              "type": "ellipse",
+              "x": 441,
+              "y": 404,
+              "width": 52,
+              "height": 52,
+              "strokeColor": "#e8590c",
+              "backgroundColor": "#e8590c",
+              "roughness": 0
+            },
+            {
+              "id": "lblC",
+              "type": "text",
+              "x": 410,
+              "y": 389,
+              "textAlign": "right",
+              "text": "Server C",
+              "fontSize": 24
+            }
+          ]
+        },
+        {
+          "at": "A key belongs",
+          "add": [
+            {
+              "id": "p1",
+              "type": "ellipse",
+              "x": 695,
+              "y": 129,
+              "width": 26,
+              "height": 26,
+              "strokeColor": "#adb5bd",
+              "backgroundColor": "#adb5bd",
+              "roughness": 0
+            },
+            {
+              "id": "p2",
+              "type": "ellipse",
+              "x": 800,
+              "y": 217,
+              "width": 26,
+              "height": 26,
+              "strokeColor": "#adb5bd",
+              "backgroundColor": "#adb5bd",
+              "roughness": 0
+            },
+            {
+              "id": "p3",
+              "type": "ellipse",
+              "x": 727,
+              "y": 490,
+              "width": 26,
+              "height": 26,
+              "strokeColor": "#adb5bd",
+              "backgroundColor": "#adb5bd",
+              "roughness": 0
+            },
+            {
+              "id": "p4",
+              "type": "ellipse",
+              "x": 527,
+              "y": 490,
+              "width": 26,
+              "height": 26,
+              "strokeColor": "#adb5bd",
+              "backgroundColor": "#adb5bd",
+              "roughness": 0
+            },
+            {
+              "id": "p5",
+              "type": "ellipse",
+              "x": 434,
+              "y": 265,
+              "width": 26,
+              "height": 26,
+              "strokeColor": "#adb5bd",
+              "backgroundColor": "#adb5bd",
+              "roughness": 0
+            },
+            {
+              "id": "p6",
+              "type": "ellipse",
+              "x": 527,
+              "y": 144,
+              "width": 26,
+              "height": 26,
+              "strokeColor": "#adb5bd",
+              "backgroundColor": "#adb5bd",
+              "roughness": 0
+            }
+          ]
+        },
+        {
+          "at": "by color",
+          "duration": 0.6,
+          "update": [
+            {
+              "id": [
+                "p5",
+                "p6"
+              ],
+              "strokeColor": "#1971c2",
+              "backgroundColor": "#1971c2"
+            },
+            {
+              "id": [
+                "p1",
+                "p2"
+              ],
+              "strokeColor": "#2f9e44",
+              "backgroundColor": "#2f9e44"
+            },
+            {
+              "id": [
+                "p3",
+                "p4"
+              ],
+              "strokeColor": "#e8590c",
+              "backgroundColor": "#e8590c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "say": "Now add server D between C and A. Only keys on the arc between C and D move, and here that is one key, which changes from A to D.",
+      "do": [
+        {
+          "at": "add server D",
+          "add": [
+            {
+              "id": "srvD",
+              "type": "ellipse",
+              "x": 441,
+              "y": 204,
+              "width": 52,
+              "height": 52,
+              "strokeColor": "#9c36b5",
+              "backgroundColor": "#9c36b5",
+              "roughness": 0
+            },
+            {
+              "id": "lblD",
+              "type": "text",
+              "x": 410,
+              "y": 189,
+              "textAlign": "right",
+              "text": "Server D",
+              "fontSize": 24
+            }
+          ]
+        },
+        {
+          "at": "one key",
+          "duration": 0.6,
+          "update": {
+            "id": "p5",
+            "strokeColor": "#9c36b5",
+            "backgroundColor": "#9c36b5"
+          }
+        },
+        {
+          "at": "changes from A",
+          "point": "p5"
+        }
+      ]
+    },
+    {
+      "say": "Removing a server works the same way. Remove D, and its keys pass to the next server clockwise, which is A. Everything else stays put.",
+      "do": [
+        {
+          "at": "Remove D",
+          "remove": [
+            "srvD",
+            "lblD"
+          ]
+        },
+        {
+          "at": "next server clockwise",
+          "duration": 0.6,
+          "update": {
+            "id": "p5",
+            "strokeColor": "#1971c2",
+            "backgroundColor": "#1971c2"
+          }
+        }
+      ]
+    },
+    {
+      "say": "So adding one server to N moves about one key in N plus one. From three servers to four, that is about a quarter of the keys. Mod N moved about three quarters.",
+      "do": [
+        {
+          "at": "adding one server",
+          "add": {
+            "id": "summary",
+            "type": "text",
+            "x": 640,
+            "y": 566,
+            "textAlign": "center",
+            "text": "Adding a fourth server: consistent hashing moves 1 in 4 keys; mod N moves 3 in 4",
+            "fontSize": 24
+          }
+        },
+        {
+          "at": "about a quarter of the keys",
+          "point": "p5"
+        }
+      ]
+    }
+  ]
+}

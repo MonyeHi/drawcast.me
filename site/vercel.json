@@ -54,6 +54,10 @@
     {
       "source": "/zh",
       "destination": "/zh.html"
+    },
+    {
+      "source": "/game",
+      "destination": "/game.html"
     }
   ]
 }

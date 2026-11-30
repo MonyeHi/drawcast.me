@@ -1,0 +1,342 @@
+{
+  "drawcast": 1,
+  "title": "Consistent hashing: one local remap",
+  "cover": 10,
+  "steps": [
+    {
+      "say": "Consistent hashing keeps most keys on the same cache server when the server count changes.",
+      "do": [
+        {
+          "at": "Consistent hashing",
+          "add": {
+            "id": "title",
+            "type": "text",
+            "x": 640,
+            "y": 28,
+            "text": "CONSISTENT HASHING",
+            "textAlign": "center",
+            "fontSize": 34,
+            "strokeColor": "#1e1e1e"
+          }
+        },
+        {
+          "at": "most keys",
+          "add": [
+            {
+              "id": "left_heading",
+              "type": "text",
+              "x": 310,
+              "y": 92,
+              "text": "hash(key) mod N",
+              "textAlign": "center",
+              "fontFamily": "code",
+              "fontSize": 25,
+              "strokeColor": "#c92a2a"
+            },
+            {
+              "id": "divider",
+              "type": "line",
+              "points": [[640, 88], [640, 590]],
+              "strokeColor": "#adb5bd",
+              "strokeStyle": "dashed",
+              "strokeWidth": 2
+            },
+            {
+              "id": "right_heading",
+              "type": "text",
+              "x": 960,
+              "y": 92,
+              "text": "hash ring",
+              "textAlign": "center",
+              "fontSize": 25,
+              "strokeColor": "#087f5b"
+            }
+          ],
+          "enter": "fade",
+          "duration": 0.2
+        }
+      ]
+    },
+    {
+      "say": "With ordinary sharding, each key chooses hash of key modulo N.",
+      "do": [
+        {
+          "at": "hash of key modulo N",
+          "add": {
+            "id": "formula",
+            "type": "text",
+            "x": 310,
+            "y": 145,
+            "text": "server = hash(key) % N",
+            "textAlign": "center",
+            "fontFamily": "code",
+            "fontSize": 23,
+            "strokeColor": "#495057"
+          }
+        }
+      ]
+    },
+    {
+      "say": "Here four sample hashes map across four servers.",
+      "do": [
+        {
+          "at": "four sample hashes",
+          "add": [
+            {"id": "hash_label", "type": "text", "x": 70, "y": 225, "text": "hash", "fontSize": 19, "strokeColor": "#495057"},
+            {"id": "h7", "type": "text", "x": 185, "y": 225, "text": "7", "textAlign": "center", "fontFamily": "code", "fontSize": 20},
+            {"id": "h18", "type": "text", "x": 290, "y": 225, "text": "18", "textAlign": "center", "fontFamily": "code", "fontSize": 20},
+            {"id": "h29", "type": "text", "x": 395, "y": 225, "text": "29", "textAlign": "center", "fontFamily": "code", "fontSize": 20},
+            {"id": "h42", "type": "text", "x": 500, "y": 225, "text": "42", "textAlign": "center", "fontFamily": "code", "fontSize": 20}
+          ],
+          "enter": "fade",
+          "duration": 0.12
+        },
+        {
+          "at": "four servers",
+          "add": [
+            {"id": "n4_label", "type": "text", "x": 70, "y": 286, "text": "N = 4", "fontFamily": "code", "fontSize": 20, "strokeColor": "#495057"},
+            {"id": "n4_7", "type": "rectangle", "x": 153, "y": 270, "width": 64, "height": 48, "label": "S3", "color": "blue"},
+            {"id": "n4_18", "type": "rectangle", "x": 258, "y": 270, "width": 64, "height": 48, "label": "S2", "color": "teal"},
+            {"id": "n4_29", "type": "rectangle", "x": 363, "y": 270, "width": 64, "height": 48, "label": "S1", "color": "violet"},
+            {"id": "n4_42", "type": "rectangle", "x": 468, "y": 270, "width": 64, "height": 48, "label": "S2", "color": "teal"}
+          ],
+          "enter": "fade",
+          "duration": 0.12
+        }
+      ]
+    },
+    {
+      "say": "Add one server, so N becomes five. Because every remainder is recomputed, three of these four keys jump to different servers.",
+      "do": [
+        {
+          "at": "N becomes five",
+          "add": [
+            {"id": "n5_label", "type": "text", "x": 70, "y": 375, "text": "N = 5", "fontFamily": "code", "fontSize": 20, "strokeColor": "#c92a2a"},
+            {"id": "n5_7", "type": "rectangle", "x": 153, "y": 358, "width": 64, "height": 48, "label": "S2", "color": "red"},
+            {"id": "n5_18", "type": "rectangle", "x": 258, "y": 358, "width": 64, "height": 48, "label": "S3", "color": "red"},
+            {"id": "n5_29", "type": "rectangle", "x": 363, "y": 358, "width": 64, "height": 48, "label": "S4", "color": "red"},
+            {"id": "n5_42", "type": "rectangle", "x": 468, "y": 358, "width": 64, "height": 48, "label": "S2", "color": "teal"}
+          ],
+          "enter": "fade",
+          "duration": 0.12
+        },
+        {
+          "at": "three of these four",
+          "add": {
+            "id": "mod_result",
+            "type": "text",
+            "x": 310,
+            "y": 448,
+            "text": "3 of 4 moved",
+            "textAlign": "center",
+            "fontSize": 28,
+            "strokeColor": "#c92a2a"
+          }
+        },
+        {
+          "at": "jump",
+          "pulse": ["n5_7", "n5_18", "n5_29"]
+        }
+      ]
+    },
+    {
+      "say": "Consistent hashing instead uses one circular number line, placing servers and keys at hashed positions.",
+      "do": [
+        {
+          "at": "circular number line",
+          "add": {
+            "id": "ring",
+            "type": "ellipse",
+            "x": 790,
+            "y": 174,
+            "width": 340,
+            "height": 340,
+            "strokeColor": "#495057",
+            "strokeWidth": 4,
+            "backgroundColor": "transparent",
+            "roughness": 1
+          }
+        },
+        {
+          "at": "servers",
+          "add": [
+            {"id": "server_a", "type": "rectangle", "x": 930, "y": 180, "width": 60, "height": 48, "label": "A", "color": "blue"},
+            {"id": "server_b", "type": "rectangle", "x": 1068, "y": 320, "width": 60, "height": 48, "label": "B", "color": "blue"},
+            {"id": "server_c", "type": "rectangle", "x": 930, "y": 466, "width": 60, "height": 48, "label": "C", "color": "blue"}
+          ],
+          "enter": "fade",
+          "duration": 0.18
+        },
+        {
+          "at": "keys",
+          "add": [
+            {"id": "key1", "type": "ellipse", "x": 1026, "y": 240, "width": 76, "height": 50, "label": "k1", "color": "yellow", "fontSize": 16},
+            {"id": "key2", "type": "ellipse", "x": 1026, "y": 402, "width": 76, "height": 50, "label": "k2", "color": "yellow", "fontSize": 16},
+            {"id": "key3", "type": "ellipse", "x": 818, "y": 402, "width": 76, "height": 50, "label": "k3", "color": "yellow", "fontSize": 16},
+            {"id": "key4", "type": "ellipse", "x": 818, "y": 240, "width": 76, "height": 50, "label": "k4", "color": "yellow", "fontSize": 16}
+          ],
+          "enter": "fade",
+          "duration": 0.15
+        }
+      ]
+    },
+    {
+      "say": "A key belongs to the first server reached moving clockwise. Notice that the server count never appears in this rule.",
+      "do": [
+        {
+          "at": "moving clockwise",
+          "add": [
+            {"id": "k1_to_b", "type": "arrow", "from": "key1", "to": "server_b", "strokeColor": "#087f5b", "strokeWidth": 2},
+            {"id": "k2_to_c", "type": "arrow", "from": "key2", "to": "server_c", "strokeColor": "#087f5b", "strokeWidth": 2},
+            {"id": "k3_to_a", "type": "arrow", "from": "key3", "to": "server_a", "via": [[800, 390], [800, 210], [920, 210]], "rounded": true, "strokeColor": "#087f5b", "strokeWidth": 2},
+            {"id": "k4_to_a", "type": "arrow", "from": "key4", "to": "server_a", "strokeColor": "#087f5b", "strokeWidth": 2},
+            {"id": "clockwise", "type": "arrow", "from": [1008, 180], "to": [1120, 290], "via": [[1090, 185]], "rounded": true, "strokeColor": "#495057", "strokeWidth": 2, "label": "clockwise"}
+          ],
+          "enter": "draw",
+          "duration": 0.18
+        },
+        {
+          "at": "server count never appears",
+          "update": {"id": "formula", "opacity": 25}
+        }
+      ]
+    },
+    {
+      "say": "Now add server D between C and A. Only keys on that short arc, here k3, meet D before A, so only they move.",
+      "do": [
+        {
+          "at": "add server D",
+          "add": {
+            "id": "server_d",
+            "type": "rectangle",
+            "x": 792,
+            "y": 320,
+            "width": 60,
+            "height": 48,
+            "label": "D",
+            "color": "green"
+          }
+        },
+        {
+          "at": "short arc",
+          "add": {
+            "id": "added_arc",
+            "type": "line",
+            "points": [[960, 514], [900, 505], [842, 470], [802, 415], [790, 344]],
+            "strokeColor": "#2f9e44",
+            "strokeWidth": 4,
+            "roughness": 0
+          }
+        },
+        {
+          "at": "k3",
+          "remove": "k3_to_a"
+        },
+        {
+          "at": "meet D",
+          "add": {
+            "id": "k3_to_d",
+            "type": "arrow",
+            "from": "key3",
+            "to": "server_d",
+            "strokeColor": "#2f9e44",
+            "strokeWidth": 4
+          }
+        },
+        {
+          "at": "only they move",
+          "pulse": ["key3", "server_d", "k3_to_d"]
+        }
+      ]
+    },
+    {
+      "say": "Every other key still encounters the same next server, because those server positions and ring intervals did not change.",
+      "do": [
+        {
+          "at": "Every other key",
+          "pulse": ["k1_to_b", "k2_to_c", "k4_to_a"]
+        },
+        {
+          "at": "did not change",
+          "add": {
+            "id": "ring_result",
+            "type": "text",
+            "x": 960,
+            "y": 563,
+            "text": "1 local interval moved",
+            "textAlign": "center",
+            "fontSize": 27,
+            "strokeColor": "#087f5b"
+          }
+        }
+      ]
+    },
+    {
+      "say": "Removing a server is the reverse: only keys owned by that server continue clockwise to its neighbor.",
+      "do": [
+        {
+          "at": "Removing a server",
+          "remove": "clockwise"
+        },
+        {
+          "at": "Removing a server",
+          "update": {"id": "server_b", "opacity": 22, "strokeStyle": "dashed"}
+        },
+        {
+          "at": "only keys owned",
+          "add": {
+            "id": "removed_arc",
+            "type": "line",
+            "points": [[960, 174], [1020, 184], [1080, 220], [1120, 275], [1130, 344]],
+            "strokeColor": "#e8590c",
+            "strokeWidth": 4,
+            "roughness": 0
+          }
+        },
+        {
+          "at": "only keys owned",
+          "remove": "k1_to_b"
+        },
+        {
+          "at": "continue clockwise",
+          "add": {
+            "id": "k1_to_c",
+            "type": "arrow",
+            "from": "key1",
+            "to": "server_c",
+            "via": [[1142, 300], [1142, 455], [1005, 490]],
+            "rounded": true,
+            "strokeColor": "#e8590c",
+            "strokeWidth": 4
+          }
+        },
+        {
+          "at": "neighbor",
+          "update": {"id": "ring_result", "text": "Only adjacent intervals move"}
+        },
+        {
+          "at": "neighbor",
+          "pulse": ["key1", "server_c", "k1_to_c"]
+        }
+      ]
+    },
+    {
+      "say": "Modulo N changes the calculation for every key. Consistent hashing changes just one neighboring interval, so with many servers, only a small share moves.",
+      "do": [
+        {
+          "at": "every key",
+          "pulse": "mod_result"
+        },
+        {
+          "at": "one neighboring interval",
+          "pulse": ["added_arc", "removed_arc", "ring_result"]
+        },
+        {
+          "at": "only a small share moves",
+          "pulse": ["mod_result", "ring_result"]
+        }
+      ],
+      "pause": 1
+    }
+  ]
+}

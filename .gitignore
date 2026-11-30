@@ -1,4 +1,6 @@
 node_modules/
 dist/
 *.mp4
+!site/public/videos/*.mp4
+!site/public/game/videos/*.mp4
 *.tgz

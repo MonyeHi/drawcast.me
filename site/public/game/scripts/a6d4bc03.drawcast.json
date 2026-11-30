@@ -1,0 +1,108 @@
+{
+  "drawcast": 1,
+  "title": "Why consistent hashing moves fewer keys",
+  "cover": 8,
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "background": "#ffffff"
+  },
+  "steps": [
+    {
+      "say": "Consistent hashing keeps most cache keys in place when a server changes; modulo hashing usually does not.",
+      "do": [
+        {
+          "enter": "none",
+          "add": [
+            {"id": "modTitle", "type": "text", "x": 320, "y": 45, "text": "hash(key) mod N", "fontSize": 30, "textAlign": "center", "strokeColor": "#1971c2"},
+            {"id": "ringTitle", "type": "text", "x": 940, "y": 45, "text": "consistent hashing", "fontSize": 30, "textAlign": "center", "strokeColor": "#2f9e44"},
+            {"id": "modFrame", "type": "rectangle", "x": 75, "y": 105, "width": 490, "height": 455, "strokeColor": "#ced4da", "backgroundColor": "#f8f9fa", "fillStyle": "solid", "rounded": false},
+            {"id": "ringFrame", "type": "rectangle", "x": 650, "y": 105, "width": 555, "height": 455, "strokeColor": "#ced4da", "backgroundColor": "#f8f9fa", "fillStyle": "solid", "rounded": false},
+            {"id": "modRule", "type": "math", "x": 320, "y": 125, "tex": "server = hash(key) \\bmod N", "fontSize": 25, "textAlign": "center", "strokeColor": "#495057"},
+            {"id": "ring", "type": "ellipse", "x": 790, "y": 175, "width": 275, "height": 275, "strokeColor": "#2f9e44", "strokeWidth": 3},
+            {"id": "ringRule", "type": "text", "x": 928, "y": 515, "text": "key -> next server clockwise", "fontSize": 22, "textAlign": "center", "strokeColor": "#495057"}
+          ]
+        }
+      ]
+    },
+    {
+      "say": "With three servers, N is three. Each key's hash remainder picks bucket A, B, or C.",
+      "do": [
+        {"at": "three servers", "add": [
+          {"id": "bucketA", "type": "rectangle", "x": 100, "y": 225, "width": 90, "height": 230, "label": "A", "color": "blue", "fontSize": 30},
+          {"id": "bucketB", "type": "rectangle", "x": 220, "y": 225, "width": 90, "height": 230, "label": "B", "color": "blue", "fontSize": 30},
+          {"id": "bucketC", "type": "rectangle", "x": 340, "y": 225, "width": 90, "height": 230, "label": "C", "color": "blue", "fontSize": 30}
+        ]},
+        {"at": "Each key's", "add": [
+          {"id": "mK1", "type": "text", "x": 120, "y": 285, "text": "K1", "fontSize": 23, "textAlign": "center", "strokeColor": "#1e1e1e"},
+          {"id": "mK2", "type": "text", "x": 175, "y": 370, "text": "K2", "fontSize": 23, "textAlign": "center", "strokeColor": "#1e1e1e"},
+          {"id": "mK3", "type": "text", "x": 240, "y": 290, "text": "K3", "fontSize": 23, "textAlign": "center", "strokeColor": "#1e1e1e"},
+          {"id": "mK4", "type": "text", "x": 295, "y": 370, "text": "K4", "fontSize": 23, "textAlign": "center", "strokeColor": "#1e1e1e"},
+          {"id": "mK5", "type": "text", "x": 360, "y": 285, "text": "K5", "fontSize": 23, "textAlign": "center", "strokeColor": "#1e1e1e"},
+          {"id": "mK6", "type": "text", "x": 415, "y": 370, "text": "K6", "fontSize": 23, "textAlign": "center", "strokeColor": "#1e1e1e"}
+        ]},
+        {"at": "hash remainder", "point": [320, 330]}
+      ]
+    },
+    {
+      "say": "Add server D. Now N is four, so every key gets a new remainder calculation.",
+      "do": [
+        {"at": "server D", "add": {"id": "bucketD", "type": "rectangle", "x": 460, "y": 225, "width": 90, "height": 230, "label": "D", "color": "red", "fontSize": 30}},
+        {"at": "N is four", "update": {"id": "modRule", "tex": "server = hash(key) \\bmod 4", "strokeColor": "#e03131"}},
+        {"at": "every key", "pulse": ["mK1", "mK2", "mK3", "mK4", "mK5", "mK6"]}
+      ]
+    },
+    {
+      "say": "Because the divisor changed, the bucket pattern changes globally: most keys jump, even though only one server was added.",
+      "do": [
+        {"at": "globally", "pulse": ["bucketA", "bucketB", "bucketC", "bucketD"]},
+        {"at": "most keys jump", "update": [
+          {"id": "mK2", "x": 480, "y": 285, "strokeColor": "#e03131"},
+          {"id": "mK3", "x": 360, "y": 370, "strokeColor": "#e03131"},
+          {"id": "mK4", "x": 145, "y": 370, "strokeColor": "#e03131"},
+          {"id": "mK5", "x": 500, "y": 370, "strokeColor": "#e03131"},
+          {"id": "mK6", "x": 265, "y": 370, "strokeColor": "#e03131"}
+        ]}
+      ]
+    },
+    {
+      "say": "Consistent hashing puts servers and keys on the same ring, then assigns a key to the next server clockwise.",
+      "do": [
+        {"at": "servers and keys", "add": [
+          {"id": "sA", "type": "ellipse", "x": 888, "y": 150, "width": 62, "height": 62, "label": "A", "color": "blue", "fontSize": 22},
+          {"id": "sB", "type": "ellipse", "x": 1015, "y": 260, "width": 62, "height": 62, "label": "B", "color": "blue", "fontSize": 22},
+          {"id": "sC", "type": "ellipse", "x": 850, "y": 405, "width": 62, "height": 62, "label": "C", "color": "blue", "fontSize": 22},
+          {"id": "rK1", "type": "text", "x": 970, "y": 155, "text": "K1", "fontSize": 22, "textAlign": "center"},
+          {"id": "rK2", "type": "text", "x": 1040, "y": 385, "text": "K2", "fontSize": 22, "textAlign": "center"},
+          {"id": "rK3", "type": "text", "x": 840, "y": 300, "text": "K3", "fontSize": 22, "textAlign": "center"},
+          {"id": "rK4", "type": "text", "x": 950, "y": 475, "text": "K4", "fontSize": 22, "textAlign": "center"}
+        ]},
+        {"at": "next server clockwise", "point": "ring"}
+      ]
+    },
+    {
+      "say": "Add D at one point on the ring. Only the keys in the arc immediately before D move to D; all other keys keep their servers.",
+      "do": [
+        {"at": "D", "add": {"id": "sD", "type": "ellipse", "x": 760, "y": 255, "width": 62, "height": 62, "label": "D", "color": "red", "fontSize": 22}},
+        {"at": "the arc immediately before D", "add": {"id": "arc", "type": "line", "points": [[825, 255], [875, 205], [900, 205]], "strokeColor": "#e03131", "strokeWidth": 5, "strokeStyle": "dashed"}},
+        {"at": "move to D", "update": {"id": "rK3", "x": 840, "y": 215, "strokeColor": "#e03131"}},
+        {"at": "all other keys", "pulse": ["rK1", "rK2", "rK4"]}
+      ]
+    },
+    {
+      "say": "The ring localizes the change: adding or removing one server affects only one interval, roughly one server's share of the keys.",
+      "do": [
+        {"at": "localizes the change", "pulse": ["sD", "rK3", "arc"]},
+        {"at": "one interval", "update": {"id": "ringRule", "text": "one interval changes; the rest stays"}}
+      ]
+    },
+    {
+      "say": "So modulo hashing reassigns globally when N changes; consistent hashing changes locally around the ring. That is the key operational difference.",
+      "do": [
+        {"at": "reassigns globally", "pulse": ["modRule", "mK1", "mK2", "mK3", "mK4", "mK5"]},
+        {"at": "changes locally", "pulse": ["ring", "sD", "rK3"]}
+      ],
+      "pause": 1
+    }
+  ]
+}

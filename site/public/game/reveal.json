@@ -1,0 +1,119 @@
+{
+ "models": {
+  "0935c320": {
+   "name": "gpt-5.6-sol",
+   "side": "Codex",
+   "length": 71.1,
+   "words": 174,
+   "seconds": 405,
+   "output": 15495
+  },
+  "19a45775": {
+   "name": "gpt-6-astra",
+   "side": "Codex",
+   "length": 72.1,
+   "words": 184,
+   "seconds": 346,
+   "output": 9534
+  },
+  "6384aee1": {
+   "name": "gpt-6.1-sol",
+   "side": "Codex",
+   "length": 68.1,
+   "words": 171,
+   "seconds": 470,
+   "output": 13653
+  },
+  "6f4dc065": {
+   "name": "gpt-6-sol",
+   "side": "Codex",
+   "length": 70.8,
+   "words": 187,
+   "seconds": 469,
+   "output": 19635
+  },
+  "8bebf4c3": {
+   "name": "gpt-6.2-astra",
+   "side": "Codex",
+   "length": 74.1,
+   "words": 210,
+   "seconds": 298,
+   "output": 5030
+  },
+  "a158374b": {
+   "name": "gpt-6-luna",
+   "side": "Codex",
+   "length": 70.1,
+   "words": 180,
+   "seconds": 416,
+   "output": 14239
+  },
+  "a2811e22": {
+   "name": "gpt-5.6-terra",
+   "side": "Codex",
+   "length": 65.0,
+   "words": 169,
+   "seconds": 447,
+   "output": 12744
+  },
+  "a39b7e3f": {
+   "name": "Claude Sonnet 5.5",
+   "side": "Claude",
+   "length": 60.0,
+   "words": 168,
+   "seconds": 100,
+   "output": 11284
+  },
+  "a6d4bc03": {
+   "name": "gpt-5.6-luna",
+   "side": "Codex",
+   "length": 62.2,
+   "words": 154,
+   "seconds": 472,
+   "output": 15183
+  },
+  "a9847911": {
+   "name": "Claude Haiku 5.5",
+   "side": "Claude",
+   "length": 74.2,
+   "words": 206,
+   "seconds": 181,
+   "output": 39189
+  },
+  "b8e5c93b": {
+   "name": "gpt-6.1-terra",
+   "side": "Codex",
+   "length": 61.7,
+   "words": 157,
+   "seconds": 227,
+   "output": 4089
+  },
+  "ed36738e": {
+   "name": "gpt-6.2-sol",
+   "side": "Codex",
+   "length": 71.4,
+   "words": 201,
+   "seconds": 422,
+   "output": 13551
+  },
+  "ed9ba0aa": {
+   "name": "Claude Opus 5.5",
+   "side": "Claude",
+   "length": 78.3,
+   "words": 216,
+   "seconds": 423,
+   "output": 43659
+  }
+ },
+ "notes": [
+  "Every model got the same two prompts (except for the folder path), high thinking, a limited drawcast command (guide and check only), one preview image and one revision. Codex had the image attached; Claude opened it from its folder.",
+  "Claude models ran as agents in Claude Code. Codex models ran in the Codex command-line tool, with its sandbox on. Those apps add different instructions and tools, so this compares each model together with its app.",
+  "Codex requests went through a third-party API service. The names are the models requested; the run can't prove which models the service used. gpt-5.5 wasn't available there.",
+  "gpt-6.2-sol wrote a 13-step draft, which made a two-page preview that the test script didn't handle. Its pages were joined into one image, and the same run was resumed for its revision.",
+  "gpt-5.6-luna tried the blocked preview command twice while drafting. It got no extra preview.",
+  "Working time leaves out the wait between the draft and the revision. Up to five Codex runs shared the connection, so times are only a rough guide.",
+  "Output tokens cover both rounds and come from each app's own records. Codex's revision figures appear to be running totals, so they aren't added to the draft figures. The apps may count differently.",
+  "The narration is Kokoro's Heart voice (af_heart) at normal speed, so video lengths depend partly on that voice. Models didn't hear the narration or see the final timing.",
+  "No scripts were edited after the models finished."
+ ]
+}

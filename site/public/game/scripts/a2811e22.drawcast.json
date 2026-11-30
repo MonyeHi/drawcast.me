@@ -1,0 +1,112 @@
+{
+  "drawcast": 1,
+  "title": "Consistent Hashing",
+  "canvas": {"width": 1280, "height": 720, "background": "#ffffff"},
+  "cover": 6,
+  "steps": [
+    {
+      "say": "Consistent hashing keeps cache ownership stable: when a server joins or leaves, only keys near that server move.",
+      "do": [
+        {"at": "Consistent hashing", "add": {"id": "opening", "type": "text", "x": 640, "y": 225, "text": "Only a nearby slice moves", "textAlign": "center", "fontSize": 34, "color": "teal"}},
+        {"at": "stable", "pulse": "opening"},
+        {"at": "keys", "remove": "opening"}
+      ]
+    },
+    {
+      "say": "First, consider ordinary hashing. With three servers, hash of a key modulo three assigns each key to a numbered bucket.",
+      "do": [
+        {"at": "ordinary hashing", "add": {"id": "modTitle", "type": "text", "x": 640, "y": 70, "text": "Ordinary hashing", "textAlign": "center", "fontSize": 32, "color": "blue"}},
+        {"at": "ordinary hashing", "add": {"id": "formula3", "type": "text", "x": 640, "y": 155, "text": "hash(key) mod 3", "textAlign": "center", "fontSize": 30, "fontFamily": "code", "color": "black"}},
+        {"at": "three servers", "add": [
+          {"id": "srv0", "type": "rectangle", "x": 130, "y": 310, "width": 270, "height": 140, "label": "server 0\nkeys 0, 3, 6, 9", "color": "blue"},
+          {"id": "srv1", "type": "rectangle", "x": 505, "y": 310, "width": 270, "height": 140, "label": "server 1\nkeys 1, 4, 7, 10", "color": "teal"},
+          {"id": "srv2", "type": "rectangle", "x": 880, "y": 310, "width": 270, "height": 140, "label": "server 2\nkeys 2, 5, 8, 11", "color": "violet"}
+        ]},
+        {"at": "numbered bucket", "pulse": ["srv0", "srv1", "srv2"]}
+      ]
+    },
+    {
+      "say": "Add a fourth server, and the divisor changes from three to four. For almost every key, the remainder changes, so its server changes too.",
+      "do": [
+        {"at": "fourth server", "add": {"id": "srv3", "type": "rectangle", "x": 925, "y": 500, "width": 210, "height": 85, "label": "server 3\nkeys 3, 7, 11", "color": "orange"}},
+        {"at": "three to four", "duration": 0, "update": [
+          {"id": "formula3", "text": "hash(key) mod 4"},
+          {"id": "srv0", "label": "server 0\nkeys 0, 4, 8"},
+          {"id": "srv1", "label": "server 1\nkeys 1, 5, 9"},
+          {"id": "srv2", "label": "server 2\nkeys 2, 6, 10"}
+        ]},
+        {"at": "almost every key", "pulse": ["srv0", "srv1", "srv2", "srv3"]},
+        {"at": "server changes", "add": {"id": "modResult", "type": "text", "x": 640, "y": 540, "text": "Most keys are reassigned", "textAlign": "center", "fontSize": 26, "color": "red"}}
+      ]
+    },
+    {
+      "say": "Consistent hashing uses a different map: place both servers and hash values on one circular number line, called a ring.",
+      "do": [
+        {"at": "different map", "remove": ["modTitle", "formula3", "srv0", "srv1", "srv2", "srv3", "modResult"]},
+        {"at": "place", "add": {"id": "ring", "type": "ellipse", "x": 350, "y": 100, "width": 580, "height": 460, "strokeWidth": 4, "color": "gray"}},
+        {"at": "servers", "add": [
+          {"id": "A", "type": "ellipse", "x": 605, "y": 110, "width": 70, "height": 58, "label": "A", "color": "blue"},
+          {"id": "B", "type": "ellipse", "x": 850, "y": 275, "width": 70, "height": 58, "label": "B", "color": "teal"},
+          {"id": "C", "type": "ellipse", "x": 445, "y": 430, "width": 70, "height": 58, "label": "C", "color": "violet"}
+        ]},
+        {"at": "hash values", "add": [
+          {"id": "k1", "type": "rectangle", "x": 780, "y": 170, "width": 70, "height": 52, "label": "k1", "fontSize": 16, "color": "yellow"},
+          {"id": "k2", "type": "rectangle", "x": 665, "y": 485, "width": 70, "height": 52, "label": "k2", "fontSize": 16, "color": "yellow"},
+          {"id": "k3", "type": "rectangle", "x": 455, "y": 330, "width": 70, "height": 52, "label": "k3", "fontSize": 16, "color": "yellow"},
+          {"id": "k4", "type": "rectangle", "x": 560, "y": 500, "width": 70, "height": 52, "label": "k4", "fontSize": 16, "color": "yellow"}
+        ]},
+        {"at": "ring", "add": [
+          {"id": "ringLabel", "type": "text", "x": 640, "y": 290, "text": "hash space", "textAlign": "center", "fontSize": 24, "color": "gray"},
+          {"id": "clockwise", "type": "text", "x": 635, "y": 215, "text": "clockwise ->", "fontSize": 18, "color": "gray"}
+        ]}
+      ]
+    },
+    {
+      "say": "Hash each key onto the ring, then walk clockwise to the first server. That server owns the key.",
+      "do": [
+        {"at": "Hash each key", "pulse": ["k1", "k2", "k3", "k4"]},
+        {"at": "walk clockwise", "add": [
+          {"id": "k1B", "type": "arrow", "from": "k1", "to": "B", "strokeStyle": "dashed", "color": "teal"},
+          {"id": "k2C", "type": "arrow", "from": "k2", "to": "C", "via": [[660, 580], [525, 555]], "strokeStyle": "dashed", "color": "violet"},
+          {"id": "k3A", "type": "arrow", "from": "k3", "to": "A", "via": [[420, 210]], "strokeStyle": "dashed", "color": "blue"},
+          {"id": "k4C", "type": "arrow", "from": "k4", "to": "C", "strokeStyle": "dashed", "color": "violet"}
+        ]},
+        {"at": "first server", "point": "B"},
+        {"at": "owns", "pulse": ["A", "B", "C"]}
+      ]
+    },
+    {
+      "say": "Now add server D between B and C. Only the keys in D's newly claimed arc move from C to D; every other key still walks to its same first server.",
+      "do": [
+        {"at": "add server D", "add": {"id": "D", "type": "ellipse", "x": 765, "y": 440, "width": 70, "height": 58, "label": "D", "color": "orange"}},
+        {"at": "newly claimed arc", "add": [
+          {"id": "claimed", "type": "line", "points": [[842, 465], [790, 520], [720, 548], [650, 540]], "strokeWidth": 4, "strokeStyle": "dashed", "color": "orange"},
+          {"id": "claimedLabel", "type": "text", "x": 745, "y": 570, "text": "moved slice", "textAlign": "center", "fontSize": 18, "color": "orange"}
+        ]},
+        {"at": "move from C to D", "pulse": "k2"},
+        {"at": "move from C to D", "remove": "k2C"},
+        {"at": "move from C to D", "add": {"id": "k2D", "type": "arrow", "from": "k2", "to": "D", "strokeStyle": "dashed", "color": "orange"}},
+        {"at": "every other key", "point": "k1"},
+        {"at": "same first server", "pulse": ["A", "B", "C"]}
+      ]
+    },
+    {
+      "say": "If C fails, its slice simply advances to the next clockwise server. Again, only C's keys move.",
+      "do": [
+        {"at": "C fails", "remove": ["C", "k4C"]},
+        {"at": "slice", "point": "k4"},
+        {"at": "next clockwise server", "add": {"id": "k4A", "type": "arrow", "from": "k4", "to": "A", "via": [[400, 410], [405, 215]], "strokeStyle": "dashed", "color": "blue"}},
+        {"at": "only C's keys", "pulse": "k4"}
+      ]
+    },
+    {
+      "say": "That is the contrast: modulo depends on the total server count; the ring changes ownership only around the server that changed.",
+      "do": [
+        {"at": "contrast", "add": {"id": "contrast", "type": "text", "x": 640, "y": 25, "text": "Mod N: most keys move     |     Ring: one adjacent slice moves", "textAlign": "center", "fontSize": 25, "color": "black"}},
+        {"at": "modulo", "point": "contrast"},
+        {"at": "only around", "pulse": "claimed"},
+        {"at": "changed", "pulse": "D"}
+      ]
+    }
+  ]
+}

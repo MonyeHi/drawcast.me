@@ -1,0 +1,355 @@
+{
+  "drawcast": 1,
+  "title": "Consistent hashing: why most keys stay put",
+  "cover": 7,
+  "steps": [
+    {
+      "say": "Consistent hashing limits a server change to one part of the key space, so most keys stay put.",
+      "do": [
+        {
+          "at": "Consistent hashing",
+          "add": {
+            "id": "title",
+            "type": "text",
+            "x": 65,
+            "y": 30,
+            "text": "Consistent hashing",
+            "fontSize": 38,
+            "fontFamily": "normal",
+            "strokeColor": "#243247"
+          }
+        },
+        {
+          "at": "one part",
+          "add": {
+            "id": "thesis",
+            "type": "text",
+            "x": 650,
+            "y": 42,
+            "text": "One interval changes. Most keys stay.",
+            "fontSize": 24,
+            "fontFamily": "normal",
+            "strokeColor": "#1971c2"
+          }
+        }
+      ]
+    },
+    {
+      "say": "First, modulo: hash the key, then take the remainder after dividing by the server count. Here are twelve hash values across three servers.",
+      "do": [
+        {
+          "at": "modulo",
+          "add": {
+            "id": "lefttitle",
+            "type": "text",
+            "x": 65,
+            "y": 110,
+            "text": "01   Modulo",
+            "fontSize": 27,
+            "fontFamily": "normal",
+            "strokeColor": "#243247"
+          }
+        },
+        {
+          "at": "remainder",
+          "add": {
+            "id": "formula",
+            "type": "text",
+            "x": 65,
+            "y": 153,
+            "text": "server ID = hash(key) mod N",
+            "fontSize": 23,
+            "fontFamily": "normal",
+            "strokeColor": "#243247"
+          }
+        },
+        {
+          "at": "twelve",
+          "add": {
+            "id": "table3",
+            "type": "image",
+            "x": 65,
+            "y": 196,
+            "width": 480,
+            "height": 330,
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 330\"><g font-family=\"Arial, sans-serif\" font-size=\"21\" text-anchor=\"middle\"><text x=\"60\" y=\"23\" fill=\"#748094\">hash</text><text x=\"230\" y=\"23\" fill=\"#748094\">server: N=3</text><text x=\"400\" y=\"23\" fill=\"#748094\"></text><path d=\"M15 35H465\" stroke=\"#dce2e8\"/><text x=\"60\" y=\"56\" fill=\"#243247\">0</text><text x=\"230\" y=\"56\" fill=\"#1971c2\">0</text><text x=\"400\" y=\"56\" fill=\"#1971c2\"></text><text x=\"60\" y=\"80\" fill=\"#243247\">1</text><text x=\"230\" y=\"80\" fill=\"#1971c2\">1</text><text x=\"400\" y=\"80\" fill=\"#1971c2\"></text><text x=\"60\" y=\"104\" fill=\"#243247\">2</text><text x=\"230\" y=\"104\" fill=\"#1971c2\">2</text><text x=\"400\" y=\"104\" fill=\"#1971c2\"></text><text x=\"60\" y=\"128\" fill=\"#243247\">3</text><text x=\"230\" y=\"128\" fill=\"#1971c2\">0</text><text x=\"400\" y=\"128\" fill=\"#1971c2\"></text><text x=\"60\" y=\"152\" fill=\"#243247\">4</text><text x=\"230\" y=\"152\" fill=\"#1971c2\">1</text><text x=\"400\" y=\"152\" fill=\"#1971c2\"></text><text x=\"60\" y=\"176\" fill=\"#243247\">5</text><text x=\"230\" y=\"176\" fill=\"#1971c2\">2</text><text x=\"400\" y=\"176\" fill=\"#1971c2\"></text><text x=\"60\" y=\"200\" fill=\"#243247\">6</text><text x=\"230\" y=\"200\" fill=\"#1971c2\">0</text><text x=\"400\" y=\"200\" fill=\"#1971c2\"></text><text x=\"60\" y=\"224\" fill=\"#243247\">7</text><text x=\"230\" y=\"224\" fill=\"#1971c2\">1</text><text x=\"400\" y=\"224\" fill=\"#1971c2\"></text><text x=\"60\" y=\"248\" fill=\"#243247\">8</text><text x=\"230\" y=\"248\" fill=\"#1971c2\">2</text><text x=\"400\" y=\"248\" fill=\"#1971c2\"></text><text x=\"60\" y=\"272\" fill=\"#243247\">9</text><text x=\"230\" y=\"272\" fill=\"#1971c2\">0</text><text x=\"400\" y=\"272\" fill=\"#1971c2\"></text><text x=\"60\" y=\"296\" fill=\"#243247\">10</text><text x=\"230\" y=\"296\" fill=\"#1971c2\">1</text><text x=\"400\" y=\"296\" fill=\"#1971c2\"></text><text x=\"60\" y=\"320\" fill=\"#243247\">11</text><text x=\"230\" y=\"320\" fill=\"#1971c2\">2</text><text x=\"400\" y=\"320\" fill=\"#1971c2\"></text></g></svg>"
+          },
+          "enter": "fade",
+          "duration": 0.5
+        }
+      ]
+    },
+    {
+      "say": "Add a fourth server. The hashes stay identical, but changing the divisor changes nine of these twelve destinations.",
+      "do": [
+        {
+          "at": "fourth server",
+          "duration": 0,
+          "remove": "table3"
+        },
+        {
+          "at": "fourth server",
+          "add": {
+            "id": "table4",
+            "type": "image",
+            "x": 65,
+            "y": 196,
+            "width": 480,
+            "height": 330,
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 330\"><g font-family=\"Arial, sans-serif\" font-size=\"21\" text-anchor=\"middle\"><text x=\"60\" y=\"23\" fill=\"#748094\">hash</text><text x=\"230\" y=\"23\" fill=\"#748094\">server: N=3</text><text x=\"400\" y=\"23\" fill=\"#748094\">server: N=4</text><path d=\"M15 35H465\" stroke=\"#dce2e8\"/><text x=\"60\" y=\"56\" fill=\"#243247\">0</text><text x=\"230\" y=\"56\" fill=\"#1971c2\">0</text><text x=\"400\" y=\"56\" fill=\"#1971c2\">0</text><text x=\"60\" y=\"80\" fill=\"#243247\">1</text><text x=\"230\" y=\"80\" fill=\"#1971c2\">1</text><text x=\"400\" y=\"80\" fill=\"#1971c2\">1</text><text x=\"60\" y=\"104\" fill=\"#243247\">2</text><text x=\"230\" y=\"104\" fill=\"#1971c2\">2</text><text x=\"400\" y=\"104\" fill=\"#1971c2\">2</text><rect x=\"351\" y=\"110\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"128\" fill=\"#243247\">3</text><text x=\"230\" y=\"128\" fill=\"#1971c2\">0</text><text x=\"400\" y=\"128\" fill=\"#d76b19\">3</text><rect x=\"351\" y=\"134\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"152\" fill=\"#243247\">4</text><text x=\"230\" y=\"152\" fill=\"#1971c2\">1</text><text x=\"400\" y=\"152\" fill=\"#d76b19\">0</text><rect x=\"351\" y=\"158\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"176\" fill=\"#243247\">5</text><text x=\"230\" y=\"176\" fill=\"#1971c2\">2</text><text x=\"400\" y=\"176\" fill=\"#d76b19\">1</text><rect x=\"351\" y=\"182\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"200\" fill=\"#243247\">6</text><text x=\"230\" y=\"200\" fill=\"#1971c2\">0</text><text x=\"400\" y=\"200\" fill=\"#d76b19\">2</text><rect x=\"351\" y=\"206\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"224\" fill=\"#243247\">7</text><text x=\"230\" y=\"224\" fill=\"#1971c2\">1</text><text x=\"400\" y=\"224\" fill=\"#d76b19\">3</text><rect x=\"351\" y=\"230\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"248\" fill=\"#243247\">8</text><text x=\"230\" y=\"248\" fill=\"#1971c2\">2</text><text x=\"400\" y=\"248\" fill=\"#d76b19\">0</text><rect x=\"351\" y=\"254\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"272\" fill=\"#243247\">9</text><text x=\"230\" y=\"272\" fill=\"#1971c2\">0</text><text x=\"400\" y=\"272\" fill=\"#d76b19\">1</text><rect x=\"351\" y=\"278\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"296\" fill=\"#243247\">10</text><text x=\"230\" y=\"296\" fill=\"#1971c2\">1</text><text x=\"400\" y=\"296\" fill=\"#d76b19\">2</text><rect x=\"351\" y=\"302\" width=\"98\" height=\"23\" rx=\"5\" fill=\"#fff0df\"/><text x=\"60\" y=\"320\" fill=\"#243247\">11</text><text x=\"230\" y=\"320\" fill=\"#1971c2\">2</text><text x=\"400\" y=\"320\" fill=\"#d76b19\">3</text></g></svg>"
+          },
+          "enter": "none",
+          "duration": 0
+        },
+        {
+          "at": "nine",
+          "add": {
+            "id": "modstat",
+            "type": "text",
+            "x": 80,
+            "y": 555,
+            "text": "9 / 12 move",
+            "fontSize": 31,
+            "fontFamily": "normal",
+            "strokeColor": "#d76b19"
+          }
+        }
+      ]
+    },
+    {
+      "say": "Consistent hashing puts server hashes and key hashes on a circle. The hash positions stay fixed when membership changes.",
+      "do": [
+        {
+          "at": "Consistent hashing",
+          "add": {
+            "id": "righttitle",
+            "type": "text",
+            "x": 650,
+            "y": 110,
+            "text": "02   Consistent hashing",
+            "fontSize": 27,
+            "fontFamily": "normal",
+            "strokeColor": "#243247"
+          }
+        },
+        {
+          "at": "server hashes",
+          "add": {
+            "id": "ring1",
+            "type": "image",
+            "x": 650,
+            "y": 185,
+            "width": 545,
+            "height": 360,
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 545 360\"><defs><marker id=\"tip\" markerWidth=\"7\" markerHeight=\"7\" refX=\"5\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7\" fill=\"#1971c2\"/></marker></defs><circle cx=\"272\" cy=\"180\" r=\"143\" fill=\"none\" stroke=\"#b6c0cd\" stroke-width=\"3\"/><rect x=\"249.00\" y=\"17.00\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"272.00\" y=\"45.00\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">A</text><rect x=\"372.84\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"395.84\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">B</text><rect x=\"125.16\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"148.16\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">C</text><text x=\"272\" y=\"168\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#243247\">server hashes</text></svg>"
+          },
+          "enter": "fade",
+          "duration": 0.5
+        },
+        {
+          "at": "key hashes",
+          "duration": 0,
+          "remove": "ring1"
+        },
+        {
+          "at": "key hashes",
+          "add": {
+            "id": "ring2",
+            "type": "image",
+            "x": 650,
+            "y": 185,
+            "width": 545,
+            "height": 360,
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 545 360\"><defs><marker id=\"tip\" markerWidth=\"7\" markerHeight=\"7\" refX=\"5\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7\" fill=\"#1971c2\"/></marker></defs><circle cx=\"272\" cy=\"180\" r=\"143\" fill=\"none\" stroke=\"#b6c0cd\" stroke-width=\"3\"/><circle cx=\"309.01\" cy=\"41.87\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"78.88\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"142.99\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"309.01\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"142.99\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"78.88\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"41.87\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><rect x=\"249.00\" y=\"17.00\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"272.00\" y=\"45.00\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">A</text><rect x=\"372.84\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"395.84\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">B</text><rect x=\"125.16\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"148.16\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">C</text><text x=\"272\" y=\"168\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#243247\">12 key hashes</text></svg>"
+          },
+          "enter": "none",
+          "duration": 0
+        },
+        {
+          "at": "stay fixed",
+          "add": {
+            "id": "fixed",
+            "type": "text",
+            "x": 650,
+            "y": 151,
+            "text": "Fixed positions · changing owners",
+            "fontSize": 21,
+            "fontFamily": "normal",
+            "strokeColor": "#748094"
+          }
+        }
+      ]
+    },
+    {
+      "say": "From a key, walk clockwise, wrapping around if needed, to the first server. That server owns the key.",
+      "do": [
+        {
+          "at": "clockwise",
+          "duration": 0,
+          "remove": "ring2"
+        },
+        {
+          "at": "clockwise",
+          "add": {
+            "id": "ring3",
+            "type": "image",
+            "x": 650,
+            "y": 185,
+            "width": 545,
+            "height": 360,
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 545 360\"><defs><marker id=\"tip\" markerWidth=\"7\" markerHeight=\"7\" refX=\"5\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7\" fill=\"#1971c2\"/></marker></defs><circle cx=\"272\" cy=\"180\" r=\"143\" fill=\"none\" stroke=\"#b6c0cd\" stroke-width=\"3\"/><circle cx=\"309.01\" cy=\"41.87\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"78.88\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"142.99\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"309.01\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"142.99\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"78.88\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"41.87\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.1162697096763\" cy=\"78.8837302903237\" r=\"13\" fill=\"none\" stroke=\"#1971c2\" stroke-width=\"2\"/><path d=\"M351.20 100.80 A112 112 0 0 1 376.56 220.14\" fill=\"none\" stroke=\"#1971c2\" stroke-width=\"3\" marker-end=\"url(#tip)\"/><text x=\"397\" y=\"63\" font-family=\"Arial\" font-size=\"22\" fill=\"#243247\">key</text><rect x=\"249.00\" y=\"17.00\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"272.00\" y=\"45.00\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">A</text><rect x=\"372.84\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"395.84\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">B</text><rect x=\"125.16\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"148.16\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">C</text><text x=\"272\" y=\"168\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#243247\">clockwise</text><text x=\"272\" y=\"199\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#243247\">first server</text></svg>"
+          },
+          "enter": "none",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "say": "Add D between A and B. Only keys on the arc from A to D switch from B to D.",
+      "do": [
+        {
+          "at": "Add D",
+          "duration": 0,
+          "remove": "ring3"
+        },
+        {
+          "at": "Add D",
+          "add": {
+            "id": "ring4",
+            "type": "image",
+            "x": 650,
+            "y": 185,
+            "width": 545,
+            "height": 360,
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 545 360\"><defs><marker id=\"tip\" markerWidth=\"7\" markerHeight=\"7\" refX=\"5\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7\" fill=\"#1971c2\"/></marker></defs><circle cx=\"272\" cy=\"180\" r=\"143\" fill=\"none\" stroke=\"#b6c0cd\" stroke-width=\"3\"/><path d=\"M272.00 37.00 A143 143 0 0 1 415.00 180.00\" fill=\"none\" stroke=\"#d76b19\" stroke-width=\"9\" opacity=\"0.35\"/><path d=\"M337.26 263.53 A106 106 0 0 1 219.00 271.80\" fill=\"none\" stroke=\"#1971c2\" stroke-width=\"2.5\" marker-end=\"url(#tip)\"/><circle cx=\"309.01\" cy=\"41.87\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"78.88\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"142.99\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"309.01\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"142.99\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"78.88\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"41.87\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><rect x=\"249.00\" y=\"17.00\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"272.00\" y=\"45.00\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">A</text><rect x=\"372.84\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"395.84\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">B</text><rect x=\"125.16\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"148.16\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">C</text><rect x=\"392.00\" y=\"160.00\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#d76b19\" stroke-width=\"3\"/><text x=\"415.00\" y=\"188.00\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#d76b19\">D</text><text x=\"272\" y=\"168\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#243247\">insert D</text></svg>"
+          },
+          "enter": "none",
+          "duration": 0
+        },
+        {
+          "at": "switch",
+          "duration": 0,
+          "remove": "ring4"
+        },
+        {
+          "at": "switch",
+          "add": {
+            "id": "ring5",
+            "type": "image",
+            "x": 650,
+            "y": 185,
+            "width": 545,
+            "height": 360,
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 545 360\"><defs><marker id=\"tip\" markerWidth=\"7\" markerHeight=\"7\" refX=\"5\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7\" fill=\"#1971c2\"/></marker></defs><circle cx=\"272\" cy=\"180\" r=\"143\" fill=\"none\" stroke=\"#b6c0cd\" stroke-width=\"3\"/><path d=\"M272.00 37.00 A143 143 0 0 1 415.00 180.00\" fill=\"none\" stroke=\"#d76b19\" stroke-width=\"9\" opacity=\"0.35\"/><path d=\"M337.26 263.53 A106 106 0 0 1 219.00 271.80\" fill=\"none\" stroke=\"#1971c2\" stroke-width=\"2.5\" marker-end=\"url(#tip)\"/><circle cx=\"309.01\" cy=\"41.87\" r=\"6.5\" fill=\"#d76b19\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"78.88\" r=\"6.5\" fill=\"#d76b19\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"142.99\" r=\"6.5\" fill=\"#d76b19\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"309.01\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"142.99\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"78.88\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"41.87\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><rect x=\"249.00\" y=\"17.00\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"272.00\" y=\"45.00\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">A</text><rect x=\"372.84\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"395.84\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">B</text><rect x=\"125.16\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"148.16\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">C</text><rect x=\"392.00\" y=\"160.00\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#d76b19\" stroke-width=\"3\"/><text x=\"415.00\" y=\"188.00\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#d76b19\">D</text><text x=\"272\" y=\"168\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#d76b19\">3 keys</text><text x=\"272\" y=\"199\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#d76b19\">B → D</text></svg>"
+          },
+          "enter": "none",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "say": "The other keys still meet the same server first. Here, just three of twelve move.",
+      "do": [
+        {
+          "at": "other keys",
+          "point": [
+            785,
+            411
+          ]
+        },
+        {
+          "at": "three",
+          "add": {
+            "id": "ringstat",
+            "type": "text",
+            "x": 805,
+            "y": 555,
+            "text": "3 / 12 move",
+            "fontSize": 31,
+            "fontFamily": "normal",
+            "strokeColor": "#d76b19"
+          }
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "say": "Remove D, and only its keys move onward to B. Everything else stays put again.",
+      "do": [
+        {
+          "at": "Remove D",
+          "duration": 0,
+          "remove": "ring5"
+        },
+        {
+          "at": "Remove D",
+          "add": {
+            "id": "ring6",
+            "type": "image",
+            "x": 650,
+            "y": 185,
+            "width": 545,
+            "height": 360,
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 545 360\"><defs><marker id=\"tip\" markerWidth=\"7\" markerHeight=\"7\" refX=\"5\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0L7 3.5L0 7\" fill=\"#1971c2\"/></marker></defs><circle cx=\"272\" cy=\"180\" r=\"143\" fill=\"none\" stroke=\"#b6c0cd\" stroke-width=\"3\"/><path d=\"M272.00 37.00 A143 143 0 0 1 415.00 180.00\" fill=\"none\" stroke=\"#d76b19\" stroke-width=\"9\" opacity=\"0.35\"/><path d=\"M337.26 263.53 A106 106 0 0 1 219.00 271.80\" fill=\"none\" stroke=\"#1971c2\" stroke-width=\"2.5\" marker-end=\"url(#tip)\"/><circle cx=\"309.01\" cy=\"41.87\" r=\"6.5\" fill=\"#d76b19\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"78.88\" r=\"6.5\" fill=\"#d76b19\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"142.99\" r=\"6.5\" fill=\"#d76b19\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"410.13\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"373.12\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"309.01\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"318.13\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"281.12\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"217.01\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"133.87\" cy=\"142.99\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"170.88\" cy=\"78.88\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><circle cx=\"234.99\" cy=\"41.87\" r=\"6.5\" fill=\"#243247\" stroke=\"white\" stroke-width=\"2\"/><rect x=\"249.00\" y=\"17.00\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"272.00\" y=\"45.00\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">A</text><rect x=\"372.84\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"395.84\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">B</text><rect x=\"125.16\" y=\"231.50\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#1971c2\" stroke-width=\"3\"/><text x=\"148.16\" y=\"259.50\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#1971c2\">C</text><rect x=\"392.0\" y=\"160.0\" width=\"46\" height=\"40\" rx=\"8\" fill=\"white\" stroke=\"#748094\" stroke-dasharray=\"4 4\"/><text x=\"415.0\" y=\"188.0\" font-family=\"Arial\" font-size=\"24\" text-anchor=\"middle\" fill=\"#748094\">D</text><path d=\"M398.0 194.0L432.0 166.0\" stroke=\"#d76b19\" stroke-width=\"2\"/><text x=\"272\" y=\"168\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#d76b19\">3 keys</text><text x=\"272\" y=\"199\" font-family=\"Arial, sans-serif\" font-size=\"23\" text-anchor=\"middle\" fill=\"#d76b19\">D → B</text></svg>"
+          },
+          "enter": "none",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "say": "With balanced ownership, start with N servers. Adding one moves about one over the new count; removing one moves about one over the original count.",
+      "do": [
+        {
+          "at": "N servers",
+          "duration": 0,
+          "update": {
+            "id": "fixed",
+            "text": "N = server count before the change"
+          }
+        },
+        {
+          "at": "adding",
+          "duration": 0,
+          "update": {
+            "id": "ringstat",
+            "x": 665,
+            "y": 551,
+            "fontSize": 23,
+            "text": "Add: ≈ 1 / (N + 1)"
+          }
+        },
+        {
+          "at": "removing",
+          "add": {
+            "id": "removefraction",
+            "type": "text",
+            "x": 965,
+            "y": 551,
+            "text": "Remove: ≈ 1 / N",
+            "fontSize": 23,
+            "fontFamily": "normal",
+            "strokeColor": "#1971c2"
+          }
+        }
+      ]
+    },
+    {
+      "say": "Modulo changes the assignment rule everywhere. Consistent hashing changes just the neighboring interval.",
+      "do": [
+        {
+          "at": "everywhere",
+          "pulse": "modstat"
+        },
+        {
+          "at": "neighboring interval",
+          "point": [
+            1023,
+            264
+          ]
+        }
+      ],
+      "pause": 1.2
+    }
+  ]
+}

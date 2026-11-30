@@ -1,0 +1,62 @@
+{
+  "drawcast": 1,
+  "title": "Consistent hashing keeps cache changes local",
+  "cover": 5,
+  "steps": [
+    {
+      "say": "A ring keeps cache changes local: when a server joins or leaves, only keys in a small interval need a new destination.",
+      "do": [
+        { "at": "ring", "add": { "id": "ring", "type": "ellipse", "x": 390, "y": 105, "width": 470, "height": 430, "strokeWidth": 3, "strokeColor": "#495057" } },
+        { "at": "server", "add": [
+          { "id": "server-a", "type": "rectangle", "x": 585, "y": 108, "width": 90, "height": 54, "label": "A", "color": "blue" },
+          { "id": "server-b", "type": "rectangle", "x": 755, "y": 382, "width": 90, "height": 54, "label": "B", "color": "blue" },
+          { "id": "server-c", "type": "rectangle", "x": 400, "y": 382, "width": 90, "height": 54, "label": "C", "color": "blue" }
+        ] }
+      ]
+    },
+    {
+      "say": "We hash both server names and keys into the same circular space. From a key, move clockwise to the first server; it owns the key. Here, k1 reaches B, k2 and k3 reach A, and k4 currently reaches C.",
+      "do": [
+        { "at": "keys", "add": [
+          { "id": "key-1", "type": "diamond", "x": 710, "y": 212, "width": 96, "height": 80, "label": "k1", "color": "orange" },
+          { "id": "key-2", "type": "diamond", "x": 453, "y": 213, "width": 96, "height": 80, "label": "k2", "color": "orange" },
+          { "id": "key-3", "type": "diamond", "x": 407, "y": 300, "width": 96, "height": 80, "label": "k3", "color": "orange" }
+        ] },
+        { "at": "clockwise", "add": { "id": "direction", "type": "arrow", "from": [804, 222], "to": [817, 304], "via": [[830, 262]], "rounded": true, "strokeColor": "#495057", "label": "clockwise" } },
+        { "at": "first server", "point": "server-b" },
+        { "at": "k4 currently reaches C", "add": [
+          { "id": "key-4", "type": "diamond", "x": 708, "y": 438, "width": 96, "height": 80, "label": "k4", "color": "orange" },
+          { "id": "old-route", "type": "arrow", "from": "key-4", "to": "server-c", "via": [[790, 515], [650, 550], [510, 510]], "rounded": true, "strokeColor": "#868e96" }
+        ] }
+      ]
+    },
+    {
+      "say": "Now add server D between B and C. Since k4 lies after B and before D, it meets D first, so its destination changes from C to D.",
+      "do": [
+        { "at": "add server D", "add": { "id": "server-d", "type": "rectangle", "x": 602, "y": 480, "width": 90, "height": 54, "label": "D", "color": "teal" } },
+        { "at": "k4 lies after B", "update": { "id": "old-route", "strokeStyle": "dashed", "opacity": 35 } },
+        { "at": "meets D first", "add": { "id": "new-route", "type": "arrow", "from": "key-4", "to": "server-d", "strokeColor": "#0ca678" } },
+        { "at": "destination changes", "pulse": ["server-d", "key-4", "new-route"] }
+      ]
+    },
+    {
+      "say": "Only keys after B and up to D move from C to D. Keys outside that interval still meet the same first server.",
+      "do": [
+        { "at": "Only keys", "point": "key-4" },
+        { "at": "outside that interval", "pulse": ["key-1", "key-2", "key-3"] }
+      ]
+    },
+    {
+      "say": "Remove B, and only keys that reached B move clockwise to C. Every key outside that interval keeps its destination. With hash(key) mod N, changing N changes the bucket calculation itself, so most keys can land elsewhere. On the ring, membership changes locally: insert or remove one point, and only the neighboring interval is reassigned. That is the payoff: scale the cache pool without reshuffling almost every key.",
+      "do": [
+        { "at": "Remove B", "point": "server-b" },
+        { "at": "move clockwise to C", "pulse": "server-c" },
+        { "at": "hash(key) mod N", "add": { "id": "mod-note", "type": "text", "x": 640, "y": 14, "text": "hash(key) mod N  →  most buckets change", "fontSize": 21, "textAlign": "center", "strokeColor": "#c92a2a" } },
+        { "at": "On the ring", "point": "server-d" },
+        { "at": "only the neighboring interval", "pulse": ["server-d", "key-4", "new-route"] },
+        { "at": "scale the cache pool", "pulse": ["ring", "server-a", "server-b", "server-c", "server-d"] }
+      ],
+      "pause": 1
+    }
+  ]
+}

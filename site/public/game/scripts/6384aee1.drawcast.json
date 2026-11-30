@@ -1,0 +1,1646 @@
+{
+  "drawcast": 1,
+  "title": "Consistent hashing: why most keys stay put",
+  "cover": 7,
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "background": "#ffffff"
+  },
+  "steps": [
+    {
+      "say": "Consistent hashing keeps server changes local: adding or removing one server moves only the keys in one interval.",
+      "do": [
+        {
+          "at": "Consistent hashing",
+          "add": {
+            "id": "title",
+            "type": "text",
+            "x": 55,
+            "y": 40,
+            "text": "Consistent hashing: keep changes local",
+            "fontSize": 36,
+            "fontFamily": "normal"
+          }
+        },
+        {
+          "at": "local",
+          "add": {
+            "id": "promise",
+            "type": "text",
+            "x": 905,
+            "y": 535,
+            "text": "One interval moves",
+            "fontSize": 28,
+            "fontFamily": "normal",
+            "textAlign": "center",
+            "strokeColor": "#1971c2"
+          }
+        },
+        {
+          "at": "local",
+          "add": [
+            {
+              "id": "introkeys",
+              "type": "text",
+              "x": 640,
+              "y": 210,
+              "text": "Keys",
+              "fontSize": 28,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "intro0",
+              "type": "rectangle",
+              "x": 160,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro1",
+              "type": "rectangle",
+              "x": 235,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro2",
+              "type": "rectangle",
+              "x": 310,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro3",
+              "type": "rectangle",
+              "x": 385,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro4",
+              "type": "rectangle",
+              "x": 460,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro5",
+              "type": "rectangle",
+              "x": 535,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro6",
+              "type": "rectangle",
+              "x": 610,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro7",
+              "type": "rectangle",
+              "x": 685,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro8",
+              "type": "rectangle",
+              "x": 760,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro9",
+              "type": "rectangle",
+              "x": 835,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro10",
+              "type": "rectangle",
+              "x": 910,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "intro11",
+              "type": "rectangle",
+              "x": 985,
+              "y": 285,
+              "width": 48,
+              "height": 48,
+              "color": "blue",
+              "roughness": 0
+            }
+          ],
+          "duration": 0,
+          "enter": "none"
+        },
+        {
+          "at": "one interval",
+          "update": [
+            {
+              "id": "intro9",
+              "color": "orange"
+            },
+            {
+              "id": "intro10",
+              "color": "orange"
+            },
+            {
+              "id": "intro11",
+              "color": "orange"
+            }
+          ],
+          "duration": 0.3
+        },
+        {
+          "at": "one interval",
+          "add": [
+            {
+              "id": "introstay",
+              "type": "text",
+              "x": 484,
+              "y": 365,
+              "text": "stay",
+              "fontSize": 26,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#1971c2"
+            },
+            {
+              "id": "intromove",
+              "type": "text",
+              "x": 934,
+              "y": 365,
+              "text": "move",
+              "fontSize": 26,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            }
+          ],
+          "duration": 0,
+          "enter": "none"
+        }
+      ]
+    },
+    {
+      "say": "Start with hash of key modulo three. These twelve hash values map to cache servers A, B, and C.",
+      "do": [
+        {
+          "at": "Start",
+          "remove": [
+            "introkeys",
+            "intro0",
+            "intro1",
+            "intro2",
+            "intro3",
+            "intro4",
+            "intro5",
+            "intro6",
+            "intro7",
+            "intro8",
+            "intro9",
+            "intro10",
+            "intro11",
+            "introstay",
+            "intromove"
+          ],
+          "duration": 0.3
+        },
+        {
+          "at": "modulo three",
+          "add": [
+            {
+              "id": "modtitle",
+              "type": "text",
+              "x": 55,
+              "y": 110,
+              "text": "Modulo: hash(key) mod N",
+              "fontSize": 25,
+              "fontFamily": "normal"
+            },
+            {
+              "id": "hhead",
+              "type": "text",
+              "x": 115,
+              "y": 158,
+              "text": "hash(key)",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "bhead",
+              "type": "text",
+              "x": 225,
+              "y": 158,
+              "text": "% 3",
+              "fontSize": 20,
+              "fontFamily": "normal"
+            },
+            {
+              "id": "hash0",
+              "type": "text",
+              "x": 115,
+              "y": 205,
+              "text": "0",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before0",
+              "type": "text",
+              "x": 245,
+              "y": 205,
+              "text": "A",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash1",
+              "type": "text",
+              "x": 115,
+              "y": 232,
+              "text": "1",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before1",
+              "type": "text",
+              "x": 245,
+              "y": 232,
+              "text": "B",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash2",
+              "type": "text",
+              "x": 115,
+              "y": 259,
+              "text": "2",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before2",
+              "type": "text",
+              "x": 245,
+              "y": 259,
+              "text": "C",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash3",
+              "type": "text",
+              "x": 115,
+              "y": 286,
+              "text": "3",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before3",
+              "type": "text",
+              "x": 245,
+              "y": 286,
+              "text": "A",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash4",
+              "type": "text",
+              "x": 115,
+              "y": 313,
+              "text": "4",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before4",
+              "type": "text",
+              "x": 245,
+              "y": 313,
+              "text": "B",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash5",
+              "type": "text",
+              "x": 115,
+              "y": 340,
+              "text": "5",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before5",
+              "type": "text",
+              "x": 245,
+              "y": 340,
+              "text": "C",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash6",
+              "type": "text",
+              "x": 115,
+              "y": 367,
+              "text": "6",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before6",
+              "type": "text",
+              "x": 245,
+              "y": 367,
+              "text": "A",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash7",
+              "type": "text",
+              "x": 115,
+              "y": 394,
+              "text": "7",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before7",
+              "type": "text",
+              "x": 245,
+              "y": 394,
+              "text": "B",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash8",
+              "type": "text",
+              "x": 115,
+              "y": 421,
+              "text": "8",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before8",
+              "type": "text",
+              "x": 245,
+              "y": 421,
+              "text": "C",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash9",
+              "type": "text",
+              "x": 115,
+              "y": 448,
+              "text": "9",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before9",
+              "type": "text",
+              "x": 245,
+              "y": 448,
+              "text": "A",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash10",
+              "type": "text",
+              "x": 115,
+              "y": 475,
+              "text": "10",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before10",
+              "type": "text",
+              "x": 245,
+              "y": 475,
+              "text": "B",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "hash11",
+              "type": "text",
+              "x": 115,
+              "y": 502,
+              "text": "11",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "before11",
+              "type": "text",
+              "x": 245,
+              "y": 502,
+              "text": "C",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            }
+          ],
+          "duration": 0,
+          "enter": "none"
+        },
+        {
+          "at": "A, B, and C",
+          "point": "bhead"
+        }
+      ]
+    },
+    {
+      "say": "Add D, and the divisor becomes four. Nine of these twelve keys change owners, because the remainder calculation changed.",
+      "do": [
+        {
+          "at": "four",
+          "add": [
+            {
+              "id": "ahead",
+              "type": "text",
+              "x": 355,
+              "y": 158,
+              "text": "% 4",
+              "fontSize": 20,
+              "fontFamily": "normal"
+            },
+            {
+              "id": "after0",
+              "type": "text",
+              "x": 375,
+              "y": 205,
+              "text": "A",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#868e96"
+            },
+            {
+              "id": "after1",
+              "type": "text",
+              "x": 375,
+              "y": 232,
+              "text": "B",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#868e96"
+            },
+            {
+              "id": "after2",
+              "type": "text",
+              "x": 375,
+              "y": 259,
+              "text": "C",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#868e96"
+            },
+            {
+              "id": "after3",
+              "type": "text",
+              "x": 375,
+              "y": 286,
+              "text": "D",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            },
+            {
+              "id": "after4",
+              "type": "text",
+              "x": 375,
+              "y": 313,
+              "text": "A",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            },
+            {
+              "id": "after5",
+              "type": "text",
+              "x": 375,
+              "y": 340,
+              "text": "B",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            },
+            {
+              "id": "after6",
+              "type": "text",
+              "x": 375,
+              "y": 367,
+              "text": "C",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            },
+            {
+              "id": "after7",
+              "type": "text",
+              "x": 375,
+              "y": 394,
+              "text": "D",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            },
+            {
+              "id": "after8",
+              "type": "text",
+              "x": 375,
+              "y": 421,
+              "text": "A",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            },
+            {
+              "id": "after9",
+              "type": "text",
+              "x": 375,
+              "y": 448,
+              "text": "B",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            },
+            {
+              "id": "after10",
+              "type": "text",
+              "x": 375,
+              "y": 475,
+              "text": "C",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            },
+            {
+              "id": "after11",
+              "type": "text",
+              "x": 375,
+              "y": 502,
+              "text": "D",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#d9480f"
+            }
+          ],
+          "duration": 0,
+          "enter": "none"
+        },
+        {
+          "at": "Nine",
+          "add": {
+            "id": "modresult",
+            "type": "text",
+            "x": 65,
+            "y": 555,
+            "text": "9 / 12 keys move",
+            "fontSize": 29,
+            "fontFamily": "normal",
+            "strokeColor": "#d9480f"
+          }
+        },
+        {
+          "at": "remainder calculation",
+          "pulse": "ahead"
+        }
+      ]
+    },
+    {
+      "say": "Instead, hash servers and keys onto a fixed circle. Their positions stay put when membership changes.",
+      "do": [
+        {
+          "at": "Instead",
+          "update": {
+            "id": [
+              "modtitle",
+              "hhead",
+              "bhead",
+              "ahead",
+              "hash0",
+              "before0",
+              "hash1",
+              "before1",
+              "hash2",
+              "before2",
+              "hash3",
+              "before3",
+              "hash4",
+              "before4",
+              "hash5",
+              "before5",
+              "hash6",
+              "before6",
+              "hash7",
+              "before7",
+              "hash8",
+              "before8",
+              "hash9",
+              "before9",
+              "hash10",
+              "before10",
+              "hash11",
+              "before11",
+              "after0",
+              "after1",
+              "after2",
+              "after3",
+              "after4",
+              "after5",
+              "after6",
+              "after7",
+              "after8",
+              "after9",
+              "after10",
+              "after11"
+            ],
+            "opacity": 65
+          },
+          "duration": 0.4
+        },
+        {
+          "at": "servers and keys",
+          "add": [
+            {
+              "id": "ring",
+              "type": "line",
+              "points": [
+                [
+                  905.0,
+                  175.0
+                ],
+                [
+                  930.81,
+                  177.03
+                ],
+                [
+                  955.99,
+                  183.08
+                ],
+                [
+                  979.91,
+                  192.98
+                ],
+                [
+                  1001.98,
+                  206.51
+                ],
+                [
+                  1021.67,
+                  223.33
+                ],
+                [
+                  1038.49,
+                  243.02
+                ],
+                [
+                  1052.02,
+                  265.09
+                ],
+                [
+                  1061.92,
+                  289.01
+                ],
+                [
+                  1067.97,
+                  314.19
+                ],
+                [
+                  1070.0,
+                  340.0
+                ],
+                [
+                  1067.97,
+                  365.81
+                ],
+                [
+                  1061.92,
+                  390.99
+                ],
+                [
+                  1052.02,
+                  414.91
+                ],
+                [
+                  1038.49,
+                  436.98
+                ],
+                [
+                  1021.67,
+                  456.67
+                ],
+                [
+                  1001.98,
+                  473.49
+                ],
+                [
+                  979.91,
+                  487.02
+                ],
+                [
+                  955.99,
+                  496.92
+                ],
+                [
+                  930.81,
+                  502.97
+                ],
+                [
+                  905.0,
+                  505.0
+                ],
+                [
+                  879.19,
+                  502.97
+                ],
+                [
+                  854.01,
+                  496.92
+                ],
+                [
+                  830.09,
+                  487.02
+                ],
+                [
+                  808.02,
+                  473.49
+                ],
+                [
+                  788.33,
+                  456.67
+                ],
+                [
+                  771.51,
+                  436.98
+                ],
+                [
+                  757.98,
+                  414.91
+                ],
+                [
+                  748.08,
+                  390.99
+                ],
+                [
+                  742.03,
+                  365.81
+                ],
+                [
+                  740.0,
+                  340.0
+                ],
+                [
+                  742.03,
+                  314.19
+                ],
+                [
+                  748.08,
+                  289.01
+                ],
+                [
+                  757.98,
+                  265.09
+                ],
+                [
+                  771.51,
+                  243.02
+                ],
+                [
+                  788.33,
+                  223.33
+                ],
+                [
+                  808.02,
+                  206.51
+                ],
+                [
+                  830.09,
+                  192.98
+                ],
+                [
+                  854.01,
+                  183.08
+                ],
+                [
+                  879.19,
+                  177.03
+                ],
+                [
+                  905.0,
+                  175.0
+                ]
+              ],
+              "roughness": 0,
+              "strokeColor": "#868e96",
+              "strokeWidth": 2
+            },
+            {
+              "id": "interval",
+              "type": "line",
+              "points": [
+                [
+                  905.0,
+                  175.0
+                ],
+                [
+                  910.18,
+                  175.08
+                ],
+                [
+                  915.36,
+                  175.33
+                ],
+                [
+                  920.53,
+                  175.73
+                ],
+                [
+                  925.68,
+                  176.3
+                ],
+                [
+                  930.81,
+                  177.03
+                ],
+                [
+                  935.92,
+                  177.92
+                ],
+                [
+                  940.99,
+                  178.97
+                ],
+                [
+                  946.03,
+                  180.18
+                ],
+                [
+                  951.03,
+                  181.55
+                ],
+                [
+                  955.99,
+                  183.08
+                ],
+                [
+                  960.89,
+                  184.75
+                ],
+                [
+                  965.74,
+                  186.59
+                ],
+                [
+                  970.53,
+                  188.57
+                ],
+                [
+                  975.25,
+                  190.7
+                ],
+                [
+                  979.91,
+                  192.98
+                ],
+                [
+                  984.49,
+                  195.41
+                ],
+                [
+                  988.99,
+                  197.98
+                ],
+                [
+                  993.41,
+                  200.69
+                ],
+                [
+                  997.74,
+                  203.53
+                ],
+                [
+                  1001.98,
+                  206.51
+                ],
+                [
+                  1006.13,
+                  209.62
+                ],
+                [
+                  1010.17,
+                  212.87
+                ],
+                [
+                  1014.12,
+                  216.23
+                ],
+                [
+                  1017.95,
+                  219.72
+                ],
+                [
+                  1021.67,
+                  223.33
+                ],
+                [
+                  1025.28,
+                  227.05
+                ],
+                [
+                  1028.77,
+                  230.88
+                ],
+                [
+                  1032.13,
+                  234.83
+                ],
+                [
+                  1035.38,
+                  238.87
+                ],
+                [
+                  1038.49,
+                  243.02
+                ],
+                [
+                  1041.47,
+                  247.26
+                ],
+                [
+                  1044.31,
+                  251.59
+                ],
+                [
+                  1047.02,
+                  256.01
+                ],
+                [
+                  1049.59,
+                  260.51
+                ],
+                [
+                  1052.02,
+                  265.09
+                ],
+                [
+                  1054.3,
+                  269.75
+                ],
+                [
+                  1056.43,
+                  274.47
+                ],
+                [
+                  1058.41,
+                  279.26
+                ],
+                [
+                  1060.25,
+                  284.11
+                ],
+                [
+                  1061.92,
+                  289.01
+                ]
+              ],
+              "roughness": 0,
+              "strokeColor": "#f08c00",
+              "strokeWidth": 4,
+              "opacity": 0
+            },
+            {
+              "id": "ringtitle",
+              "type": "text",
+              "x": 905,
+              "y": 110,
+              "text": "Fixed hash space: 0–99",
+              "fontSize": 25,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "serverA",
+              "type": "rectangle",
+              "x": 855.0,
+              "y": 151.0,
+              "width": 100,
+              "height": 48,
+              "label": "A · 0",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "serverB",
+              "type": "rectangle",
+              "x": 951.98,
+              "y": 449.49,
+              "width": 100,
+              "height": 48,
+              "label": "B · 40",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "serverC",
+              "type": "rectangle",
+              "x": 690.0,
+              "y": 316.0,
+              "width": 100,
+              "height": 48,
+              "label": "C · 75",
+              "fontSize": 20,
+              "fontFamily": "normal",
+              "color": "blue",
+              "roughness": 0
+            },
+            {
+              "id": "key10",
+              "type": "ellipse",
+              "x": 995.98,
+              "y": 200.51,
+              "width": 12,
+              "height": 12,
+              "backgroundColor": "#495057",
+              "strokeColor": "#495057",
+              "roughness": 0
+            },
+            {
+              "id": "keylabel10",
+              "type": "text",
+              "x": 1030,
+              "y": 185,
+              "text": "10",
+              "fontSize": 21,
+              "fontFamily": "normal"
+            },
+            {
+              "id": "key30",
+              "type": "ellipse",
+              "x": 1055.92,
+              "y": 384.99,
+              "width": 12,
+              "height": 12,
+              "backgroundColor": "#495057",
+              "strokeColor": "#495057",
+              "roughness": 0
+            },
+            {
+              "id": "keylabel30",
+              "type": "text",
+              "x": 1090,
+              "y": 380,
+              "text": "30",
+              "fontSize": 21,
+              "fontFamily": "normal"
+            },
+            {
+              "id": "key60",
+              "type": "ellipse",
+              "x": 802.02,
+              "y": 467.49,
+              "width": 12,
+              "height": 12,
+              "backgroundColor": "#495057",
+              "strokeColor": "#495057",
+              "roughness": 0
+            },
+            {
+              "id": "keylabel60",
+              "type": "text",
+              "x": 755,
+              "y": 480,
+              "text": "60",
+              "fontSize": 21,
+              "fontFamily": "normal"
+            },
+            {
+              "id": "key90",
+              "type": "ellipse",
+              "x": 802.02,
+              "y": 200.51,
+              "width": 12,
+              "height": 12,
+              "backgroundColor": "#495057",
+              "strokeColor": "#495057",
+              "roughness": 0
+            },
+            {
+              "id": "keylabel90",
+              "type": "text",
+              "x": 740,
+              "y": 185,
+              "text": "90",
+              "fontSize": 21,
+              "fontFamily": "normal"
+            }
+          ],
+          "duration": 0,
+          "enter": "none"
+        },
+        {
+          "at": "positions stay put",
+          "point": "ringtitle"
+        }
+      ]
+    },
+    {
+      "say": "Each key belongs to the first server clockwise. Ten reaches B; thirty does too. Sixty reaches C, and ninety wraps around to A.",
+      "do": [
+        {
+          "at": "first server clockwise",
+          "add": [
+            {
+              "id": "rule",
+              "type": "text",
+              "x": 905,
+              "y": 245,
+              "text": "First server\nclockwise",
+              "fontSize": 23,
+              "fontFamily": "normal",
+              "textAlign": "center"
+            },
+            {
+              "id": "cw",
+              "type": "arrow",
+              "from": [
+                1068.7,
+                319.32
+              ],
+              "to": [
+                1064.82,
+                381.03
+              ],
+              "via": [
+                [
+                  1069.67,
+                  350.36
+                ]
+              ],
+              "strokeColor": "#495057",
+              "roughness": 0
+            }
+          ],
+          "duration": 0.2
+        },
+        {
+          "at": "Ten",
+          "add": [
+            {
+              "id": "map10",
+              "type": "text",
+              "x": 905,
+              "y": 315,
+              "text": "10 → B",
+              "fontSize": 24,
+              "fontFamily": "normal",
+              "textAlign": "center",
+              "strokeColor": "#1971c2"
+            },
+            {
+              "id": "route",
+              "type": "line",
+              "points": [
+                [
+                  1001.98,
+                  206.51
+                ],
+                [
+                  1007.25,
+                  210.5
+                ],
+                [
+                  1012.36,
+                  214.7
+                ],
+                [
+                  1017.29,
+                  219.1
+                ],
+                [
+                  1022.04,
+                  223.69
+                ],
+                [
+                  1026.6,
+                  228.47
+                ],
+                [
+                  1030.97,
+                  233.43
+                ],
+                [
+                  1035.14,
+                  238.56
+                ],
+                [
+                  1039.09,
+                  243.86
+                ],
+                [
+                  1042.84,
+                  249.3
+                ],
+                [
+                  1046.36,
+                  254.9
+                ],
+                [
+                  1049.65,
+                  260.62
+                ],
+                [
+                  1052.72,
+                  266.48
+                ],
+                [
+                  1055.54,
+                  272.45
+                ],
+                [
+                  1058.13,
+                  278.54
+                ],
+                [
+                  1060.46,
+                  284.72
+                ],
+                [
+                  1062.55,
+                  290.99
+                ],
+                [
+                  1064.39,
+                  297.34
+                ],
+                [
+                  1065.97,
+                  303.75
+                ],
+                [
+                  1067.29,
+                  310.23
+                ],
+                [
+                  1068.35,
+                  316.75
+                ],
+                [
+                  1069.15,
+                  323.31
+                ],
+                [
+                  1069.69,
+                  329.9
+                ],
+                [
+                  1069.96,
+                  336.5
+                ],
+                [
+                  1069.97,
+                  343.11
+                ],
+                [
+                  1069.71,
+                  349.71
+                ],
+                [
+                  1069.19,
+                  356.3
+                ],
+                [
+                  1068.41,
+                  362.86
+                ],
+                [
+                  1067.36,
+                  369.39
+                ],
+                [
+                  1066.05,
+                  375.87
+                ],
+                [
+                  1064.49,
+                  382.29
+                ],
+                [
+                  1062.67,
+                  388.64
+                ],
+                [
+                  1060.59,
+                  394.92
+                ],
+                [
+                  1058.27,
+                  401.1
+                ],
+                [
+                  1055.7,
+                  407.19
+                ],
+                [
+                  1052.89,
+                  413.17
+                ],
+                [
+                  1049.84,
+                  419.03
+                ],
+                [
+                  1046.56,
+                  424.77
+                ],
+                [
+                  1043.05,
+                  430.37
+                ],
+                [
+                  1039.32,
+                  435.83
+                ],
+                [
+                  1035.38,
+                  441.13
+                ]
+              ],
+              "roughness": 0,
+              "strokeColor": "#1971c2",
+              "strokeWidth": 4
+            }
+          ],
+          "duration": 0.2
+        },
+        {
+          "at": "reaches B",
+          "send": {
+            "along": "route",
+            "color": "blue"
+          }
+        },
+        {
+          "at": "thirty",
+          "add": {
+            "id": "map30",
+            "type": "text",
+            "x": 905,
+            "y": 349,
+            "text": "30 → B",
+            "fontSize": 24,
+            "fontFamily": "normal",
+            "textAlign": "center",
+            "strokeColor": "#1971c2"
+          }
+        },
+        {
+          "at": "Sixty",
+          "add": {
+            "id": "map60",
+            "type": "text",
+            "x": 905,
+            "y": 383,
+            "text": "60 → C",
+            "fontSize": 24,
+            "fontFamily": "normal",
+            "textAlign": "center",
+            "strokeColor": "#1971c2"
+          }
+        },
+        {
+          "at": "ninety",
+          "add": {
+            "id": "map90",
+            "type": "text",
+            "x": 905,
+            "y": 417,
+            "text": "90 → A",
+            "fontSize": 24,
+            "fontFamily": "normal",
+            "textAlign": "center",
+            "strokeColor": "#1971c2"
+          }
+        }
+      ]
+    },
+    {
+      "say": "Now add D at twenty. It takes only keys after A, through D. Ten switches from B to D.",
+      "do": [
+        {
+          "at": "Now",
+          "remove": "route"
+        },
+        {
+          "at": "D at twenty",
+          "add": {
+            "id": "serverD",
+            "type": "rectangle",
+            "x": 1011.9200000000001,
+            "y": 265.01,
+            "width": 100,
+            "height": 48,
+            "label": "D · 20",
+            "fontSize": 20,
+            "fontFamily": "normal",
+            "color": "orange",
+            "roughness": 0
+          }
+        },
+        {
+          "at": "after A, through D",
+          "update": {
+            "id": "interval",
+            "opacity": 100
+          },
+          "duration": 0.4
+        },
+        {
+          "at": "Ten switches",
+          "update": {
+            "id": "map10",
+            "text": "10 → D",
+            "strokeColor": "#d9480f"
+          },
+          "duration": 0.4
+        },
+        {
+          "at": "from B to D",
+          "pulse": "map10"
+        }
+      ]
+    },
+    {
+      "say": "Every other key keeps its owner: its next clockwise server is still the same.",
+      "do": [
+        {
+          "at": "Every other key",
+          "point": "map30"
+        },
+        {
+          "at": "still the same",
+          "add": {
+            "id": "stable",
+            "type": "text",
+            "x": 905,
+            "y": 580,
+            "text": "30, 60, 90: unchanged",
+            "fontSize": 24,
+            "fontFamily": "normal",
+            "textAlign": "center",
+            "strokeColor": "#1971c2"
+          }
+        }
+      ]
+    },
+    {
+      "say": "Remove D, and that same interval returns to B. All other keys stay put.",
+      "do": [
+        {
+          "at": "Remove D",
+          "update": {
+            "id": "serverD",
+            "label": "D removed",
+            "x": 998.92,
+            "width": 126,
+            "strokeColor": "#868e96",
+            "backgroundColor": "#ffffff",
+            "strokeStyle": "dashed",
+            "opacity": 70
+          },
+          "duration": 0.4
+        },
+        {
+          "at": "same interval",
+          "pulse": "interval"
+        },
+        {
+          "at": "returns to B",
+          "update": {
+            "id": "map10",
+            "text": "10 → B",
+            "strokeColor": "#1971c2"
+          },
+          "duration": 0.4
+        }
+      ]
+    },
+    {
+      "say": "With uniform hashes, adding to N servers moves about one over N plus one of the keys on average. Modulo changes the rule everywhere; consistent hashing changes one boundary.",
+      "do": [
+        {
+          "at": "one over N plus one",
+          "update": {
+            "id": "stable",
+            "text": "Average moved: 1 / (N + 1)",
+            "fontSize": 23
+          }
+        },
+        {
+          "at": "Modulo",
+          "pulse": "modresult"
+        },
+        {
+          "at": "one boundary",
+          "pulse": "interval"
+        }
+      ],
+      "pause": 1
+    }
+  ]
+}

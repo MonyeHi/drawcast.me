@@ -1,0 +1,697 @@
+{
+ "drawcast": 1,
+ "title": "Consistent hashing",
+ "cover": 7,
+ "steps": [
+  {
+   "say": "Consistent hashing means adding or removing a server moves only a few keys, where hash mod N moves most of them.",
+   "do": [
+    {
+     "at": "Consistent hashing",
+     "add": {
+      "id": "h1",
+      "type": "text",
+      "x": 330,
+      "y": 85,
+      "text": "hash(key) mod N",
+      "fontSize": 36,
+      "textAlign": "center",
+      "color": "red"
+     }
+    },
+    {
+     "at": "moves only a few keys",
+     "add": {
+      "id": "h2",
+      "type": "text",
+      "x": 960,
+      "y": 85,
+      "text": "consistent hashing",
+      "fontSize": 36,
+      "textAlign": "center",
+      "color": "teal"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Take twelve keys spread over three servers with hash mod three. Each key lands on A, B or C by its remainder.",
+   "do": [
+    {
+     "at": "twelve keys",
+     "add": [
+      {
+       "id": "t0",
+       "type": "rectangle",
+       "x": 30,
+       "y": 190,
+       "width": 92,
+       "height": 84,
+       "label": "0\nA",
+       "fontSize": 26,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "t1",
+       "type": "rectangle",
+       "x": 134,
+       "y": 190,
+       "width": 92,
+       "height": 84,
+       "label": "1\nB",
+       "fontSize": 26,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "t2",
+       "type": "rectangle",
+       "x": 238,
+       "y": 190,
+       "width": 92,
+       "height": 84,
+       "label": "2\nC",
+       "fontSize": 26,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "t3",
+       "type": "rectangle",
+       "x": 342,
+       "y": 190,
+       "width": 92,
+       "height": 84,
+       "label": "3\nA",
+       "fontSize": 26,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "t4",
+       "type": "rectangle",
+       "x": 446,
+       "y": 190,
+       "width": 92,
+       "height": 84,
+       "label": "4\nB",
+       "fontSize": 26,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "t5",
+       "type": "rectangle",
+       "x": 550,
+       "y": 190,
+       "width": 92,
+       "height": 84,
+       "label": "5\nC",
+       "fontSize": 26,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "t6",
+       "type": "rectangle",
+       "x": 30,
+       "y": 290,
+       "width": 92,
+       "height": 84,
+       "label": "6\nA",
+       "fontSize": 26,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "t7",
+       "type": "rectangle",
+       "x": 134,
+       "y": 290,
+       "width": 92,
+       "height": 84,
+       "label": "7\nB",
+       "fontSize": 26,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "t8",
+       "type": "rectangle",
+       "x": 238,
+       "y": 290,
+       "width": 92,
+       "height": 84,
+       "label": "8\nC",
+       "fontSize": 26,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "t9",
+       "type": "rectangle",
+       "x": 342,
+       "y": 290,
+       "width": 92,
+       "height": 84,
+       "label": "9\nA",
+       "fontSize": 26,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "t10",
+       "type": "rectangle",
+       "x": 446,
+       "y": 290,
+       "width": 92,
+       "height": 84,
+       "label": "10\nB",
+       "fontSize": 26,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "t11",
+       "type": "rectangle",
+       "x": 550,
+       "y": 290,
+       "width": 92,
+       "height": 84,
+       "label": "11\nC",
+       "fontSize": 26,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      }
+     ],
+     "duration": 0.25
+    },
+    {
+     "at": "three servers",
+     "add": [
+      {
+       "id": "cA",
+       "type": "rectangle",
+       "x": 30,
+       "y": 430,
+       "width": 92,
+       "height": 54,
+       "label": "A",
+       "fontSize": 28,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "cB",
+       "type": "rectangle",
+       "x": 134,
+       "y": 430,
+       "width": 92,
+       "height": 54,
+       "label": "B",
+       "fontSize": 28,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "cC",
+       "type": "rectangle",
+       "x": 238,
+       "y": 430,
+       "width": 92,
+       "height": 54,
+       "label": "C",
+       "fontSize": 28,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      }
+     ],
+     "duration": 0.3
+    },
+    {
+     "at": "mod three",
+     "update": {
+      "id": "h1",
+      "text": "hash(key) mod 3"
+     },
+     "duration": 0.4
+    }
+   ]
+  },
+  {
+   "say": "Now add a fourth server, and the formula becomes mod four. Nine of the twelve keys change servers. Nearly the whole cache is lost.",
+   "do": [
+    {
+     "at": "fourth server",
+     "add": {
+      "id": "cD",
+      "type": "rectangle",
+      "x": 342,
+      "y": 430,
+      "width": 92,
+      "height": 54,
+      "label": "D",
+      "fontSize": 28,
+      "strokeColor": "#6741d9",
+      "backgroundColor": "#d0bfff"
+     }
+    },
+    {
+     "at": "mod four",
+     "update": {
+      "id": "h1",
+      "text": "hash(key) mod 4"
+     },
+     "duration": 0.4
+    },
+    {
+     "at": "mod four",
+     "update": [
+      {
+       "id": "t0",
+       "label": "0\nA",
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "t1",
+       "label": "1\nB",
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "t2",
+       "label": "2\nC",
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "t3",
+       "label": "3\nD",
+       "strokeColor": "#6741d9",
+       "backgroundColor": "#d0bfff"
+      },
+      {
+       "id": "t4",
+       "label": "4\nA",
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "t5",
+       "label": "5\nB",
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "t6",
+       "label": "6\nC",
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "t7",
+       "label": "7\nD",
+       "strokeColor": "#6741d9",
+       "backgroundColor": "#d0bfff"
+      },
+      {
+       "id": "t8",
+       "label": "8\nA",
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "t9",
+       "label": "9\nB",
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "t10",
+       "label": "10\nC",
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "t11",
+       "label": "11\nD",
+       "strokeColor": "#6741d9",
+       "backgroundColor": "#d0bfff"
+      }
+     ],
+     "duration": 0.6
+    },
+    {
+     "at": "Nine of the twelve",
+     "pulse": [
+      "t3",
+      "t4",
+      "t5",
+      "t6",
+      "t7",
+      "t8",
+      "t9",
+      "t10",
+      "t11"
+     ]
+    },
+    {
+     "at": "Nine of the twelve",
+     "add": {
+      "id": "n1",
+      "type": "text",
+      "x": 330,
+      "y": 530,
+      "text": "9 of 12 keys move",
+      "fontSize": 36,
+      "textAlign": "center",
+      "color": "red"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Consistent hashing uses a ring instead. Each server sits on the ring at its own hash, and so does each key.",
+   "do": [
+    {
+     "at": "ring",
+     "add": {
+      "id": "ring",
+      "type": "ellipse",
+      "x": 795,
+      "y": 190,
+      "width": 330,
+      "height": 330,
+      "strokeColor": "#868e96",
+      "strokeStyle": "dashed"
+     }
+    },
+    {
+     "at": "Each server",
+     "add": [
+      {
+       "id": "sA",
+       "type": "ellipse",
+       "x": 928,
+       "y": 158,
+       "width": 64,
+       "height": 64,
+       "label": "A",
+       "fontSize": 28,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "sB",
+       "type": "ellipse",
+       "x": 1071,
+       "y": 406,
+       "width": 64,
+       "height": 64,
+       "label": "B",
+       "fontSize": 28,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "sC",
+       "type": "ellipse",
+       "x": 785,
+       "y": 406,
+       "width": 64,
+       "height": 64,
+       "label": "C",
+       "fontSize": 28,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      }
+     ],
+     "duration": 0.3
+    },
+    {
+     "at": "each key",
+     "add": [
+      {
+       "id": "k0",
+       "type": "ellipse",
+       "x": 1004,
+       "y": 188,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "k1",
+       "type": "ellipse",
+       "x": 1074,
+       "y": 237,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "k2",
+       "type": "ellipse",
+       "x": 1110,
+       "y": 314,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "k3",
+       "type": "ellipse",
+       "x": 1110,
+       "y": 372,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#2f9e44",
+       "backgroundColor": "#b2f2bb"
+      },
+      {
+       "id": "k4",
+       "type": "ellipse",
+       "x": 1052,
+       "y": 471,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "k5",
+       "type": "ellipse",
+       "x": 1028,
+       "y": 487,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "k6",
+       "type": "ellipse",
+       "x": 1002,
+       "y": 499,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "k7",
+       "type": "ellipse",
+       "x": 878,
+       "y": 493,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "k8",
+       "type": "ellipse",
+       "x": 846,
+       "y": 473,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#e8590c",
+       "backgroundColor": "#ffd8a8"
+      },
+      {
+       "id": "k9",
+       "type": "ellipse",
+       "x": 783,
+       "y": 343,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "k10",
+       "type": "ellipse",
+       "x": 805,
+       "y": 260,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      },
+      {
+       "id": "k11",
+       "type": "ellipse",
+       "x": 878,
+       "y": 193,
+       "width": 24,
+       "height": 24,
+       "strokeColor": "#1971c2",
+       "backgroundColor": "#a5d8ff"
+      }
+     ],
+     "duration": 0.12
+    },
+    {
+     "add": {
+      "id": "kl",
+      "type": "text",
+      "x": 960,
+      "y": 341,
+      "text": "dots = keys",
+      "fontSize": 24,
+      "textAlign": "center",
+      "strokeColor": "#868e96"
+     }
+    }
+   ]
+  },
+  {
+   "say": "A key belongs to the first server clockwise from it. This key walks round to B.",
+   "do": [
+    {
+     "at": "clockwise",
+     "add": {
+      "id": "walk",
+      "type": "arrow",
+      "from": "k0",
+      "to": "sB",
+      "via": [
+       [
+        1102,
+        213
+       ],
+       [
+        1149,
+        286
+       ],
+       [
+        1160,
+        373
+       ]
+      ],
+      "rounded": true,
+      "strokeColor": "#e03131"
+     }
+    },
+    {
+     "at": "walks",
+     "send": {
+      "along": [
+       "walk"
+      ],
+      "color": "red"
+     }
+    },
+    {
+     "at": "to B",
+     "pulse": "sB"
+    }
+   ]
+  },
+  {
+   "say": "Now add server D between B and C. Only the keys just before D switch to it. Three of the twelve move, and every other key stays put.",
+   "do": [
+    {
+     "at": "add server D",
+     "remove": "walk"
+    },
+    {
+     "at": "add server D",
+     "add": {
+      "id": "sD",
+      "type": "ellipse",
+      "x": 928,
+      "y": 488,
+      "width": 64,
+      "height": 64,
+      "label": "D",
+      "fontSize": 28,
+      "strokeColor": "#6741d9",
+      "backgroundColor": "#d0bfff"
+     }
+    },
+    {
+     "at": "Only the keys just before D",
+     "pulse": [
+      "k4",
+      "k5",
+      "k6"
+     ]
+    },
+    {
+     "at": "switch to it",
+     "update": [
+      {
+       "id": "k4",
+       "strokeColor": "#6741d9",
+       "backgroundColor": "#d0bfff"
+      },
+      {
+       "id": "k5",
+       "strokeColor": "#6741d9",
+       "backgroundColor": "#d0bfff"
+      },
+      {
+       "id": "k6",
+       "strokeColor": "#6741d9",
+       "backgroundColor": "#d0bfff"
+      }
+     ],
+     "duration": 0.6
+    },
+    {
+     "at": "Three of the twelve",
+     "add": {
+      "id": "n2",
+      "type": "text",
+      "x": 960,
+      "y": 562,
+      "text": "3 of 12 keys move",
+      "fontSize": 36,
+      "textAlign": "center",
+      "color": "green"
+     }
+    }
+   ]
+  },
+  {
+   "say": "So a server change only disturbs its own neighbourhood, about one key in N, while mod N reshuffles nearly everything. Removing a server works the same way: only its keys move on to the next one.",
+   "do": [
+    {
+     "at": "one key in N",
+     "pulse": "n2"
+    },
+    {
+     "at": "reshuffles nearly everything",
+     "pulse": "n1"
+    }
+   ],
+   "pause": 1
+  }
+ ]
+}

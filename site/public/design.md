@@ -35,7 +35,7 @@ The logo is three gold stripes with a thin horn outline, next to `drawcast` in S
 
 ## Behaviour
 
-- The video starts without sound and always has controls. With reduced motion, it waits for the visitor.
+- The video starts with sound and always has controls. Browsers often block sound on a first visit. If they do, or with reduced motion, the video waits for the visitor to press play. It never starts muted.
 - The button says **Copy prompt to install the skill**. The prompt says only `Install skill from` and the skill's GitHub address. After copying, it says what to do next for four seconds. If the browser blocks copying, it shows the prompt so the visitor can copy it. It never claims to have copied when it has not.
 - The languages are real links, so they work without JavaScript. Without JavaScript, the prompt appears in place of the button.
 - Controls are at least 44px tall with a 3px focus ring. The page has a heading for screen readers, and the result of copying is announced.

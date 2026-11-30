@@ -36,6 +36,15 @@ test("one guide call prints the requested topics once and in order", () => {
   assert.throws(() => guideFor("plots", "full", "unknown"), /Unknown guide topic "unknown"/);
 });
 
+test("the quick start summarizes the practice and its topic adapts it to each job", () => {
+  assert.match(read("docs/guide.md"), /^\*\*Practice\.\*\*[\s\S]*`drawcast guide practice`/m);
+  const practice = guideFor("practice");
+  for (const job of ["concept", "code change", "architecture", "algorithm", "derivation", "chart"]) {
+    assert.match(practice, new RegExp(`^\\| [^|]*\\b${job}\\b[^|]*\\|`, "im"), job);
+  }
+  assert.doesNotMatch(practice, /^## (Layout|Narration)$/m);
+});
+
 test("the skill, website and README start with the same fresh release guide", () => {
   const command = "npx --yes --prefer-online drawcast@latest guide";
   for (const file of ["skills/drawcast/SKILL.md", "README.md", "site/public/llms.txt"]) {

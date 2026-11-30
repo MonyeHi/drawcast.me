@@ -385,22 +385,139 @@ needs layout: a fraction, limits on a sum, a root over an expression, a matrix.
   real thing, so its warnings about a formula are exact.
 - Text is for names, values and short phrases. The narration is in the captions already.
 
-## Making it vivid
+## Practice
 
-A video holds attention when something on screen answers every sentence. Cheap ways to get there:
+A Drawcast video is one voice and one whiteboard that grows in time with it. These rules make it
+explain well whatever the subject. They come from research on learning from narrated pictures, from
+data on how long people keep watching, and from code review practice, restated in Drawcast's terms.
 
-- **Colour means something.** Give each kind of thing a `color` (clients blue, servers violet, errors
-  red) and keep it; change an element's colour when its state changes, rather than adding a note.
-- **Show the motion the words describe.** A request travelling is a `send` along its arrow; a value
-  moving is an `update` `along` a path; a change is a `pulse` or a colour change at the word that says
-  it; a step-by-step change of a number or label is an `update` of `text` or `label`.
-- **Build up, then take away.** Add parts as they are named; `remove` or dim (`opacity`) what the
-  narration has moved past, so the eye goes to what is new.
-- **Use `point` for "this one"** when nothing needs to move.
-- **Use the camera for a second scene** rather than squeezing it in: draw it beside the first and
-  `camera` `fit` it.
-- Keep each scene to a handful of elements, with big type for what matters (`fontSize` 28 to 40 for
-  a title or a key number).
+### Three questions first
+
+Answer these before writing a step. The rest of the script follows from them.
+
+| Question | It decides |
+| --- | --- |
+| Who watches, and what is new or complex for them? | What to define, what to name before it is used, and what to leave out. Context they already know can appear at once with `"enter": "none"`; draw only what is new as it is said. |
+| What should they do afterwards: understand, decide or approve? | The order. To understand: the question, the picture built part by part, the takeaway. To decide or approve: the conclusion, then the evidence, the risk and what to check. |
+| How long do they have? | The length. English narration runs about 150 words a minute, so a one-minute video holds one idea in 130 to 160 words. The step times on `snapshot --sheet` estimate the length, in any language, before anything is recorded. |
+
+### One picture for the question
+
+Choose the picture by the question the video answers. Build that one picture up rather than
+replacing it, so the viewer keeps their place.
+
+| Question | Picture | In Drawcast |
+| --- | --- | --- |
+| What is it? What are its parts? | The thing itself, labelled | Shapes, or an `image` with `svg`, with a `label` on each part |
+| How does it work? | A flow | Boxes and arrows, with a `send` for each message in order |
+| When, and in what order? | A timeline | A `line` with marks added from left to right |
+| How much? What share? | A chart | `pie` slices, bars, or `axes` with values |
+| How does one thing drive another? | A plot | A curve whose parameter moves, or a marker `along` it (see Plots) |
+| What changed? | The same picture, before and after | Draw the before, then `update` what changed and dash or dim what went away |
+| Why is it true? | A derivation | One `math` element updated line by line (see Math) |
+
+A second question gets a second picture beside the first, reached with `camera`. Use `camera` `fit`
+to look closely at a detail instead of shrinking everything. Keep a scene to a handful of elements,
+with large type (`fontSize` 28 to 40) for a title or the key number.
+
+### Say it as you draw it
+
+- Every sentence changes something on the canvas, and its `at` cue sits on the word that names the
+  change. A shape that appears before its name, or long after, splits the viewer's attention.
+- Name both ends before the arrow between them (see Actions).
+- Put words on what they name: a `label` on its shape or arrow, not a legend somewhere else.
+- The captions show every word already. Canvas text is for names, values and a one-line takeaway,
+  never a sentence of the narration.
+- Speak to one person: "you" and "we", short sentences, and symbols written as they are said
+  ("x squared").
+
+### Direct the eye
+
+- Give each signal one meaning: `point` for "this one", `pulse` for "this changed", `send` for "this
+  travels", a colour change for a new state. Use one per idea; when everything pulses, nothing stands out.
+- Colour means something. Give each kind of thing a `color` and keep it. When an element's state
+  changes, change its colour rather than adding a note.
+- Show the motion the words describe: `update` `along` a path for something that moves, and an
+  `update` of `text` or `label` for a number or name that changes.
+- When the narration moves on, `remove` or dim (`opacity`) what it has finished with, so the newest
+  thing is the brightest.
+
+### Open and close on the answer
+
+- The first sentence states the point, or the question the video answers.
+- Set `cover` to the step whose finished picture shows the answer. A feed shows it before anyone
+  presses play, and it previews what the video will build.
+- End on the whole picture. The last step restates the point, `pulse`s the parts it rests on and
+  holds them with a `pause` of about a second.
+- Answer one question per video. Viewers seldom watch past six minutes; make a second video rather
+  than a longer one.
+
+### Fit the job
+
+| Job | Viewer and goal | What to do |
+| --- | --- | --- |
+| A concept in about a minute | A newcomer, to understand | One idea in about 150 words. Name each part as it is drawn, and skip the edge cases. |
+| A code change or pull request | Reviewers who know the code, to approve | Open with what changed and why. Show the parts the change touches at once with `"enter": "none"`, draw the change in a contrasting colour, and dash or dim what it replaces. Label with real identifiers in `"fontFamily": "code"`. End on the risk and what to check. One change per video. |
+| An architecture or a protocol | Engineers, to understand | Introduce components in the order a request meets them, and `send` each message along its arrow. Zoom into one component with `camera`, then return. |
+| An algorithm | Learners, to follow and predict | Use a small, concrete input. Move the data itself with `update` `along` or `on`, and say the invariant while it is on screen. |
+| A derivation or proof | Students, to see why it holds | State the result first. One transformation per sentence, by updating `tex`. Colour a term and the part of the picture it stands for alike. |
+| Data or a chart | Someone deciding | Lead with the finding. Reveal values in the order of the argument, and draw the key number large. |
+
+A pull request walkthrough in three steps. The parts it touches are already there, the change is
+drawn in green, the old call is dimmed, and the cover is the picture after the change:
+
+```json
+{
+  "drawcast": 1,
+  "title": "Welcome emails leave the signup request",
+  "cover": 3,
+  "steps": [
+    {
+      "say": "This change takes welcome emails off the signup request, so signing up no longer waits for the mailer.",
+      "do": [
+        { "enter": "none", "add": [
+          { "id": "signup", "type": "rectangle", "x": 100, "y": 150, "width": 220, "height": 90, "label": "signup()", "fontFamily": "code", "color": "gray" },
+          { "id": "mailer", "type": "rectangle", "x": 960, "y": 150, "width": 220, "height": 90, "label": "Mailer", "fontFamily": "code", "color": "gray" },
+          { "id": "call", "type": "arrow", "from": "signup", "to": "mailer", "label": "send_welcome()", "fontFamily": "code" }
+        ] },
+        { "at": "waits", "send": "call" }
+      ]
+    },
+    {
+      "say": "Now signup puts a job on the email queue and returns. A worker takes the job and calls the mailer.",
+      "do": [
+        { "at": "puts a job", "add": { "id": "queue", "type": "rectangle", "x": 420, "y": 360, "width": 220, "height": 90, "label": "email_jobs", "fontFamily": "code", "color": "green" } },
+        { "add": { "id": "enqueue", "type": "arrow", "from": "signup", "to": "queue", "strokeColor": "#2f9e44" } },
+        { "at": "returns", "update": { "id": "call", "strokeStyle": "dashed", "opacity": 30 } },
+        { "at": "A worker", "add": { "id": "worker", "type": "rectangle", "x": 740, "y": 360, "width": 220, "height": 90, "label": "EmailWorker", "fontFamily": "code", "color": "green" } },
+        { "add": [
+          { "id": "take", "type": "arrow", "from": "queue", "to": "worker", "strokeColor": "#2f9e44" },
+          { "id": "deliver", "type": "arrow", "from": "worker", "to": "mailer", "strokeColor": "#2f9e44" }
+        ] },
+        { "at": "calls the mailer", "send": { "along": ["enqueue", "take", "deliver"], "color": "green" } }
+      ]
+    },
+    {
+      "say": "To review: if the mailer is down, the worker retries three times, then raises an alert.",
+      "do": [
+        { "at": "retries", "pulse": "worker" },
+        { "add": { "id": "risk", "type": "text", "x": 740, "y": 475, "text": "3 retries, then alert", "fontSize": 22, "strokeColor": "#e03131" } }
+      ],
+      "pause": 1
+    }
+  ]
+}
+```
+
+### Review against the plan
+
+Layout is where generated explainers most often fail, so run `check` and look at every tile.
+
+- On `snapshot --sheet`, each tile adds one idea, nothing on the canvas goes unmentioned, and the
+  tile marked **first frame** shows the answer.
+- With recordings, `snapshot --at` a cue's time shows whether its element appears as the word is
+  spoken.
+- On `inspect --motion`, the opening frame shows the answer and the last frame the whole picture.
 
 ## Narration
 

@@ -92,7 +92,7 @@ async function main(signal: AbortSignal): Promise<number> {
 
   switch (command) {
     case "guide": {
-      const topics = ["script", "pie", "plots", "math", "elements", "actions", "layout", "narration", "full"];
+      const topics = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", "narration", "full"];
       const requested = new Set(positionals.slice(1));
       for (const topic of requested) {
         if (!topics.includes(topic)) throw new Error(`Unknown guide topic "${topic}". Choose from ${topics.join(", ")}.`);

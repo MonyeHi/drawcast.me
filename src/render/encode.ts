@@ -3,7 +3,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { type ColorSpace, colorTags } from "../shared/h264.ts";
 
-/** The ffmpeg that comes with the `ffmpeg-static` package, else one on the PATH. */
+/** The ffmpeg that comes with drawcast in the `ffmpeg-static` package, or the one DRAWCAST_FFMPEG names. */
 export function findFfmpeg(): string | null {
   const works = (file: string) => spawnSync(file, ["-version"], { stdio: "ignore", windowsHide: true, timeout: 5000 }).status === 0;
   const chosen = process.env.DRAWCAST_FFMPEG;
@@ -17,14 +17,14 @@ export function findFfmpeg(): string | null {
     const bundled: string | null = createRequire(import.meta.url)("ffmpeg-static");
     if (bundled && works(bundled)) return bundled;
   } catch {
-    // not installed; fall through to the PATH
+    // installed without its binary, as when install scripts are turned off
   }
-  return works("ffmpeg") ? "ffmpeg" : null;
+  return null;
 }
 
 export function requireFfmpeg(): string {
   const ffmpeg = findFfmpeg();
-  if (!ffmpeg) throw new Error("ffmpeg was not found. Reinstall drawcast with install scripts allowed, install ffmpeg, or set DRAWCAST_FFMPEG to one.");
+  if (!ffmpeg) throw new Error("drawcast's ffmpeg is missing. Reinstall drawcast with install scripts allowed, or set DRAWCAST_FFMPEG to an ffmpeg executable.");
   return ffmpeg;
 }
 

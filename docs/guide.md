@@ -2,10 +2,10 @@
 
 Use the same CLI invocation that printed this guide for the commands below.
 
-1. Ask which TTS setup to use for narrated videos. Check the project's agent notes for an existing choice. On first use, offer to help the user install local Kokoro, or use a model or hosted service they prefer. Run `drawcast guide narration` for setup and the file contract.
+1. Ask the user which text-to-speech tool to use for narrated videos. Run `drawcast guide narration` for the file contract.
 2. Write `lesson.drawcast.json` following the practice below. Use `drawcast snapshot lesson.drawcast.json --sheet` to review the layout.
-3. Export `drawcast narration export lesson.drawcast.json -o request.json`. Read the sentence IDs and text, generate WAVs with the chosen tool, and write `result.json`. Keep the working TTS command, model, voice and rate in the project's agent notes for repeat runs.
-4. Run `drawcast render lesson.drawcast.json --narration result.json -o lesson.mp4`. Review the MP4 with `drawcast inspect lesson.mp4 --motion` and return it to the user. For a silent script, omit `--narration`.
+3. Export `drawcast narration export lesson.drawcast.json -o request.json`. Read the sentence IDs and text, record them with the chosen tool in any audio format ffmpeg reads, such as WAV or MP3, and write `result.json`. Review the timed result with `drawcast snapshot lesson.drawcast.json --narration result.json --sheet`, or one moment with `--at 12.5`.
+4. Run `drawcast render lesson.drawcast.json --narration result.json -o lesson.mp4` and return the MP4 to the user. Render checks the encoded file itself. For a silent script, omit `--narration`.
 
 **Practice.** Before writing, decide who watches and what is new to them, what they should do afterwards (understand, decide or approve), and how long they have. English narration runs about 150 words a minute. Then:
 
@@ -60,5 +60,5 @@ Start with the topic for your visual. For a pie chart, `drawcast guide pie` give
 | `elements` | Shapes, lines, arrows, images, text, colours and fonts |
 | `actions` | Motion along a path, simultaneous actions, camera, signals |
 | `layout` | Spacing, overlap, label and caption clearance |
-| `narration` | Choose and remember a TTS setup, generate WAVs and a result JSON |
+| `narration` | Record the sentences and write a result JSON |
 | `full` | Complete script reference and longer worked example. Includes every topic. |

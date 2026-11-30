@@ -1,6 +1,6 @@
 import { sentences, tokenLength, tokens } from "../shared/text.ts";
 import type { Script, StepAudio, TimedToken } from "../shared/types.ts";
-import type { Audio } from "./wav.ts";
+import type { Audio } from "./audio.ts";
 
 export const SAMPLE_RATE = 48000;
 /** Silence between two sentences of a step. */

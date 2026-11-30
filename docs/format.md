@@ -26,22 +26,10 @@ Follow `drawcast guide` for the authoring workflow. Use the same CLI invocation 
 `check` gives the same diagnostics without opening a browser. The shaded strip on the sheet
 shows the caption area. Use `--step 4,7` to look more closely at selected steps.
 
-After rendering, `drawcast inspect lesson.mp4 --step all` samples the encoded frame at each
-step's finish using the actual narration schedule stored in the MP4. Select a step, list or range
-with `--step 3`, `--step 2,5` or `--step 2-5`. When steps overlap, inspection prefers the
-last available frame before the next step starts. Closely spaced steps can share a frame.
-The final step shows the last frame of the MP4, including its final hold. Inspection prints the
-step and timestamp for each tile and splits long selections across sheets.
-Older Drawcast videos and other MP4s can be inspected by timestamp or motion.
-
-`drawcast inspect lesson.mp4 --motion` saves a sheet with the first and last
-frames and up to four moments of sustained change above the caption strip. It prints their times
-in reading order. In a movie with a step index, the sheet also shows the completed step following
-each sampled movement. Use `--at 2.5` for a full-size frame or `--at 2,2.5,3` to compare up to twelve
-times in one sheet. Tiles show distinct frames in chronological order.
-
 A layout snapshot estimates timing until you pass `--narration result.json`. With the result,
-`snapshot --at 12.5` uses the recorded timeline, including captions and the pointer.
+`snapshot --sheet` shows each step on the recorded timeline, and `snapshot --at 12.5` shows one
+moment with captions and the pointer. These are the frames the video encodes: after encoding,
+`render` reads the MP4 back and stops with an error if its frames, timing, size or audio differ.
 
 ## Script
 
@@ -517,30 +505,20 @@ Layout is where generated explainers most often fail, so run `check` and look at
   tile marked **first frame** shows the answer.
 - With recordings, `snapshot --at` a cue's time shows whether its element appears as the word is
   spoken.
-- On `inspect --motion`, the opening frame shows the answer and the last frame the whole picture.
+- The last tile of the sheet shows the whole picture the video ends on.
 
 ## Narration
 
-### Choose the voice with the user
+### Recording the sentences
 
-Look for a working TTS recipe in the project's agent notes. If this is the first narrated video,
-ask whether the user already has a preferred voice or wants help setting one up. A simple
-starting point is local Kokoro. Help install the runtime and model for the user's platform and
-language, then generate a short WAV so they can hear the voice. Follow the
-[Kokoro setup instructions](https://github.com/hexgrad/kokoro).
-
-Use another local engine or a hosted provider such as ElevenLabs when the user prefers it.
-For a hosted provider, ask the user to configure its credentials in their environment.
-Once the voice works, save the reproducible invocation or adapter path, model version, voice,
-language, rate and output format in the project's agent notes. For credentials, record only the
-environment variable name. Consult those notes on the next video.
+Narration comes from the text-to-speech tool the user chooses. Ask which one to use.
 
 Write narration as it should sound. For example, say “x squared” while drawing the formula.
-When implementing the simplest adapter, loop over `request.steps` in order. For each sentence,
-synthesize its entire `text` into a WAV named after its `id`. If the model streams multiple
-chunks for that text, join them in order. Append `{"id": sentence.id, "audio": filename}` to
-your result list. Copy `version` and `fingerprint` from the request, write the list as
-`sentences`, and keep the WAVs beside the result. Drawcast measures these files directly.
+For the simplest adapter, loop over `request.steps` in order. For each sentence,
+synthesize its entire `text` into an audio file named after its `id`. If the model streams
+multiple chunks for that text, join them in order. Append `{"id": sentence.id, "audio": filename}`
+to your result list. Copy `version` and `fingerprint` from the request, write the list as
+`sentences`, and keep the audio files beside the result. Drawcast measures these files directly.
 
 ### External recordings
 
@@ -548,7 +526,7 @@ Run `drawcast narration export talk.drawcast.json -o request.json`. The version 
 a `fingerprint` and an ordered `steps` array. Each step has a `sentences` array, empty for a silent
 step. Each sentence has an `id`, the exact `text` to speak, and the ordered `tokens` Drawcast uses
 for phrase cues. Your TTS tool can synthesize each sentence, a whole step, or a longer take.
-Choose the voice and speaking rate when making the WAVs.
+Choose the voice and speaking rate when making the recordings.
 
 Write a result JSON with the request's version and fingerprint and one entry per sentence ID.
 Entries can arrive in any order. For example, a provider recording two sentences in one take
@@ -566,10 +544,11 @@ followed by a separate sentence could return this result (substitute the exporte
 }
 ```
 
-- `audio` identifies a PCM or floating-point WAV. Relative paths resolve beside the result JSON.
+- `audio` names a recording in any format ffmpeg decodes, such as WAV, MP3, Ogg or M4A. Relative
+  paths resolve beside the result JSON.
   For a sentence in its own file, omit both bounds and Drawcast uses its measured duration.
 - For a range, supply both `startMs` (inclusive) and `endMs` (exclusive) in milliseconds from
-  the start of the WAV. Drawcast keeps the audio between consecutive ranges in the same take
+  the start of the file. Drawcast keeps the audio between consecutive ranges in the same take
   and step. It drops audio outside the selected span. Separate clips in a step get a 280 ms gap.
   Drawcast schedules each step independently, including the script's animations and pauses.
 - Optionally include `tokenStartsMs` on an entry, e.g. `[120, 410, 680]` for three exported tokens.

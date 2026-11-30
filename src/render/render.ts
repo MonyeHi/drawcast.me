@@ -11,10 +11,10 @@ import { prepareOutputFiles, publishFile, writeFileAtomic } from "../shared/file
 import { importNarration, narrationRequest } from "../narration/manifest.ts";
 import { DEFAULT_CANVAS, type Formula, imageKey, OUTPUT_SCALE, type Script, type StepAudio } from "../shared/types.ts";
 import { SAMPLE_RATE, estimateNarration } from "../narration/timing.ts";
-import { type Audio, pcm16 } from "../narration/wav.ts";
+import { type Audio, pcm16 } from "../narration/audio.ts";
 import { type Output, requireFfmpeg, startEncoder, startMuxer } from "./encode.ts";
 import { type Player, openPlayer } from "./player.ts";
-import { appendStepIndex, stepFrameIndex } from "./step-index.ts";
+import { checkVideo } from "./verify.ts";
 import { parseSteps, SHEET_COLUMNS, SHEET_STEPS, SHEET_TILE, sheetPage } from "../shared/steps.ts";
 export { parseSteps } from "../shared/steps.ts";
 
@@ -219,17 +219,17 @@ export async function renderVideo(loaded: Loaded, o: RenderOptions): Promise<{ d
   if (!o.narration && script.steps.some(step => step.say?.trim())) {
     throw new Error("Spoken steps need --narration result.json. Run drawcast narration export, generate WAVs with your TTS tool, then render. See drawcast guide narration.");
   }
-  const imported = o.narration ? await importNarration(script, o.narration, true, signal) : undefined;
-  await prepareOutputs(loaded, [o.output], imported?.inputs);
   const ffmpeg = requireFfmpeg();
+  const imported = o.narration ? await importNarration(script, o.narration, ffmpeg, signal) : undefined;
+  await prepareOutputs(loaded, [o.output], imported?.inputs);
   const captions = o.captions ?? script.captions ?? true;
   const request = await playerRequest(loaded, o.width, captions, fps, signal);
   const work = await mkdtemp(path.join(path.dirname(path.resolve(o.output)), ".drawcast-"));
   let player: Player | undefined;
   try {
-    player = await openPlayer(request, o.log, signal);
+    player = await openPlayer(request, signal);
     const audio = imported?.steps ?? script.steps.map(() => null);
-    const { duration, stepStarts, stepDone } = await player.load(audio.map(step => timing(step, captions)));
+    const { duration, stepStarts } = await player.load(audio.map(step => timing(step, captions)));
     const frames = Math.ceil(duration * fps);
     const samples = Math.ceil(duration * SAMPLE_RATE);
     if (!Number.isSafeInteger(frames) || !Number.isSafeInteger(samples * 2)) throw new Error("The timeline is too long to encode.");
@@ -237,8 +237,20 @@ export async function renderVideo(loaded: Loaded, o: RenderOptions): Promise<{ d
     const job = { ffmpeg, output: path.join(work, "video.mp4"), audio: path.join(work, "audio.pcm"), pcmRate: SAMPLE_RATE, frames, fps, cover, signal, log: o.log };
     o.log(`Video: ${duration.toFixed(1)} s, ${frames} frames`);
     await writeAudio(job.audio, samples, stepStarts, imported?.clips ?? [], signal);
-    if (!await recordInBrowser(player, job)) await recordWithFfmpeg(player, job);
-    await appendStepIndex(job.output, stepFrameIndex(stepStarts, stepDone, fps, frames, cover !== null), signal);
+    const rendered = { frames, fps, width: request.output.width, height: request.output.height, duration: samples / SAMPLE_RATE };
+    let encoded = await recordInBrowser(player, job);
+    if (encoded) {
+      const problem = await checkVideo(ffmpeg, job.output, rendered, signal);
+      if (problem) {
+        o.log(`The browser's video failed its check (${problem}); encoding again with ffmpeg.`);
+        encoded = false;
+      }
+    }
+    if (!encoded) {
+      await recordWithFfmpeg(player, job);
+      const problem = await checkVideo(ffmpeg, job.output, rendered, signal);
+      if (problem) throw new Error(`The encoded MP4 is not the video that was rendered: ${problem}. Set DRAWCAST_FFMPEG to another ffmpeg, or report this.`);
+    }
     await publishFile(job.output, o.output, signal);
     return { duration };
   } catch (error) {
@@ -305,7 +317,7 @@ export async function renderSnapshot(loaded: Loaded, o: SnapshotOptions): Promis
     if (o.sheet) return sheetPage(o.output, i);
     return o.output.replace(/(\.png)?$/i, `-step${part[0]}.png`);
   });
-  const imported = o.narration ? await importNarration(script, o.narration, false, o.signal) : undefined;
+  const imported = o.narration ? await importNarration(script, o.narration, requireFfmpeg(), o.signal) : undefined;
   await prepareOutputs(loaded, outputs, imported?.inputs);
   const captions = o.captions ?? script.captions ?? true;
   // a still is looked at, not watched: the canvas's own size is plenty, and quicker to make and to read
@@ -313,7 +325,7 @@ export async function renderSnapshot(loaded: Loaded, o: SnapshotOptions): Promis
   const work = await mkdtemp(path.join(path.dirname(path.resolve(o.output)), ".drawcast-"));
   let player: Player | undefined;
   try {
-    player = await openPlayer(request, o.log, o.signal);
+    player = await openPlayer(request, o.signal);
     const narration = imported ?? estimateNarration(script);
     const { duration, stepDone } = await player.load(narration.steps.map(step => timing(step, captions)));
     const timingNote = imported ? "timing from imported narration" : narration.steps.some(Boolean)

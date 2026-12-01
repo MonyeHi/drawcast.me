@@ -1,3 +1,5 @@
 .vercel/
 .env*
 demos/
+public/player/
+api/_lib/

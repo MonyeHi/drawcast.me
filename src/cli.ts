@@ -12,7 +12,6 @@ Usage
   drawcast narration export <script>  write a sentence request for an external TTS provider
   drawcast snapshot <script>          save the canvas as a PNG, to look at the layout
   drawcast render <script>            render the MP4 from the script and recorded audio
-  drawcast mcp                        serve Drawcast as a remote MCP server that plays scripts in the chat
 
 Options
   -o, --output <file>     where to write (default: the script's name with .mp4 or .png)
@@ -25,8 +24,6 @@ Options
                           2,5,9 or 3-6 or all, a file each
   --sheet                 snapshot: the steps (default all) on one picture, in a grid
   --at <seconds>          snapshot: the video at that moment, with pointer and captions
-  --port <n>              mcp: the port to listen on (default 3000)
-  --public-url <url>      mcp: the https address chat apps reach this server at
   -h, --help, -v, --version
 
 Rendering uses an installed Chrome, Chromium or Edge (or DRAWCAST_BROWSER) and the ffmpeg that comes
@@ -60,8 +57,6 @@ async function main(signal: AbortSignal): Promise<number> {
       at: { type: "string" },
       step: { type: "string" },
       sheet: { type: "boolean" },
-      port: { type: "string" },
-      "public-url": { type: "string" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -80,14 +75,14 @@ async function main(signal: AbortSignal): Promise<number> {
     setup: "rendering uses an installed Chrome, Chromium or Edge, or DRAWCAST_BROWSER, and the ffmpeg that comes with drawcast.",
   };
   if (removed[command]) throw new Error(`${command} was removed: ${removed[command]}`);
-  if (!["guide", "check", "narration", "snapshot", "render", "mcp"].includes(command)) throw new Error(`Unknown command "${command}". Run drawcast --help.`);
+  if (!["guide", "check", "narration", "snapshot", "render"].includes(command)) throw new Error(`Unknown command "${command}". Run drawcast --help.`);
   const takesScript = ["check", "snapshot", "render"].includes(command);
   if (command === "narration" && !exporting) throw new Error("Usage: drawcast narration export <script> [-o request.json]");
   const maxArgs = exporting ? 3 : takesScript ? 2 : 1;
   if (command !== "guide" && positionals.length > maxArgs) throw new Error(`Unexpected argument for ${command}: ${positionals[maxArgs]}.`);
   const allowed = command === "render" || command === "snapshot"
     ? ["output", "width", "no-captions", "narration", ...(command === "snapshot" ? ["sheet", "at", "step"] : ["fps"])]
-    : exporting ? ["output"] : command === "mcp" ? ["port", "public-url"] : [];
+    : exporting ? ["output"] : [];
   for (const [option, value] of Object.entries(values)) {
     if (!allowed.includes(option)) throw new Error(`--${option} does not apply to ${command}.`);
     if (typeof value === "string" && !value.trim()) throw new Error(`--${option} needs a nonempty value.`);
@@ -110,16 +105,6 @@ async function main(signal: AbortSignal): Promise<number> {
         }).join("\n\n") + "\n";
       }
       process.stdout.write(`drawcast ${version}\n\n${guide}`);
-      return 0;
-    }
-
-    case "mcp": {
-      const port = number(values.port, "port") ?? 3000;
-      if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("--port must be a whole number from 0 to 65535.");
-      const publicUrl = values["public-url"];
-      if (publicUrl !== undefined && !/^https?:\/\//.test(publicUrl)) throw new Error("--public-url must start with https:// or http://.");
-      const { serveMcp } = await import("./mcp/serve.ts");
-      await serveMcp({ port, publicUrl, version, signal, log });
       return 0;
     }
 

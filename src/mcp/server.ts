@@ -10,6 +10,12 @@ import path from "node:path";
 import { packageRoot } from "../paths.ts";
 import { preparePreview } from "./prepare.ts";
 
+/** Set by the site build (scripts/build-site.mjs), which has no docs folder or package.json beside the function. */
+declare const DRAWCAST_DOCS: Record<string, string> | undefined;
+declare const DRAWCAST_VERSION: string | undefined;
+const embeddedDocs = typeof DRAWCAST_DOCS === "undefined" ? undefined : DRAWCAST_DOCS;
+const embeddedVersion = typeof DRAWCAST_VERSION === "undefined" ? undefined : DRAWCAST_VERSION;
+
 export interface McpOptions {
   /** Where the player's files (`dist/player`) are served, ending in "/". The chat page loads them from there. */
   playerBase: string;
@@ -97,10 +103,13 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
   const origin = new URL(base).origin;
   const page = playerPage(base);
   const docsDir = options.docsDir ?? path.join(packageRoot, "docs");
-  const version = options.version ?? JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")).version;
+  const version = options.version ?? embeddedVersion ?? JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")).version;
   const docs = new Map<string, Promise<string>>();
   const doc = (name: string) => {
-    if (!docs.has(name)) docs.set(name, readFile(path.join(docsDir, name), "utf8").then((t) => t.replace(/\r\n/g, "\n")));
+    if (!docs.has(name)) {
+      const text = !options.docsDir && embeddedDocs?.[name] !== undefined ? Promise.resolve(embeddedDocs[name]) : readFile(path.join(docsDir, name), "utf8");
+      docs.set(name, text.then((t) => t.replace(/\r\n/g, "\n")));
+    }
     return docs.get(name)!;
   };
 

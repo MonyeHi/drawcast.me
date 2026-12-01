@@ -109,23 +109,11 @@ browser, or `DRAWCAST_FFMPEG` to use another ffmpeg than the one that comes with
 
 ## In ChatGPT or Claude
 
-`drawcast mcp` runs Drawcast as a remote MCP server. Its `show_drawcast` tool checks a script and plays it
-in the chat as an animated whiteboard, an MCP App in Claude and an app in ChatGPT. Nothing is installed on
-the user's side and nothing is rendered on the server: the page in the chat draws the frames. Each step's
-sentences show as captions, and the sound button reads them aloud with the browser's own speech synthesis.
-
-```sh
-npx drawcast mcp --port 3000 --public-url https://your-host.example
-```
-
-Add `https://your-host.example/mcp` as a custom connector. The server also serves the player page at
-`/player/`, which the chat loads. To host it on a serverless platform instead, import the handler:
-
-```js
-import { createMcpHandler } from "drawcast/mcp";
-// any host that serves drawcast's dist/player with CORS, e.g. a CDN copy of the npm package
-export const POST = createMcpHandler({ playerBase: "https://cdn.jsdelivr.net/npm/drawcast@VERSION/dist/player/" });
-```
+Add `https://drawcast.me/mcp` as a custom connector in ChatGPT or Claude, then ask for an explanation. The
+model writes a script, Drawcast checks it, and the whiteboard plays right in the chat: an MCP App in Claude
+and an app in ChatGPT. Nothing is installed and nothing is rendered on a server: the page in the chat draws
+the frames. Each step's sentences show as captions, and the sound button reads them aloud with the
+browser's own speech synthesis.
 
 ## Learn more
 

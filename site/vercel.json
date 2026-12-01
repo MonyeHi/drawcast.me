@@ -1,10 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
-  "buildCommand": "",
+  "installCommand": "cd .. && npm ci --ignore-scripts",
+  "buildCommand": "cd .. && npm run build:site",
   "outputDirectory": "public",
-  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . || exit 1",
+  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ../src ../docs ../scripts ../package.json ../package-lock.json || exit 1",
   "headers": [
     {
       "source": "/",
@@ -18,9 +18,22 @@
           "value": "<https://drawcast.me/llms.txt>; rel=\"alternate\"; type=\"text/markdown\""
         }
       ]
+    },
+    {
+      "source": "/player/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
     {
       "source": "/",
       "has": [

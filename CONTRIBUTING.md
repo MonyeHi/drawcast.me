@@ -23,12 +23,21 @@ Keep the workflow and reference in the CLI so installed skills can pick up chang
 ## Deploy drawcast.me
 
 The Vercel project `drawcast.me` is connected to this repository, with `site` as its root
-directory and `main` as its production branch. It serves `site/public` without a build step.
+directory and `main` as its production branch. It serves `site/public`, and its build
+(`npm run build:site` from the repository root) adds two things from the source:
 
-- Pushing a branch creates a preview. Vercel adds the link to the pull request.
-- Merging into `main` deploys to drawcast.me when something in `site` has changed. The
-  `ignoreCommand` in `site/vercel.json` skips later deployments on a branch when `site` has not
-  changed since that branch's last deployment.
+- `/player/`: the player page, copied from `dist/player`. Chat apps load it in the MCP App.
+- `/mcp`: the MCP server for ChatGPT and Claude connectors. `site/api/mcp.js` is a Vercel Function
+  that imports the server bundled from `src/mcp` into `site/api/_lib`, with the docs inside it.
+
+The build reads files outside `site`, so the project needs "Include files outside the root directory
+in the Build Step", which Vercel enables by default.
+
+- Pushing a branch creates a preview. Vercel adds the link to the pull request. A preview's `/mcp`
+  loads the player from that preview, so it can be added as a connector to try a change.
+- Merging into `main` deploys to drawcast.me when something in `site`, `src`, `docs`, `scripts` or the
+  package files has changed. The `ignoreCommand` in `site/vercel.json` skips later deployments on a
+  branch when none of these has changed since that branch's last deployment.
 
 `home.html` is the English page and `zh.html` is the Chinese page, served at `/zh`. Update both
 together, along with `sitemap.xml` when a video or address changes. The design rules are in

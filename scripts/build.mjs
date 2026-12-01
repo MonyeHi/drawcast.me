@@ -37,7 +37,8 @@ await build({
 });
 
 await build({
-  entryPoints: [path.join(root, "src/player/main.ts")],
+  // main.js is the page the renderer drives; live.js plays a script inside a chat (src/mcp)
+  entryPoints: [path.join(root, "src/player/main.ts"), path.join(root, "src/player/live.ts")],
   outdir: path.join(dist, "player"),
   bundle: true,
   splitting: true,

@@ -107,6 +107,26 @@ To keep Drawcast around:
 Drawcast renders in an installed Chrome, Chromium or Edge. Set `DRAWCAST_BROWSER` to use another
 browser, or `DRAWCAST_FFMPEG` to use another ffmpeg than the one that comes with it.
 
+## In ChatGPT or Claude
+
+`drawcast mcp` runs Drawcast as a remote MCP server. Its `show_drawcast` tool checks a script and plays it
+in the chat as an animated whiteboard, an MCP App in Claude and an app in ChatGPT. Nothing is installed on
+the user's side and nothing is rendered on the server: the page in the chat draws the frames. There is no
+voice here, so each step's sentences show as captions.
+
+```sh
+npx drawcast mcp --port 3000 --public-url https://your-host.example
+```
+
+Add `https://your-host.example/mcp` as a custom connector. The server also serves the player page at
+`/player/`, which the chat loads. To host it on a serverless platform instead, import the handler:
+
+```js
+import { createMcpHandler } from "drawcast/mcp";
+// any host that serves drawcast's dist/player with CORS, e.g. a CDN copy of the npm package
+export const POST = createMcpHandler({ playerBase: "https://cdn.jsdelivr.net/npm/drawcast@VERSION/dist/player/" });
+```
+
 ## Learn more
 
 `drawcast guide` prints the quick start your agent follows, and `drawcast guide full` the whole script

@@ -11,6 +11,10 @@
   "bin": {
     "drawcast": "dist/cli.js"
   },
+  "exports": {
+    "./mcp": "./dist/mcp.js",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "docs",

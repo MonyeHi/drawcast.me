@@ -107,6 +107,14 @@ To keep Drawcast around:
 Drawcast renders in an installed Chrome, Chromium or Edge. Set `DRAWCAST_BROWSER` to use another
 browser, or `DRAWCAST_FFMPEG` to use another ffmpeg than the one that comes with it.
 
+## In ChatGPT or Claude
+
+Add `https://drawcast.me/mcp` as a custom connector in ChatGPT or Claude, then ask for an explanation. The
+model writes a script, Drawcast checks it, and the whiteboard plays right in the chat: an MCP App in Claude
+and an app in ChatGPT. Nothing is installed and nothing is rendered on a server: the page in the chat draws
+the frames. Each step's sentences show as captions, and the sound button reads them aloud with the
+browser's own speech synthesis.
+
 ## Learn more
 
 `drawcast guide` prints the quick start your agent follows, and `drawcast guide full` the whole script

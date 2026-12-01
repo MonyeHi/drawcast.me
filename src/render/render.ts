@@ -4,12 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import { check, type Report } from "../format/check.ts";
 import { expand, type ResolvedGeometry } from "../format/expand.ts";
-import { axesImageKey, axesSvg } from "../shared/axes.ts";
+import { generatedImages } from "../shared/images.ts";
+import { typesetFormulas } from "../math/formulas.ts";
+export { typesetFormulas } from "../math/formulas.ts";
 import type { PrepareRequest } from "../player/main.ts";
 import { segmentFrames } from "../shared/h264.ts";
 import { prepareOutputFiles, publishFile, writeFileAtomic } from "../shared/files.ts";
 import { importNarration, narrationRequest } from "../narration/manifest.ts";
-import { DEFAULT_CANVAS, type Formula, imageKey, OUTPUT_SCALE, type Script, type StepAudio } from "../shared/types.ts";
+import { DEFAULT_CANVAS, type Formula, OUTPUT_SCALE, type Script, type StepAudio } from "../shared/types.ts";
 import { SAMPLE_RATE, estimateNarration } from "../narration/timing.ts";
 import { type Audio, pcm16 } from "../narration/audio.ts";
 import { type Output, requireFfmpeg, startEncoder, startMuxer } from "./encode.ts";
@@ -56,18 +58,7 @@ export async function loadScript(file: string, signal?: AbortSignal): Promise<Lo
   return { script: expand(parsed as Script, geometry), sourceFile: path.resolve(file), baseDir, report };
 }
 
-/** Every formula the script draws, typeset and keyed by its LaTeX. */
-export async function typesetFormulas(script: Script): Promise<Record<string, Formula>> {
-  const actions = script.steps.flatMap((s) => s.do ?? []);
-  const specs = [...actions.flatMap((a) => a.add ?? []), ...actions.flatMap((a) => a.update ?? [])];
-  const sources = specs.map((spec) => spec.tex).filter((tex): tex is string => !!tex);
-  if (!sources.length) return {};
-  const { typeset } = await import("../math/typeset.ts");
-  return Object.fromEntries(sources.map((tex) => [tex, typeset(tex)]));
-}
-
 const IMAGE_MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
-const svgDataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
 /** DRAWCAST_ENCODER=ffmpeg turns the browser's encoder down, to compare the two ways or to get past one that misbehaves. */
 const browserMayEncode = () => process.env.DRAWCAST_ENCODER !== "ffmpeg";
@@ -99,13 +90,7 @@ export async function playerRequest(loaded: Loaded, width: number | undefined, c
   const outWidth = Math.round(width ?? canvas.width * OUTPUT_SCALE);
   const outHeight = Math.max(1, Math.round((outWidth * canvas.height) / canvas.width));
   if (!Number.isSafeInteger(outWidth) || !Number.isSafeInteger(outHeight) || outWidth < 1) throw new Error("The canvas and output width must give a usable image size.");
-  const images: Record<string, string> = {};
-  for (const step of script.steps) for (const action of step.do ?? []) {
-    for (const el of [action.add ?? []].flat()) {
-      if (el.type === "axes") images[axesImageKey(el.id)] = svgDataUrl(axesSvg(el));
-      if (el.type === "image" && el.svg !== undefined) images[imageKey(el)] = svgDataUrl(el.svg);
-    }
-  }
+  const images = generatedImages(script);
   for (const src of imageSources(script)) {
     const data = await readFile(path.resolve(baseDir, src), { signal });
     images[src] = `data:${IMAGE_MIME[path.extname(src).toLowerCase()]};base64,${data.toString("base64")}`;

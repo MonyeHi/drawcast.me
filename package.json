@@ -23,6 +23,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:site": "npm run build && node scripts/build-site.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.mjs\"",
     "prepack": "npm run build",

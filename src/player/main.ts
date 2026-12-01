@@ -261,9 +261,9 @@ function drawCaption(g: CanvasRenderingContext2D, text: string) {
  * `bare` leaves the pointer and the caption out, which is how a cover shows the canvas. With `upTo`, only
  * what steps up to that one (0-based) do is shown.
  */
-async function paint(s: Surface, t: number, bare = false, upTo?: number): Promise<boolean> {
+async function paint(s: Surface, t: number, bare = false, upTo?: number, caption = true): Promise<boolean> {
   const at = line.frameAt(t, upTo);
-  const f = bare ? { ...at, pointers: [], caption: null } : at;
+  const f = bare ? { ...at, pointers: [], caption: null } : caption ? at : { ...at, caption: null };
   const before = s.scene;
   // Settled tracks reuse their element. A plotted line can have hundreds of points;
   // compare its contents only when the timeline actually produces a different object.
@@ -730,6 +730,18 @@ async function encodeSegment(index: number, first: number, count: number, cover?
 /** The encoder `prepare` was asked to find, once the search is over. */
 const encoder = (): Promise<EncodeStart> => encoderReady ?? Promise.resolve({ encoder: null, tried: ["no video was asked for"] });
 
-const api = { prepare, load, frame, stepFrame, sheet, elements, scene, encoder, encodeSegment, stopEncoding };
+/** The canvas `show` paints on, for a page that plays the script itself instead of saving frames. */
+const canvas = (): HTMLCanvasElement => still.stage;
+
+/**
+ * Paints the frame at `t` on `canvas()`, leaving out the caption, which such a page shows as text of a size
+ * that suits it. Returns that caption.
+ */
+async function show(t: number): Promise<string | null> {
+  await paint(still, t, false, undefined, false);
+  return line.frameAt(t).caption;
+}
+
+const api = { prepare, load, frame, stepFrame, sheet, elements, scene, encoder, encodeSegment, stopEncoding, canvas, show };
 export type PlayerApi = typeof api;
 (window as any).drawcast = api;

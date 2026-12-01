@@ -19,7 +19,11 @@ export interface McpOptions {
   version?: string;
 }
 
+/** Versions that start with an `initialize` handshake. */
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+/** Versions without a handshake, where every request names its version in `_meta` (and the MCP-Protocol-Version header). */
+const MODERN_VERSIONS = ["2026-07-28"];
+const VERSION_KEY = "io.modelcontextprotocol/protocolVersion";
 const APP_URI = "ui://drawcast/player.html";
 const CHATGPT_URI = "ui://drawcast/player-chatgpt.html";
 const APP_MIME = "text/html;profile=mcp-app";
@@ -185,16 +189,28 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
     throw new RpcError(-32602, `Unknown tool ${JSON.stringify(name)}.`);
   }
 
+  const capabilities = { tools: {}, resources: {} };
+  const instructions = "Drawcast draws an animated whiteboard in the chat to explain how something works. Call read_drawcast_guide before writing a script, then show_drawcast.";
+
   async function answer(m: Message): Promise<Json> {
     const params = m.params ?? {};
     switch (m.method) {
+      case "server/discover":
+        return {
+          supportedVersions: [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS],
+          capabilities,
+          instructions,
+          ttlMs: 3_600_000,
+          cacheScope: "public",
+          _meta: { "io.modelcontextprotocol/serverInfo": { name: "drawcast", title: "Drawcast", version } },
+        };
       case "initialize": {
         const asked = String(params.protocolVersion ?? "");
         return {
           protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
-          capabilities: { tools: {}, resources: {} },
+          capabilities,
           serverInfo: { name: "drawcast", title: "Drawcast", version },
-          instructions: "Drawcast draws an animated whiteboard in the chat to explain how something works. Call read_drawcast_guide before writing a script, then show_drawcast.",
+          instructions,
         };
       }
       case "ping":
@@ -232,11 +248,25 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
     }
     // notifications and responses need no answer
     if (m.id === undefined || m.method === undefined) return new Response(null, { status: 202 });
+    // A modern request names its version on itself; a legacy one relies on the initialize handshake.
+    const named = (m.params?._meta as Json | undefined)?.[VERSION_KEY];
+    const header = request.headers.get("mcp-protocol-version");
+    const modern = named !== undefined || m.method === "server/discover";
+    if (modern) {
+      const asked = String(named ?? header ?? "");
+      if (named !== undefined && header !== null && header !== named) {
+        return json({ jsonrpc: "2.0", id: m.id, error: { code: -32020, message: `The MCP-Protocol-Version header (${header}) does not match _meta (${named}).` } }, 400);
+      }
+      if (asked && !MODERN_VERSIONS.includes(asked) && !(m.method === "server/discover" && PROTOCOL_VERSIONS.includes(asked))) {
+        return json({ jsonrpc: "2.0", id: m.id, error: { code: -32022, message: "Unsupported protocol version", data: { supported: [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS], requested: asked } } }, 400);
+      }
+    }
     try {
-      return json({ jsonrpc: "2.0", id: m.id, result: await answer(m) });
+      const result = await answer(m);
+      return json({ jsonrpc: "2.0", id: m.id, result: modern ? { resultType: "complete", ...result } : result });
     } catch (e) {
       const code = e instanceof RpcError ? e.code : -32603;
-      return json({ jsonrpc: "2.0", id: m.id, error: { code, message: (e as Error)?.message ?? String(e) } });
+      return json({ jsonrpc: "2.0", id: m.id, error: { code, message: (e as Error)?.message ?? String(e) } }, modern && code === -32601 ? 404 : 200);
     }
   };
 }

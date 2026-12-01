@@ -84,3 +84,49 @@ test("a script with errors is returned for fixing, and files are refused", async
   assert.equal(file.result.isError, true);
   assert.match(file.result.content[0].text, /inline/);
 });
+
+const modern = (method, params = {}, headers = {}) => handle(new Request("https://mcp.example/mcp", {
+  method: "POST",
+  headers: { "content-type": "application/json", "mcp-protocol-version": "2026-07-28", ...headers },
+  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: { ...params, _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} } } }),
+}));
+
+test("server/discover lists the versions, capabilities and identity without a handshake", async () => {
+  const response = await modern("server/discover");
+  assert.equal(response.status, 200);
+  const { result } = await response.json();
+  assert.equal(result.resultType, "complete");
+  assert.ok(result.supportedVersions.includes("2026-07-28"));
+  assert.ok(result.supportedVersions.includes("2025-06-18"));
+  assert.ok(result.capabilities.tools && result.capabilities.resources);
+  assert.equal(result._meta["io.modelcontextprotocol/serverInfo"].name, "drawcast");
+  assert.ok(result.ttlMs > 0);
+  assert.equal(result.cacheScope, "public");
+});
+
+test("modern requests carry their version and get complete results", async () => {
+  const listed = await (await modern("tools/list")).json();
+  assert.equal(listed.result.resultType, "complete");
+  assert.ok(listed.result.tools.some((t) => t.name === "show_drawcast"));
+  const shown = await (await modern("tools/call", { name: "show_drawcast", arguments: { script: example("dns") } })).json();
+  assert.equal(shown.result.resultType, "complete");
+  assert.ok(shown.result._meta.drawcast);
+  const missing = await modern("no/such/method");
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).error.code, -32601);
+});
+
+test("a modern request with an unknown version or a mismatched header is refused", async () => {
+  const old = await handle(new Request("https://mcp.example/mcp", {
+    method: "POST",
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { _meta: { "io.modelcontextprotocol/protocolVersion": "1900-01-01" } } }),
+  }));
+  assert.equal(old.status, 400);
+  const body = await old.json();
+  assert.equal(body.error.code, -32022);
+  assert.equal(body.error.data.requested, "1900-01-01");
+  assert.ok(body.error.data.supported.includes("2026-07-28"));
+  const mismatch = await modern("tools/list", {}, { "mcp-protocol-version": "2025-06-18" });
+  assert.equal(mismatch.status, 400);
+  assert.equal((await mismatch.json()).error.code, -32020);
+});

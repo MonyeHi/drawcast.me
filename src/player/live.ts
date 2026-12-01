@@ -1,7 +1,8 @@
 /**
  * The player as an app inside a chat (MCP Apps, or ChatGPT's Apps SDK). The MCP server checks the script and
- * sends what `prepare` needs in the tool result's `_meta.drawcast`; this page plays it on a canvas, silently,
- * with the narration as captions and each sentence timed by estimate.
+ * sends what `prepare` needs in the tool result's `_meta.drawcast`; this page plays it on a canvas with the
+ * narration as captions, each sentence timed by estimate. With sound on, the browser's own speech synthesis
+ * reads each sentence as it starts, and the picture waits at a sentence's end until the voice has finished it.
  */
 import "./main.ts";
 import { estimateNarration } from "../narration/timing.ts";
@@ -18,6 +19,7 @@ root.innerHTML = `
     <button class="dc-play" type="button" aria-label="Pause">❚❚</button>
     <input class="dc-seek" type="range" min="0" max="1000" value="0" aria-label="Position">
     <span class="dc-time">0:00 / 0:00</span>
+    <button class="dc-sound" type="button" aria-label="Turn sound on" title="Read the narration aloud">🔇</button>
   </div>`;
 const stage = root.querySelector<HTMLDivElement>(".dc-stage")!;
 const caption = document.createElement("p");
@@ -27,6 +29,7 @@ const controls = root.querySelector<HTMLDivElement>(".dc-controls")!;
 const playButton = root.querySelector<HTMLButtonElement>(".dc-play")!;
 const seek = root.querySelector<HTMLInputElement>(".dc-seek")!;
 const time = root.querySelector<HTMLSpanElement>(".dc-time")!;
+const soundButton = root.querySelector<HTMLButtonElement>(".dc-sound")!;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -62,8 +65,93 @@ async function paintAt(t: number) {
   }
 }
 
+// ---- voice ----
+
+interface Line {
+  text: string;
+  /** when the sentence starts, in seconds of the script */
+  t0: number;
+  /** when the estimate has it over, pause included: the picture waits here for a slower voice */
+  t1: number;
+}
+
+const synth: SpeechSynthesis | null = "speechSynthesis" in window ? window.speechSynthesis : null;
+let lines: Line[] = [];
+let lang = "en-US";
+let soundOn = false;
+/** The line whose utterance was started last, until it ends. */
+let speaking: { index: number; ended: boolean } | null = null;
+/** The first line not yet spoken. */
+let nextLine = 0;
+
+/** A voice for the script's language, preferring the better-sounding ones systems ship. */
+function pickVoice(): SpeechSynthesisVoice | null {
+  const base = lang.slice(0, 2);
+  const voices = (synth?.getVoices() ?? []).filter((v) => v.lang.replace("_", "-").toLowerCase().startsWith(base));
+  const good = /natural|neural|premium|enhanced|siri|google/i;
+  return voices.find((v) => good.test(v.name)) ?? voices.find((v) => v.default) ?? voices[0] ?? null;
+}
+
+function stopSpeech() {
+  synth?.cancel();
+  speaking = null;
+}
+
+/**
+ * Lines restart from the playhead. With `rewind`, a sentence the playhead is in the middle of is said again
+ * from its start, and the playhead goes back to it.
+ */
+function resync(rewind: boolean) {
+  stopSpeech();
+  const inside = rewind ? lines.findIndex((l) => l.t0 < position && position < l.t1) : -1;
+  if (inside >= 0) {
+    position = lines[inside].t0;
+    nextLine = inside;
+    return;
+  }
+  nextLine = lines.findIndex((l) => l.t0 >= position - 0.05);
+  if (nextLine < 0) nextLine = lines.length;
+}
+
+function speak(index: number) {
+  if (!synth) return;
+  const utterance = new SpeechSynthesisUtterance(lines[index].text);
+  utterance.lang = lang;
+  const voice = pickVoice();
+  if (voice) utterance.voice = voice;
+  const entry = { index, ended: false };
+  utterance.onend = utterance.onerror = () => {
+    entry.ended = true;
+  };
+  speaking = entry;
+  synth.speak(utterance);
+}
+
+/** Where the clock may be at `t`: held at the end of a line the voice is still saying. */
+function voiceTime(t: number): number {
+  if (!soundOn || !synth) return t;
+  if (speaking && !speaking.ended && t > lines[speaking.index].t1) return lines[speaking.index].t1;
+  return t;
+}
+
+function setSound(on: boolean) {
+  soundOn = on && !!synth;
+  soundButton.textContent = soundOn ? "🔊" : "🔇";
+  soundButton.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+  if (!soundOn) return stopSpeech();
+  resync(true);
+  if (startedAt === null) setPlaying(true);
+  else startedAt = performance.now() - position * 1000;
+}
+
+soundButton.addEventListener("click", () => setSound(!soundOn));
+
 function setPlaying(playing: boolean) {
   if (playing && position >= duration) position = 0;
+  if (soundOn) {
+    if (playing) resync(true);
+    else stopSpeech();
+  }
   startedAt = playing ? performance.now() - position * 1000 : null;
   playButton.textContent = playing ? "❚❚" : "▶";
   playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
@@ -77,10 +165,15 @@ function showPosition() {
 
 function tick(now: number) {
   if (startedAt === null) return;
-  position = Math.min(duration, (now - startedAt) / 1000);
+  const t = voiceTime(Math.min(duration, (now - startedAt) / 1000));
+  if (t < (now - startedAt) / 1000) startedAt = now - t * 1000;
+  position = t;
+  if (soundOn) {
+    while (nextLine < lines.length && lines[nextLine].t0 <= position) speak(nextLine++);
+  }
   showPosition();
   if (!painting) void paintAt(position);
-  if (position >= duration) setPlaying(false);
+  if (position >= duration && !(soundOn && speaking && !speaking.ended)) setPlaying(false);
   else requestAnimationFrame(tick);
 }
 
@@ -88,6 +181,7 @@ playButton.addEventListener("click", () => setPlaying(startedAt === null));
 seek.addEventListener("input", () => {
   position = (Number(seek.value) / 1000) * duration;
   if (startedAt !== null) startedAt = performance.now() - position * 1000;
+  if (soundOn) resync(false);
   showPosition();
   void paintAt(position);
 });
@@ -110,6 +204,9 @@ async function play(request: PrepareRequest) {
     const captions = request.script.captions !== false;
     const schedule = drawcast.load(narration.steps.map((step) => step && (captions ? step : { ...step, captions: [] })));
     duration = schedule.duration;
+    lines = narration.steps.flatMap((step, i) => (step?.captions ?? []).map((c) => ({ text: c.text, t0: schedule.stepStarts[i] + c.t0, t1: schedule.stepStarts[i] + c.t1 })));
+    lang = /[\u3400-\u9fff]/.test(lines.map((l) => l.text).join("")) ? "zh-CN" : "en-US";
+    soundButton.hidden = !synth || !lines.length;
     const canvas = drawcast.canvas();
     canvas.className = "dc-canvas";
     stage.replaceChildren(canvas, caption);

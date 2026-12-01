@@ -34,7 +34,9 @@ The build reads files outside `site`, so the project needs "Include files outsid
 in the Build Step", which Vercel enables by default.
 
 - Pushing a branch creates a preview. Vercel adds the link to the pull request. A preview's `/mcp`
-  loads the player from that preview, so it can be added as a connector to try a change.
+  loads the player from that preview. It only works as a connector in ChatGPT or Claude when their
+  servers and the chat page can reach the preview without signing in, so Vercel Authentication for
+  previews (on by default) has to be off while trying it.
 - Merging into `main` deploys to drawcast.me when something in `site`, `src`, `docs`, `scripts` or the
   package files has changed. The `ignoreCommand` in `site/vercel.json` skips later deployments on a
   branch when none of these has changed since that branch's last deployment.

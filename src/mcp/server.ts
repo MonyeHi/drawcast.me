@@ -114,7 +114,12 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
   };
 
   async function guide(topics: unknown): Promise<string> {
-    const list = Array.isArray(topics) ? topics.map(String).map((t) => t.toLowerCase()) : [];
+    // a model sometimes sends one topic as a string, or several in one comma-separated string
+    const given = typeof topics === "string" ? topics.split(/[\s,]+/).filter(Boolean) : Array.isArray(topics) ? topics : [];
+    if (topics !== undefined && topics !== null && typeof topics !== "string" && !Array.isArray(topics)) {
+      throw new RpcError(-32602, `"topics" must be a list of topic names, e.g. ["plots", "math"].`);
+    }
+    const list = given.map(String).map((t) => t.toLowerCase());
     for (const topic of list) if (!TOPICS.includes(topic)) throw new RpcError(-32602, `Unknown guide topic "${topic}". Choose from ${TOPICS.join(", ")}.`);
     if (!list.length) {
       const quick = await doc("guide.md");

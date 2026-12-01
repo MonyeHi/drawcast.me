@@ -154,3 +154,21 @@ test("the site routes /mcp to the function and lets chats load the player", () =
   const player = config.headers.find((h) => h.source === "/player/(.*)");
   assert.ok(player.headers.some((h) => h.key === "Access-Control-Allow-Origin" && h.value === "*"));
 });
+
+test("the site endpoint ignores forwarded headers that are not a plain host and http(s)", async () => {
+  const { siteOrigin } = await import("../src/mcp/site.ts");
+  const at = (headers) => siteOrigin(new Request("https://drawcast.me/api/mcp", { method: "POST", headers }));
+  assert.equal(at({}), "https://drawcast.me");
+  assert.equal(at({ "x-forwarded-host": "preview.vercel.app", "x-forwarded-proto": "https" }), "https://preview.vercel.app");
+  assert.equal(at({ "x-forwarded-host": "a.example, b.example" }), "https://a.example");
+  assert.equal(at({ "x-forwarded-host": "\"><script>", "x-forwarded-proto": "javascript" }), "https://drawcast.me");
+});
+
+test("guide topics may come as one string", async () => {
+  const one = (await rpc("tools/call", { name: "read_drawcast_guide", arguments: { topics: "pie" } })).result;
+  assert.match(one.content[0].text, /^## Pie/);
+  const two = (await rpc("tools/call", { name: "read_drawcast_guide", arguments: { topics: "plots, math" } })).result.content[0].text;
+  assert.match(two, /^## Plots[\s\S]*^## Math/m);
+  const wrong = (await rpc("tools/call", { name: "read_drawcast_guide", arguments: { topics: 5 } })).result;
+  assert.equal(wrong.isError, true);
+});

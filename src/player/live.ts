@@ -44,6 +44,8 @@ let painting = false;
 /** A frame asked for while one was being painted. */
 let wanted: number | null = null;
 let loaded: string | null = null;
+/** Whether a script is loaded and can be played. */
+let ready = false;
 
 async function paintAt(t: number) {
   if (painting) {
@@ -55,6 +57,10 @@ async function paintAt(t: number) {
     const text = await drawcast.show(t);
     caption.textContent = text ?? "";
     caption.hidden = !text;
+  } catch (e) {
+    wanted = null;
+    setPlaying(false);
+    console.error("drawcast: could not draw the frame at", t, e);
   } finally {
     painting = false;
   }
@@ -79,8 +85,15 @@ const synth: SpeechSynthesis | null = "speechSynthesis" in window ? window.speec
 let lines: Line[] = [];
 let lang = "en-US";
 let soundOn = false;
-/** The line whose utterance was started last, until it ends. */
-let speaking: { index: number; ended: boolean } | null = null;
+/**
+ * The line whose utterance was started last, until it ends. The utterance is kept here too: Chrome can collect
+ * one nothing refers to, and then never reports its end.
+ */
+let speaking: { index: number; ended: boolean; at: number; utterance: SpeechSynthesisUtterance } | null = null;
+/** A voice may run this many times the estimate before the picture stops waiting for it. */
+const HOLD_LIMIT = 2.5;
+/** A line reached later than this, after the clock jumped, is skipped rather than read behind the picture. */
+const LATE = 1;
 /** The first line not yet spoken. */
 let nextLine = 0;
 
@@ -119,7 +132,7 @@ function speak(index: number) {
   utterance.lang = lang;
   const voice = pickVoice();
   if (voice) utterance.voice = voice;
-  const entry = { index, ended: false };
+  const entry = { index, ended: false, at: performance.now(), utterance };
   utterance.onend = utterance.onerror = () => {
     entry.ended = true;
   };
@@ -127,11 +140,19 @@ function speak(index: number) {
   synth.speak(utterance);
 }
 
-/** Where the clock may be at `t`: held at the end of a line the voice is still saying. */
-function voiceTime(t: number): number {
-  if (!soundOn || !synth) return t;
-  if (speaking && !speaking.ended && t > lines[speaking.index].t1) return lines[speaking.index].t1;
-  return t;
+/**
+ * Where the clock may be at `t`: held at the end of a line the voice is still saying. A voice that never reports
+ * its end (some stop after about 15 seconds without saying so) is given up on, so the picture never stalls.
+ */
+function voiceTime(t: number, now: number): number {
+  if (!soundOn || !synth || !speaking || speaking.ended) return t;
+  const line = lines[speaking.index];
+  if (t <= line.t1) return t;
+  if (now - speaking.at > (line.t1 - line.t0) * HOLD_LIMIT * 1000) {
+    stopSpeech();
+    return t;
+  }
+  return line.t1;
 }
 
 function setSound(on: boolean) {
@@ -147,6 +168,7 @@ function setSound(on: boolean) {
 soundButton.addEventListener("click", () => setSound(!soundOn));
 
 function setPlaying(playing: boolean) {
+  if (playing && !ready) return;
   if (playing && position >= duration) position = 0;
   if (soundOn) {
     if (playing) resync(true);
@@ -165,11 +187,14 @@ function showPosition() {
 
 function tick(now: number) {
   if (startedAt === null) return;
-  const t = voiceTime(Math.min(duration, (now - startedAt) / 1000));
+  const t = voiceTime(Math.min(duration, (now - startedAt) / 1000), now);
   if (t < (now - startedAt) / 1000) startedAt = now - t * 1000;
   position = t;
   if (soundOn) {
-    while (nextLine < lines.length && lines[nextLine].t0 <= position) speak(nextLine++);
+    // After a jump (a background tab pauses frames) several lines are due: say none of the passed ones.
+    let due = -1;
+    while (nextLine < lines.length && lines[nextLine].t0 <= position) due = nextLine++;
+    if (due >= 0 && position - lines[due].t0 < LATE) speak(due);
   }
   showPosition();
   if (!painting) void paintAt(position);
@@ -179,6 +204,7 @@ function tick(now: number) {
 
 playButton.addEventListener("click", () => setPlaying(startedAt === null));
 seek.addEventListener("input", () => {
+  if (!ready) return;
   position = (Number(seek.value) / 1000) * duration;
   if (startedAt !== null) startedAt = performance.now() - position * 1000;
   if (soundOn) resync(false);
@@ -197,6 +223,7 @@ async function play(request: PrepareRequest) {
   if (key === loaded) return;
   loaded = key;
   setPlaying(false);
+  ready = false;
   status.textContent = "Drawing…";
   try {
     await drawcast.prepare(request);
@@ -213,6 +240,7 @@ async function play(request: PrepareRequest) {
     controls.hidden = false;
     position = 0;
     showPosition();
+    ready = true;
     await paintAt(0);
     setPlaying(true);
   } catch (e) {

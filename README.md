@@ -101,7 +101,7 @@ npx --yes --prefer-online drawcast@latest guide
 To keep Drawcast around:
 
 - **The skill**, so your agent reaches for Drawcast when you ask for a video:
-  `npx -y skills add gaojude/drawcast -g -y`. `npx skills update` keeps it current.
+  `npx -y skills add drawcast-org/drawcast.me -g -y`. `npx skills update` keeps it current.
 - **The command**: `npm install -g drawcast`. npm keeps it current like any other package.
 
 Drawcast renders in an installed Chrome, Chromium or Edge. Set `DRAWCAST_BROWSER` to use another

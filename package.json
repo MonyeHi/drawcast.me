@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gaojude/drawcast.git"
+    "url": "git+https://github.com/drawcast-org/drawcast.me.git"
   },
   "type": "module",
   "bin": {

@@ -6,12 +6,17 @@ At the start of each drawcast.me task, use Node.js 22.12 or newer and run `npx -
 
 Honor an explicitly requested version or development build and its own guide. Offline, use the available CLI's `guide` and tell the user which version ran.
 
+## MCP server
+
+Connect an MCP client to https://drawcast.me/mcp (Streamable HTTP transport, no sign-in) to play the whiteboard in the chat as an MCP App instead of rendering an MP4. Call `read_drawcast_guide`, then `show_drawcast` with the script. In a chat without a shell, use this server instead of the CLI steps above.
+
 ## Instructions
 
-- [Drawcast skill](https://raw.githubusercontent.com/gaojude/drawcast/main/skills/drawcast/SKILL.md)
-- [Authoring quick start](https://raw.githubusercontent.com/gaojude/drawcast/main/docs/guide.md)
+- [Drawcast skill](https://raw.githubusercontent.com/drawcast-org/drawcast.me/main/skills/drawcast/SKILL.md)
+- [Authoring quick start](https://raw.githubusercontent.com/drawcast-org/drawcast.me/main/docs/guide.md)
 
 ## Optional
 
-- [Script format reference](https://raw.githubusercontent.com/gaojude/drawcast/main/docs/format.md)
-- [Worked DNS script](https://raw.githubusercontent.com/gaojude/drawcast/main/examples/dns.drawcast.json)
+- [Script format reference](https://raw.githubusercontent.com/drawcast-org/drawcast.me/main/docs/format.md)
+- [Chat guide for the MCP server](https://raw.githubusercontent.com/drawcast-org/drawcast.me/main/docs/mcp.md)
+- [Worked DNS script](https://raw.githubusercontent.com/drawcast-org/drawcast.me/main/examples/dns.drawcast.json)

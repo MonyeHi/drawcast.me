@@ -73,6 +73,15 @@ test("the guide tool gives the chat quick start and named topics", async () => {
   assert.equal(wrong.isError, true);
 });
 
+test("the guide speaks only of the chat, never of the command-line tool", async () => {
+  const quick = (await rpc("tools/call", { name: "read_drawcast_guide", arguments: {} })).result.content[0].text;
+  const full = (await rpc("tools/call", { name: "read_drawcast_guide", arguments: { topics: ["full"] } })).result.content[0].text;
+  for (const text of [quick, full]) {
+    assert.doesNotMatch(text, /drawcast (guide|check|snapshot|render|narration)|--narration|--sheet|\bMP4\b|result\.json|"src"|`src`/);
+  }
+  assert.match(quick, /\n\n\*\*Practice\.\*\*/);
+});
+
 test("a good script comes back ready for the player, with formulas typeset", async () => {
   const { result } = await rpc("tools/call", { name: "show_drawcast", arguments: { script: example("pythagoras") } });
   assert.notEqual(result.isError, true);

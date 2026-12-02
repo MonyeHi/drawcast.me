@@ -1,4 +1,4 @@
-/** Finding the Chromium-family browser to render in. Drawcast uses one that is installed and never downloads one. */
+/** For the player tests: an installed Chromium-family browser to run the player in. Tests skip without one. */
 import { accessSync, constants, statSync } from "node:fs";
 import path from "node:path";
 import puppeteer, { type Browser } from "puppeteer-core";
@@ -16,7 +16,7 @@ function installedBrowsers(): string[] {
   return (env.PATH ?? "").split(path.delimiter).flatMap((dir) => names.map((n) => path.join(dir, n)));
 }
 
-/** The browser to render in: DRAWCAST_BROWSER, else an installed Chrome, Chromium or Edge, else null. */
+/** The browser to test in: DRAWCAST_BROWSER, else an installed Chrome, Chromium or Edge, else null. */
 export function findBrowser(): string | null {
   const chosen = process.env.DRAWCAST_BROWSER;
   if (chosen) {
@@ -40,7 +40,7 @@ export async function launchBrowser(signal?: AbortSignal): Promise<Browser> {
   const executablePath = findBrowser();
   if (!executablePath) {
     throw new Error(
-      "No browser to render in. Install Chrome, Chromium or Edge, or set DRAWCAST_BROWSER to a Chromium-based browser. " +
+      "No browser to test in. Install Chrome, Chromium or Edge, or set DRAWCAST_BROWSER to a Chromium-based browser. " +
       "To download one, run `npx @puppeteer/browsers install chrome-headless-shell@stable` and set DRAWCAST_BROWSER to the path it prints.",
     );
   }
@@ -48,7 +48,7 @@ export async function launchBrowser(signal?: AbortSignal): Promise<Browser> {
     executablePath,
     headless: true,
     ...(signal && { signal, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false }),
-    // The page only ever loads drawcast's own files from localhost. Containers and CI runners often
+    // The page only ever loads the player's own code. Containers and CI runners often
     // cannot use Chrome's sandbox, so it is off when running as root.
     args: ["--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])],
   });

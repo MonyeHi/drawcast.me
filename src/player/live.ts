@@ -5,7 +5,7 @@
  * reads each sentence as it starts, and the picture waits at a sentence's end until the voice has finished it.
  */
 import "./main.ts";
-import { estimateNarration } from "../narration/timing.ts";
+import { estimateNarration } from "./timing.ts";
 import type { PlayerApi, PrepareRequest } from "./main.ts";
 
 declare const drawcast: PlayerApi;

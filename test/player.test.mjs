@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { build } from "esbuild";
-import { findBrowser, launchBrowser } from "../src/render/browser.ts";
+import { findBrowser, launchBrowser } from "./browser.ts";
 import { expand } from "../src/format/expand.ts";
 import { check } from "../src/format/check.ts";
 import { axesImageKey, axesLayout } from "../src/shared/axes.ts";

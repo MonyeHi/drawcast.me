@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { check } from "../src/format/check.ts";
 import { expand } from "../src/format/expand.ts";
 import { parseFunction, plotPoints } from "../src/shared/expr.ts";
 import { axesImageKey } from "../src/shared/axes.ts";
-import { loadScript, playerRequest } from "../src/render/render.ts";
+import { preparePreview } from "../src/mcp/prepare.ts";
 import { partialPolyline, polylineLength, reversePath, subPath } from "../src/player/motion.ts";
 
 const examples = path.join(import.meta.dirname, "../examples");
@@ -121,8 +119,7 @@ test("axes put tick marks and escaped titles at plot coordinates in an embedded 
   const spec = { id: "scale", type: "axes", x: 137, y: 184, width: 600, height: 334, domain: [-3, 3], range: [0, 1], xTicks: [-1, 0, 1], yTicks: [0, 0.5, 1], xLabel: "x < 1 & y", yLabel: "output", color: "blue" };
   const steps = [{ say: "The scale.", do: [{ add: spec }] }];
   assert.deepEqual(await report(...steps), { errors: [], warnings: [] });
-  const script = expand({ drawcast: 1, steps });
-  const { images } = await playerRequest({ script, baseDir: examples }, 640, true);
+  const { request: { images } } = await preparePreview({ drawcast: 1, steps });
   const svg = Buffer.from(images[axesImageKey("scale")].split(",")[1], "base64").toString();
   assert.match(svg, /M200 334v5M300 334v5M400 334v5/);
   assert.match(svg, /M0 334h-5M0 167h-5M0 0h-5/);
@@ -170,7 +167,7 @@ test("update entries use earlier members' plot positions and prepare their formu
   assert.deepEqual(move.along, [[100, 200], [140, 150]]);
   assert.equal(move.backgroundColor, "#a5d8ff");
   assert.deepEqual(script.steps[0].do.at(-1).point, [140, 150]);
-  const { math } = await playerRequest({ script, baseDir: examples }, 640, true);
+  const { request: { math } } = await preparePreview(input);
   assert.deepEqual(Object.keys(math).sort(), ["y=x", "y=x+1"]);
 });
 
@@ -211,9 +208,7 @@ test("shape centers resolve at each action after moving and resizing the referen
   }
 });
 
-test("the script loader resolves axes readings in strokes, markers, leaders, pointers and travel", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "drawcast-axis-refs-"));
-  t.after(() => rm(dir, { recursive: true, force: true }));
+test("a prepared script resolves axes readings in strokes, markers, leaders, pointers and travel", async () => {
   const axis = { id: "a", type: "axes", x: 100, y: 100, width: 300, height: 200, domain: [6, 12], range: [10, 30], yTicks: [10, 20, 30], xLabel: "Hour" };
   const actions = [
     { add: axis },
@@ -227,9 +222,9 @@ test("the script loader resolves axes readings in strokes, markers, leaders, poi
     { update: { id: "a", along: "route", angle: 0 } },
     { point: ["a", 8, 20] },
   ];
-  const file = path.join(dir, "sample.json");
-  await writeFile(file, JSON.stringify({ drawcast: 1, steps: [{ do: actions }] }));
-  const { script } = await loadScript(file);
+  const { report: prepared, request } = await preparePreview({ drawcast: 1, steps: [{ do: actions }] });
+  assert.deepEqual(prepared.errors, []);
+  const { script } = request;
   const list = script.steps[0].do;
   assert.deepEqual(list[1].add.points, [[100, 300], [200, 200], [400, 100]]);
   assert.deepEqual([list[2].add.x, list[2].add.y], [195, 195]);
@@ -354,16 +349,6 @@ test("arrow label warnings measure the shaft underneath horizontal text", async 
   for (const to of [[100, 185], [160, 160]]) {
     assert.match((await warnings(to, "first line\nsecond line\nthird line\nfourth line"))[0], /will cover the arrow/);
   }
-});
-
-test("--step takes numbers, lists, ranges and all, with commas or spaces", async () => {
-  const { parseSteps } = await import("../src/render/render.ts");
-  assert.deepEqual(parseSteps("3", 9), [3]);
-  assert.deepEqual(parseSteps("2,5,9", 9), [2, 5, 9]);
-  assert.deepEqual(parseSteps("4 7", 9), [4, 7]);
-  assert.deepEqual(parseSteps("3-5", 9), [3, 4, 5]);
-  assert.deepEqual(parseSteps("all", 3), [1, 2, 3]);
-  assert.throws(() => parseSteps("x", 3));
 });
 
 test("a point of a plot is named by the plot and its x", async () => {

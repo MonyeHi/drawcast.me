@@ -21,9 +21,9 @@ const embeddedVersion = typeof DRAWCAST_VERSION === "undefined" ? undefined : DR
 export interface McpOptions {
   /** Where the player's files (`dist/player`) are served, ending in "/". The chat page loads them from there. */
   playerBase: string;
-  /** The folder with guide.md, format.md and mcp.md. Defaults to the package's docs. */
+  /** The folder with guide.md, format.md and mcp.md. Defaults to the repository's docs. */
   docsDir?: string;
-  /** Defaults to the package's version. */
+  /** Defaults to the version in package.json. */
   version?: string;
 }
 
@@ -111,7 +111,7 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
     if (!list.length) {
       const quick = await doc("guide.md");
       const practice = quick.indexOf("**Practice.**");
-      return `${await doc("mcp.md")}${practice >= 0 ? quick.slice(practice) : quick}`;
+      return `${(await doc("mcp.md")).trimEnd()}\n\n${practice >= 0 ? quick.slice(practice) : quick}`;
     }
     const format = await doc("format.md");
     if (list.includes("full")) return format;

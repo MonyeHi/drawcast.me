@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drawcast：让编程智能体用白板视频讲清难题</title>
-<meta name="description" content="让 Claude Code、Codex 等编程智能体把难懂的内容做成有旁白的白板讲解视频。Drawcast 免费、开源。看它讲清爱因斯坦的时间膨胀。">
+<title>Drawcast：让 ChatGPT 和 Claude 用动画白板讲清难题</title>
+<meta name="description" content="把 Drawcast 作为连接器添加到 ChatGPT 或 Claude，它就能直接在对话里用动画白板讲清难懂的内容。Drawcast 免费、开源。看它讲清爱因斯坦的时间膨胀。">
 <link rel="canonical" href="https://drawcast.me/zh">
 <link rel="alternate" hreflang="en" href="https://drawcast.me/">
 <link rel="alternate" hreflang="zh-Hans" href="https://drawcast.me/zh">
@@ -22,8 +22,8 @@
 <meta property="og:url" content="https://drawcast.me/zh">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="Drawcast：让编程智能体用白板视频讲清难题">
-<meta property="og:description" content="让 Claude Code、Codex 等编程智能体把难懂的内容做成有旁白的白板讲解视频。Drawcast 免费、开源。看它讲清爱因斯坦的时间膨胀。">
+<meta property="og:title" content="Drawcast：让 ChatGPT 和 Claude 用动画白板讲清难题">
+<meta property="og:description" content="把 Drawcast 作为连接器添加到 ChatGPT 或 Claude，它就能直接在对话里用动画白板讲清难懂的内容。Drawcast 免费、开源。看它讲清爱因斯坦的时间膨胀。">
 <meta property="og:image" content="https://drawcast.me/og.zh.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
@@ -51,8 +51,8 @@
    "@type": "WebPage",
    "@id": "https://drawcast.me/zh#page",
    "url": "https://drawcast.me/zh",
-   "name": "Drawcast：让编程智能体用白板视频讲清难题",
-   "description": "让 Claude Code、Codex 等编程智能体把难懂的内容做成有旁白的白板讲解视频。Drawcast 免费、开源。看它讲清爱因斯坦的时间膨胀。",
+   "name": "Drawcast：让 ChatGPT 和 Claude 用动画白板讲清难题",
+   "description": "把 Drawcast 作为连接器添加到 ChatGPT 或 Claude，它就能直接在对话里用动画白板讲清难懂的内容。Drawcast 免费、开源。看它讲清爱因斯坦的时间膨胀。",
    "inLanguage": "zh-Hans",
    "isPartOf": {
     "@id": "https://drawcast.me/#website"
@@ -69,17 +69,17 @@
    "@id": "https://drawcast.me/#software",
    "name": "Drawcast",
    "url": "https://drawcast.me/",
-   "description": "免费、开源的命令行工具。Claude Code、Codex 等编程智能体可以用它制作有旁白的白板讲解视频。Drawcast 会配合录好的旁白绘制 Excalidraw 图，并导出 MP4。",
+   "description": "免费、开源的 MCP 服务器。把 https://drawcast.me/mcp 添加为 ChatGPT 或 Claude 的自定义连接器后，模型会直接在对话里逐步绘制 Excalidraw 白板图，并配上字幕。",
    "featureList": [
-    "用有旁白的白板视频讲解知识、系统或代码",
-    "适用于能运行命令的编程智能体",
-    "画面跟着旁白逐步出现",
-    "可以自选文字转语音的声音",
-    "导出 MP4"
+    "用动画白板讲解知识、系统或代码",
+    "直接在 ChatGPT 和 Claude 的对话里播放",
+    "画面跟着字幕逐步出现",
+    "可用浏览器自带的语音朗读字幕",
+    "无需安装：把 https://drawcast.me/mcp 添加为连接器"
    ],
    "applicationCategory": "DeveloperApplication",
-   "operatingSystem": "Windows, macOS, Linux",
-   "softwareRequirements": "Node.js 22.12+",
+   "operatingSystem": "Web",
+   "softwareRequirements": "支持 MCP 的客户端，例如 ChatGPT 或 Claude",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "offers": {
@@ -87,11 +87,9 @@
     "price": "0",
     "priceCurrency": "USD"
    },
-   "downloadUrl": "https://www.npmjs.com/package/drawcast",
    "softwareHelp": "https://drawcast.me/llms.txt",
    "sameAs": [
-    "https://github.com/drawcast-org/drawcast.me",
-    "https://www.npmjs.com/package/drawcast"
+    "https://github.com/drawcast-org/drawcast.me"
    ]
   },
   {
@@ -123,13 +121,13 @@
   <a class="github" href="https://github.com/drawcast-org/drawcast.me">GitHub</a>
 </header>
 <main>
-  <h1 class="unseen">Drawcast：让编程智能体用有旁白的白板视频讲清难题</h1>
+  <h1 class="unseen">Drawcast：让 ChatGPT 和 Claude 直接在对话里用动画白板讲清难题</h1>
   <video id="video" src="/videos/drawcast.zh.mp4" poster="/videos/drawcast.zh.webp" width="1920" height="1080" controls playsinline preload="metadata" aria-label="用 Drawcast 讲解时间膨胀"></video>
 </main>
 <footer>
   <nav aria-label="语言"><a href="/" lang="en" hreflang="en">English</a><a href="/zh" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">中文</a></nav>
-  <button id="copy" type="button" aria-describedby="prompt" data-copied="已复制，粘贴给你的智能体吧" data-manual="请复制这段提示词，粘贴给你的智能体：">复制提示词，安装 skill</button>
-  <p class="unseen" id="prompt">安装这个 skill：https://github.com/drawcast-org/drawcast.me/tree/main/skills/drawcast</p>
+  <button id="copy" type="button" aria-describedby="prompt" data-copied="已复制，请在 ChatGPT 或 Claude 中添加为自定义连接器" data-manual="请复制这个地址，在 ChatGPT 或 Claude 中添加为自定义连接器：">复制连接器地址</button>
+  <p class="unseen" id="prompt">https://drawcast.me/mcp</p>
   <p class="unseen" id="status" role="status"></p>
 </footer>
 </body>

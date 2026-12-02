@@ -1,4 +1,6 @@
-# Working on drawcast
+# Working on drawcast.me
+
+This repository is the Drawcast MCP server and the drawcast.me website. It is not published to npm.
 
 ## Build and test
 
@@ -6,19 +8,22 @@ Use Node.js 22.18 or newer to run the TypeScript source tests.
 
 ```sh
 npm install
-npm run build        # dist/cli.js and the player page in dist/player
+npm run build        # the chat player in dist/player
+npm run build:site   # also copies the player to site/public/player and bundles the MCP server
 npm test
-node dist/cli.js snapshot examples/dns.drawcast.json --sheet
 ```
 
-`src/player` runs in the browser and turns a script into frames. `src/narration` exports text and imports recording timings,
-`src/format/check.ts` the checker, `src/math` typesets formulas, and `src/render` drives the browser
-and ffmpeg.
+`src/mcp` is the MCP server: `server.ts` registers the tools and the player resources, `prepare.ts`
+checks a script and readies it for the player, and `site.ts` is the endpoint drawcast.me serves.
+`src/player` runs in the browser: `live.ts` is the page inside the chat, and `main.ts` and `compile.ts`
+turn a script into frames. `src/format/check.ts` is the checker and `src/math` typesets formulas.
+The player tests run in an installed Chrome, Chromium or Edge, or the browser in `DRAWCAST_BROWSER`,
+and skip without one.
 
-`docs/guide.md` is the quick start printed by `drawcast guide`. `docs/format.md` supplies
-`guide full` and the named topics. Give each topic a level-two heading and use level-three
-headings for its subsections. `drawcast guide plots math` prints those topics in order.
-Keep the workflow and reference in the CLI so installed skills can pick up changes.
+`read_drawcast_guide` with no topics returns `docs/mcp.md` followed by `docs/guide.md` from
+**Practice.** on. `docs/format.md` supplies `full` and the named topics. Give each topic a level-two
+heading and use level-three headings for its subsections. The site build bundles these files into the
+server, so a change to them ships with the next deployment.
 
 ## Deploy drawcast.me
 
@@ -58,49 +63,14 @@ refreshes. `vercel dev` ignores this choice by request type, so check it on a pr
 To undo a release, revert its commit on `main`. Rolling back in the Vercel dashboard is faster,
 but it stops new production deployments from going live until you undo the rollback.
 
-## Publish to npm
+## How a script plays in the chat
 
-Every PR must add a new changeset. Run `npm run changeset`, select a patch, minor, or
-major bump for `drawcast`, and write a release note for users. For work with no release
-impact, including docs-only changes, run `npm run changeset -- --empty`. Commit the
-generated Markdown file. The **Require changeset** check runs on every pull request.
-
-### Add the npm token to GitHub
-
-1. Sign in to npm with an account that can publish `drawcast`. Open your profile menu,
-   choose **Access Tokens**, and generate a **Granular Access Token**.
-2. Give the token a name and expiration date. Under **Packages and scopes**, grant
-   **Read and write** access to the `drawcast` package. Enable **Bypass two-factor
-   authentication (2FA)** so GitHub Actions can publish unattended. Generate and copy the token.
-3. In the GitHub repository, open **Settings > Secrets and variables > Actions**.
-   Choose **New repository secret**, name it `NPM_TOKEN`, paste the token as the value,
-   and select **Add secret**. [Open this repository's Actions secrets](https://github.com/drawcast-org/drawcast.me/settings/secrets/actions).
-4. Before the token expires, generate a replacement, update the same GitHub secret,
-   and revoke the old token in npm.
-
-### Release a stable version
-
-1. Each push to `main` with a pending version bump opens or updates the
-   **Release Packages** PR. Review the generated changelog and version updates,
-   then merge the PR when ready to publish.
-2. Merging into `main` publishes the release. Once Linux, macOS, and Windows pass,
-   **Publish to npm** in the merge's **Verify** run checks whether the `package.json`
-   version is already on npm. If it isn't, the job builds the tarball, publishes it with
-   the `latest` dist-tag, and pushes the matching `v` tag. Pushes that don't change the
-   version skip publishing. Confirm with `npm view drawcast dist-tags.latest`.
-3. The same job then creates the GitHub release for the `v` tag, titled `drawcast <version>`,
-   with that version's section of `CHANGELOG.md` as its notes. Any push to `main` creates the
-   release if it is still missing, so re-running the job after a failure is safe.
-
-If publishing fails because the token expired, replace the secret and use **Re-run failed jobs**
-on the merge's workflow run.
-
-## How a script becomes a video
-
-1. **Check.** The script is validated, with layout estimated from the element sizes. A `math`
-   element is typeset here, by MathJax in Node, into an SVG of glyph outlines: that gives the checker
-   its exact size and the LaTeX errors, and the same SVG is later handed to the browser as an image.
-   MathJax is bundled into `dist/cli.js` and loaded only for a script that has a formula.
-2. **Record.** Export the sentence request. The agent records the sentences with the user's TTS tool, in any audio format, and writes a result manifest.
-3. **Schedule.** Import the recordings, which ffmpeg decodes to mono at 48 kHz, and resolve phrase cues against token timestamps or estimates within each measured sentence. The browser computes the full timeline once. The renderer places each clip at its step's start in a temporary PCM track.
-4. **Draw and encode.** The browser renders the Excalidraw canvas, captions and pointer for each frame. Where available, WebCodecs encodes H.264 segments in parallel. Otherwise ffmpeg encodes frames from the browser. Both paths mux the same audio as AAC. `src/render/verify.ts` then reads the MP4's packet times back and fails the render if its frames, timing, size or audio differ from what was drawn. A browser-encoded file that fails is encoded again with ffmpeg.
+1. **Check.** `show_drawcast` validates the script, with layout estimated from the element sizes. A
+   `math` element is typeset here, by MathJax in the server function, into an SVG of glyph outlines:
+   that gives the checker its exact size and the LaTeX errors.
+2. **Hand over.** The tool result carries the expanded script, the generated images and the typeset
+   formulas in `_meta.drawcast`. The tool points at the player resource, a small page that loads
+   `live.js` from drawcast.me/player/.
+3. **Play.** The page in the chat draws each frame on a canvas with Excalidraw. Each sentence is timed
+   by estimate and shown as a caption. With sound on, the browser's speech synthesis reads each
+   sentence, and the picture waits at a sentence's end until the voice has finished it.

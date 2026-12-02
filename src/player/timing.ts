@@ -1,20 +1,17 @@
 import { sentences, tokenLength, tokens } from "../shared/text.ts";
 import type { Script, StepAudio, TimedToken } from "../shared/types.ts";
-import type { Audio } from "./audio.ts";
 
-export const SAMPLE_RATE = 48000;
 /** Silence between two sentences of a step. */
 export const SENTENCE_GAP = 0.28;
 /** A comma is worth about this many syllables of pause. */
 const COMMA = 1.2;
 
 export interface Narration {
-  /** per step: the timing the renderer needs, or null for a silent step */
+  /** per step: the timing the player needs, or null for a silent step */
   steps: (StepAudio | null)[];
-  clips: (Audio | null)[];
 }
 
-/** Rough timing for a sentence nobody has spoken yet, for previews. */
+/** Rough timing for a sentence nobody has spoken yet: the chat reads captions aloud with the browser's voice. */
 const SYLLABLES_PER_SECOND = 4.2;
 export const estimateSeconds = (sentence: string) => 0.3 + tokens(sentence).reduce((n, t) => n + tokenLength(t), 0) / SYLLABLES_PER_SECOND;
 
@@ -51,5 +48,5 @@ function stepAudio(spoken: { sentence: string; seconds: number }[]): StepAudio {
 /** Timing without a voice: every sentence is assumed to take as long as its syllables suggest. */
 export function estimateNarration(script: Script): Narration {
   const steps = script.steps.map((step) => (step.say?.trim() ? stepAudio(sentences(step.say).map((sentence) => ({ sentence, seconds: estimateSeconds(sentence) }))) : null));
-  return { steps, clips: steps.map(() => null) };
+  return { steps };
 }

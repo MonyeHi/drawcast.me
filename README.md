@@ -1,29 +1,31 @@
 # Drawcast
 
-**Your coding agent, at a whiteboard.**
+**An animated whiteboard for ChatGPT and Claude.**
 
-Ask an agent how DNS works and you get five paragraphs. Ask a person and they pick up a marker: a box
-for the browser, one for the site, an arrow for the question, and they talk while they draw. Drawcast
-gives your agent the marker.
+Ask a chat assistant how DNS works and you get five paragraphs. Ask a person and they pick up a marker:
+a box for the browser, one for the site, an arrow for the question, and they talk while they draw.
+Drawcast gives the assistant the marker.
 
-The agent writes a short script of what to say and what to draw, and records the narration with the
-text-to-speech you choose. Drawcast draws the diagram in step with the voice and hands you an MP4.
+Drawcast is an MCP server. The model writes a short script of what to say and what to draw, Drawcast
+checks it, and the whiteboard plays right in the chat, with each sentence as a caption.
 
 ![A browser asks a DNS resolver for example.com, gets 93.184.216.34 back, then connects to the site](promo/dns.gif)
 
-<sub>[examples/dns.drawcast.json](examples/dns.drawcast.json), rendered by Drawcast. The video is narrated; this GIF shows its captions.</sub>
+<sub>[examples/dns.drawcast.json](examples/dns.drawcast.json), drawn by Drawcast with its captions.</sub>
 
 ## Try it
 
-Give a coding agent that can run commands, such as Claude Code, Codex or Cursor, a prompt like this:
+Add `https://drawcast.me/mcp` as a custom connector in ChatGPT or Claude. There is no sign-in and
+nothing to install. Then ask for an explanation:
 
-> Open https://drawcast.me/llms.txt and follow its instructions to make a one-minute whiteboard video explaining DNS.
+> Use Drawcast to explain how DNS works.
 
-The agent asks which voice to use, writes the script, checks the layout, records the narration and
-renders the video. You need Node.js 22.12 or newer, Chrome, Chromium or Edge, and a text-to-speech
-tool the agent can run, local or hosted. ffmpeg comes with Drawcast.
+The model reads the guide, writes a script and calls `show_drawcast`. Drawcast checks the script, and the
+model fixes anything the check reports. The whiteboard plays as an MCP App in Claude and as an app in
+ChatGPT. Nothing is rendered on a server: the page in the chat draws the frames. The viewer can pause and
+seek, and the sound button reads the captions aloud with the browser's own speech synthesis.
 
-## What the agent writes
+## What the model writes
 
 A script is a list of steps. Each step says a sentence and draws what the sentence is about:
 
@@ -43,44 +45,18 @@ A script is a list of steps. Each step says a sentence and draws what the senten
 }
 ```
 
-`at` ties a drawing to a phrase. When the voice says "receiver", the receiver appears. At "across", a
-dot runs along the link. The recording sets the pace, so the pictures follow the words instead of a
-guessed timeline.
+`at` ties a drawing to a phrase. When the caption reaches "receiver", the receiver appears. At "across",
+a dot runs along the link. Each sentence is timed by an estimate of how long it takes to say, and with
+sound on, the picture waits for the voice to finish a sentence.
 
 Scripts stay small, which matters when a model writes them. The DNS example above is 716 tokens. Its
 finished canvas saved as an Excalidraw scene is 3,025 tokens, with no narration or timing in it.
 
-## From script to video
-
-```sh
-drawcast snapshot lesson.drawcast.json --sheet
-drawcast narration export lesson.drawcast.json -o request.json
-# your text-to-speech records each sentence, and the agent lists the files in result.json
-drawcast render lesson.drawcast.json --narration result.json -o lesson.mp4
-```
-
-1. **Preview.** `snapshot --sheet` draws every finished step in a grid, with the caption area shaded,
-   so the agent can fix the layout before anything is recorded.
-2. **Record.** Drawcast exports the sentences with IDs. Your text-to-speech records them in any format
-   ffmpeg reads: one file per sentence, or a long take with timestamps. If it also reports when each
-   word starts, the drawing lands on that word.
-3. **Render.** The browser draws every frame, and encodes the video itself where it can. ffmpeg adds the
-   narration. Drawcast then reads the MP4 back and stops with an error if its frames, size or sound are
-   not what it drew.
-
-Change the drawings and render again with the same recordings. Drawcast only asks for new ones when the
-words change.
-
-## Bring your own voice
-
-Drawcast doesn't speak. Your agent uses whatever you already have: a local model, a hosted service, a
-cloned voice or your own recordings. Drawcast only needs the audio files, and it measures them itself.
-
 ## What it can draw
 
-Shapes, arrows, text, images and inline SVG in Excalidraw's hand-drawn style, with handwriting fonts for
-English and Chinese. Pie charts, function plots with parameters that move, LaTeX formulas that write
-themselves out, camera moves, a laser pointer, and signals that travel along arrows.
+Shapes, arrows, text and inline SVG in Excalidraw's hand-drawn style, with handwriting fonts for English
+and Chinese. Pie charts, function plots with parameters that move, LaTeX formulas that write themselves
+out, camera moves, a laser pointer, and signals that travel along arrows.
 
 | Example | What it shows |
 | --- | --- |
@@ -90,36 +66,21 @@ themselves out, camera moves, a laser pointer, and signals that travel along arr
 | [The Pythagorean theorem](examples/pythagoras.drawcast.json) | A proof drawn with lines and typeset formulas |
 | [Why the bell curve hides a pi](examples/gaussian-integral.drawcast.json) | A derivation, formula by formula |
 
-## Install
+## Tools
 
-A single video needs no install. Agents run Drawcast through npx:
-
-```sh
-npx --yes --prefer-online drawcast@latest guide
-```
-
-To keep Drawcast around:
-
-- **The skill**, so your agent reaches for Drawcast when you ask for a video:
-  `npx -y skills add drawcast-org/drawcast.me -g -y`. `npx skills update` keeps it current.
-- **The command**: `npm install -g drawcast`. npm keeps it current like any other package.
-
-Drawcast renders in an installed Chrome, Chromium or Edge. Set `DRAWCAST_BROWSER` to use another
-browser, or `DRAWCAST_FFMPEG` to use another ffmpeg than the one that comes with it.
-
-## In ChatGPT or Claude
-
-Add `https://drawcast.me/mcp` as a custom connector in ChatGPT or Claude, then ask for an explanation. The
-model writes a script, Drawcast checks it, and the whiteboard plays right in the chat: an MCP App in Claude
-and an app in ChatGPT. Nothing is installed and nothing is rendered on a server: the page in the chat draws
-the frames. Each step's sentences show as captions, and the sound button reads them aloud with the
-browser's own speech synthesis.
+| Tool | What it does |
+| --- | --- |
+| `read_drawcast_guide` | Returns the quick start, or named topics of the script format |
+| `show_drawcast` | Checks a script and plays it in the chat as an animated whiteboard |
 
 ## Learn more
 
-`drawcast guide` prints the quick start your agent follows, and `drawcast guide full` the whole script
-format. The same reference is in [docs/format.md](docs/format.md). To work on Drawcast itself, see
+The model's quick start is [docs/mcp.md](docs/mcp.md) followed by [docs/guide.md](docs/guide.md), and
+the whole script format is in [docs/format.md](docs/format.md). The connector's privacy policy is at
+[drawcast.me/privacy](https://drawcast.me/privacy). To work on Drawcast itself, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Drawcast is [MIT licensed](LICENSE). It draws with Excalidraw, typesets with MathJax, and encodes with
-the browser and ffmpeg.
+Looking for the `drawcast` command that rendered MP4s? It's no longer developed here, and new versions
+aren't published to npm. Versions already on npm keep working.
+
+Drawcast is [MIT licensed](LICENSE). It draws with Excalidraw and typesets with MathJax.

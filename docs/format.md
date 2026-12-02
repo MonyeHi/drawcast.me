@@ -1,7 +1,8 @@
 # Writing a drawcast script
 
-A drawcast script is a JSON file that says what to draw on an Excalidraw canvas and what to say while
-drawing it. Drawcast synchronizes the drawings with a recording supplied by your agent.
+A drawcast script is a JSON object that says what to draw on an Excalidraw canvas and what to say while
+drawing it. In the chat, each step's words show as captions, and the drawing keeps time with an
+estimate of how long they take to say.
 
 ```json
 {
@@ -19,17 +20,11 @@ drawing it. Drawcast synchronizes the drawings with a recording supplied by your
 }
 ```
 
-## Making a video
+## Checking a script
 
-Follow `drawcast guide` for the authoring workflow. Use the same CLI invocation throughout.
-`snapshot --sheet` reports errors and layout warnings and draws up to twelve steps per sheet.
-`check` gives the same diagnostics without opening a browser. The shaded strip on the sheet
-shows the caption area. Use `--step 4,7` to look more closely at selected steps.
-
-A layout snapshot estimates timing until you pass `--narration result.json`. With the result,
-`snapshot --sheet` shows each step on the recorded timeline, and `snapshot --at 12.5` shows one
-moment with captions and the pointer. These are the frames the video encodes: after encoding,
-`render` reads the MP4 back and stops with an error if its frames, timing, size or audio differ.
+`show_drawcast` checks the script before it plays. Errors stop it, and the result lists each one with
+its step. Warnings point out layout problems it can measure, such as elements that overlap, labels
+too long for their shape and drawings under the captions. Fix the warnings as well as the errors.
 
 ## Script
 
@@ -37,19 +32,16 @@ moment with captions and the pointer. These are the frames the video encodes: af
 | --- | --- |
 | `drawcast` | `1`. Required. |
 | `steps` | The list of steps, played in order. Required. |
-| `title` | A name for the video. Not drawn. |
+| `title` | A name for the animation. Not drawn. |
 | `canvas` | `{ "width": 1280, "height": 720, "background": "#ffffff" }`, which is the default. |
 | `captions` | `false` leaves the narration out of the picture. Default `true`. |
-| `cover` | The number of the step whose finished canvas is the cover. Default `1`. `false` for no cover. |
 
-The canvas is 1280 x 720 units and the video is 1920 x 1080 pixels, so everything is drawn 1.5 times
-its size. Excalidraw's own defaults (20 px text, 2 px lines) are the right size at this scale. `x` grows
+The canvas is 1280 x 720 units, and the chat draws it 1280 pixels wide. Excalidraw's own defaults
+(20 px text, 2 px lines) are the right size at this scale. `x` grows
 to the right and `y` grows downward, from the top left corner. Captions cover the bottom 14% of the
 picture (below y 620 on the default canvas), so keep drawings above that.
 
-The first frame of the video is the cover: the canvas once the `cover` step is done, without captions.
-It is what a player or a feed shows before the video plays, and `snapshot --step` of that step shows
-it. From the second frame on the canvas starts empty and everything is drawn in, so `--at 0` is blank.
+The animation starts on an empty canvas, and everything is drawn in as it is said.
 
 ## Steps
 
@@ -62,8 +54,9 @@ A step is one thing said and what happens on the canvas meanwhile.
 | `pause` | Seconds of silence after the step. |
 | `duration` | For a step with no `say`: how long it lasts. Without it, the step lasts as long as its actions. |
 
-Steps play one after another. A spoken step lasts as long as its narration takes; if its actions take
-longer, the next step waits for them.
+Steps play one after another. A spoken step lasts as long as its words take to say, by estimate; if
+its actions take longer, the next step waits for them. With sound on, the browser's voice reads each
+sentence, and the picture waits at the end of a sentence until the voice has finished it.
 
 ## Actions
 
@@ -194,7 +187,7 @@ Every element needs an `id`, unique in the script, and a `type`. Property names 
 | `line` | `points`: `[[x, y], ...]`; or a plot (below) | `closed` (joins the ends, so `backgroundColor` fills it), `rounded` |
 | `freedraw` | `points`: `[[x, y], ...]`, drawn as a smooth pen stroke through them | |
 | `axes` | `x`, `y`, `width`, `height`, `domain`, `range` | `xTicks`, `yTicks`, `xLabel`, `yLabel`, `fontSize` (see Plots) |
-| `image` | `x`, `y`, plus `src` (an image path) or `svg` (inline artwork) | `width`, `height` (default: the image's size and proportions) |
+| `image` | `x`, `y`, `svg` (inline artwork) | `width`, `height` (default: the image's size and proportions) |
 
 `x`, `y` is the top left corner. Points are in canvas coordinates. On a `text` or `math` element,
 `"textAlign": "center"` makes `x` its middle and `"right"` its right edge, which places it without
@@ -222,8 +215,8 @@ default handwriting, which covers Chinese), `"normal"` and `"code"`.
 
 For an illustrated object with several parts that travel together, put self-contained SVG markup
 in one image. Its `viewBox` supplies the artwork's proportions, and the image element's dimensions
-set its size on the board. Animate its id with `update.along`. Use `src` for a PNG, JPEG, GIF, WebP or SVG file
-relative to the script. An inline book with its cover and spine can be written as:
+set its size on the board. Animate its id with `update.along`. Images must be inline: a script sent
+to the chat cannot bring files along. An inline book with its cover and spine can be written as:
 
 ```json
 {"id":"book","type":"image","x":160,"y":260,"width":72,"height":96,"svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 48'><rect x='1' y='1' width='34' height='46' rx='3' fill='#f0ab57'/><path d='M7 2v44' stroke='#69472d'/></svg>"}
@@ -337,7 +330,7 @@ A `math` element is a formula written in LaTeX, typeset the way a textbook print
 ```
 
 - Write every backslash twice. JSON takes a single one as an escape, so `"\frac"` and `"\theta"`
-  are not what they look like. `drawcast check` names a formula it cannot typeset and says why.
+  are not what they look like. `show_drawcast` names a formula it cannot typeset and says why.
 - `tex` is the formula alone, with no `$` around it, set as a displayed equation. LaTeX's maths and
   the AMS additions are understood: fractions, roots, sums and integrals with limits, Greek letters,
   `\mathbb`, `\mathbf`, `\text{words}`, matrices, `cases`, and `aligned` or `\\` for several lines.
@@ -351,31 +344,31 @@ A `math` element is a formula written in LaTeX, typeset the way a textbook print
 { "at": "so", "update": { "id": "sum", "tex": "1 + 2 + \\dots + 100 = 5050", "strokeColor": "#2f9e44" } }
 ```
 
-Text and labels are not LaTeX: `"label": "$\\alpha$"` is drawn as typed, and `check` warns about it.
+Text and labels are not LaTeX: `"label": "$\\alpha$"` is drawn as typed, and the check warns about it.
 Type the symbol itself instead, which works in any text, label and font: `α β θ λ π σ Δ Σ Ω`,
 `→ ← ↔ ⇒`, `≤ ≥ ≠ ≈ ± × ÷ √ ∞ ∈ ∑ ∫ ∂ ∇`, `x² xₙ ½`. Use a `math` element when the notation
 needs layout: a fraction, limits on a sum, a root over an expression, a matrix.
 
 ## Layout
 
-`drawcast check` warns about layout it can measure, and `drawcast snapshot` shows the rest.
+`show_drawcast` warns about layout it can measure. Plan the rest with these rules.
 
-- Leave about 40 units between separate elements; `check` only warns when they overlap, so look.
+- Leave about 40 units between separate elements; the check only warns when they overlap.
 - An element may sit fully inside another (parts inside a container). Two elements that half overlap
-  get a warning. For an intentional layer such as a shelf plank over its back panel, review the
-  image and keep the overlap if it draws the intended object.
+  get a warning. For an intentional layer such as a shelf plank over its back panel, keep the
+  overlap if it draws the intended object.
 - A label needs room: about 12 units per Latin letter and 20 per Chinese character at the default
   size, plus 20 of padding. Ellipses and diamonds hold less than their width suggests.
 - A shape that contains other elements should not have a label, because the label sits in its middle.
   Put a `text` element near its top instead.
 - A formula takes more room than its LaTeX suggests. At the default size a symbol is about 12 units
-  wide; a line is about 20 tall, and 40 to 55 with a fraction or a sum in it. `check` measures the
+  wide; a line is about 20 tall, and 40 to 55 with a fraction or a sum in it. The check measures the
   real thing, so its warnings about a formula are exact.
 - Text is for names, values and short phrases. The narration is in the captions already.
 
 ## Practice
 
-A Drawcast video is one voice and one whiteboard that grows in time with it. These rules make it
+A Drawcast animation is one voice and one whiteboard that grows in time with it. These rules make it
 explain well whatever the subject. They come from research on learning from narrated pictures, from
 data on how long people keep watching, and from code review practice, restated in Drawcast's terms.
 
@@ -387,11 +380,11 @@ Answer these before writing a step. The rest of the script follows from them.
 | --- | --- |
 | Who watches, and what is new or complex for them? | What to define, what to name before it is used, and what to leave out. Context they already know can appear at once with `"enter": "none"`; draw only what is new as it is said. |
 | What should they do afterwards: understand, decide or approve? | The order. To understand: the question, the picture built part by part, the takeaway. To decide or approve: the conclusion, then the evidence, the risk and what to check. |
-| How long do they have? | The length. English narration runs about 150 words a minute, so a one-minute video holds one idea in 130 to 160 words. The step times on `snapshot --sheet` estimate the length, in any language, before anything is recorded. |
+| How long do they have? | The length. English narration runs about 150 words a minute, so a one-minute animation holds one idea in 130 to 160 words. |
 
 ### One picture for the question
 
-Choose the picture by the question the video answers. Build that one picture up rather than
+Choose the picture by the question the animation answers. Build that one picture up rather than
 replacing it, so the viewer keeps their place.
 
 | Question | Picture | In Drawcast |
@@ -432,12 +425,10 @@ with large type (`fontSize` 28 to 40) for a title or the key number.
 
 ### Open and close on the answer
 
-- The first sentence states the point, or the question the video answers.
-- Set `cover` to the step whose finished picture shows the answer. A feed shows it before anyone
-  presses play, and it previews what the video will build.
+- The first sentence states the point, or the question the animation answers.
 - End on the whole picture. The last step restates the point, `pulse`s the parts it rests on and
   holds them with a `pause` of about a second.
-- Answer one question per video. Viewers seldom watch past six minutes; make a second video rather
+- Answer one question per animation. Viewers seldom watch past six minutes; make a second one rather
   than a longer one.
 
 ### Fit the job
@@ -445,20 +436,19 @@ with large type (`fontSize` 28 to 40) for a title or the key number.
 | Job | Viewer and goal | What to do |
 | --- | --- | --- |
 | A concept in about a minute | A newcomer, to understand | One idea in about 150 words. Name each part as it is drawn, and skip the edge cases. |
-| A code change or pull request | Reviewers who know the code, to approve | Open with what changed and why. Show the parts the change touches at once with `"enter": "none"`, draw the change in a contrasting colour, and dash or dim what it replaces. Label with real identifiers in `"fontFamily": "code"`. End on the risk and what to check. One change per video. |
+| A code change or pull request | Reviewers who know the code, to approve | Open with what changed and why. Show the parts the change touches at once with `"enter": "none"`, draw the change in a contrasting colour, and dash or dim what it replaces. Label with real identifiers in `"fontFamily": "code"`. End on the risk and what to check. One change per animation. |
 | An architecture or a protocol | Engineers, to understand | Introduce components in the order a request meets them, and `send` each message along its arrow. Zoom into one component with `camera`, then return. |
 | An algorithm | Learners, to follow and predict | Use a small, concrete input. Move the data itself with `update` `along` or `on`, and say the invariant while it is on screen. |
 | A derivation or proof | Students, to see why it holds | State the result first. One transformation per sentence, by updating `tex`. Colour a term and the part of the picture it stands for alike. |
 | Data or a chart | Someone deciding | Lead with the finding. Reveal values in the order of the argument, and draw the key number large. |
 
 A pull request walkthrough in three steps. The parts it touches are already there, the change is
-drawn in green, the old call is dimmed, and the cover is the picture after the change:
+drawn in green, and the old call is dimmed:
 
 ```json
 {
   "drawcast": 1,
   "title": "Welcome emails leave the signup request",
-  "cover": 3,
   "steps": [
     {
       "say": "This change takes welcome emails off the signup request, so signing up no longer waits for the mailer.",
@@ -499,66 +489,12 @@ drawn in green, the old call is dimmed, and the cover is the picture after the c
 
 ### Review against the plan
 
-Layout is where generated explainers most often fail, so run `check` and look at every tile.
+Layout is where generated explainers most often fail. Fix every warning `show_drawcast` reports,
+then read the script against the plan:
 
-- On `snapshot --sheet`, each tile adds one idea, nothing on the canvas goes unmentioned, and the
-  tile marked **first frame** shows the answer.
-- With recordings, `snapshot --at` a cue's time shows whether its element appears as the word is
-  spoken.
-- The last tile of the sheet shows the whole picture the video ends on.
-
-## Narration
-
-### Recording the sentences
-
-Narration comes from the text-to-speech tool the user chooses. Ask which one to use.
-
-Write narration as it should sound. For example, say “x squared” while drawing the formula.
-For the simplest adapter, loop over `request.steps` in order. For each sentence,
-synthesize its entire `text` into an audio file named after its `id`. If the model streams
-multiple chunks for that text, join them in order. Append `{"id": sentence.id, "audio": filename}`
-to your result list. Copy `version` and `fingerprint` from the request, write the list as
-`sentences`, and keep the audio files beside the result. Drawcast measures these files directly.
-
-### External recordings
-
-Run `drawcast narration export talk.drawcast.json -o request.json`. The version 1 request contains
-a `fingerprint` and an ordered `steps` array. Each step has a `sentences` array, empty for a silent
-step. Each sentence has an `id`, the exact `text` to speak, and the ordered `tokens` Drawcast uses
-for phrase cues. Your TTS tool can synthesize each sentence, a whole step, or a longer take.
-Choose the voice and speaking rate when making the recordings.
-
-Write a result JSON with the request's version and fingerprint and one entry per sentence ID.
-Entries can arrive in any order. For example, a provider recording two sentences in one take
-followed by a separate sentence could return this result (substitute the exported fingerprint):
-
-```json
-{
-  "version": 1,
-  "fingerprint": "<copy from request.json>",
-  "sentences": [
-    {"id": "s1.1", "audio": "step-1.wav", "startMs": 120, "endMs": 1080},
-    {"id": "s1.2", "audio": "step-1.wav", "startMs": 1410, "endMs": 3020},
-    {"id": "s2.1", "audio": "closing.wav"}
-  ]
-}
-```
-
-- `audio` names a recording in any format ffmpeg decodes, such as WAV, MP3, Ogg or M4A. Relative
-  paths resolve beside the result JSON.
-  For a sentence in its own file, omit both bounds and Drawcast uses its measured duration.
-- For a range, supply both `startMs` (inclusive) and `endMs` (exclusive) in milliseconds from
-  the start of the file. Drawcast keeps the audio between consecutive ranges in the same take
-  and step. It drops audio outside the selected span. Separate clips in a step get a 280 ms gap.
-  Drawcast schedules each step independently, including the script's animations and pauses.
-- Optionally include `tokenStartsMs` on an entry, e.g. `[120, 410, 680]` for three exported tokens.
-  These timestamps use the same file clock, fall inside the sentence, and follow token order.
-  Without them, phrase cues use estimated token starts within the measured sentence.
-
-Run `drawcast render talk.drawcast.json --narration result.json` for the MP4, or add the same
-option to `snapshot` for a timed preview. Imported audio plays at its recorded speed. The
-fingerprint lets you reuse recordings after visual edits and catches changes to the narration
-text or its step grouping.
+- Each step adds one idea, and nothing on the canvas goes unmentioned.
+- Each element's `at` cue is the word that names it.
+- The last step shows the whole picture the animation ends on.
 
 ## A longer example
 

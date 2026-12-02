@@ -1,4 +1,4 @@
-// Starts the video with sound, unless the visitor prefers reduced motion, and copies the prompt.
+// Starts the video with sound, unless the visitor prefers reduced motion, and copies the connector URL.
 // If the browser blocks sound, the video waits for the visitor to press play. It never starts muted.
 const video = document.getElementById("video");
 const button = document.getElementById("copy");

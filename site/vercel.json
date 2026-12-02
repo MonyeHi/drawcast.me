@@ -43,7 +43,7 @@
           "value": ".*text/(?:markdown|plain).*"
         }
       ],
-      "destination": "https://raw.githubusercontent.com/gaojude/drawcast/main/site/public/llms.txt"
+      "destination": "https://raw.githubusercontent.com/drawcast-org/drawcast.me/main/site/public/llms.txt"
     },
     {
       "source": "/",
@@ -58,11 +58,11 @@
     },
     {
       "source": "/",
-      "destination": "https://raw.githubusercontent.com/gaojude/drawcast/main/site/public/llms.txt"
+      "destination": "https://raw.githubusercontent.com/drawcast-org/drawcast.me/main/site/public/llms.txt"
     },
     {
       "source": "/llms.txt",
-      "destination": "https://raw.githubusercontent.com/gaojude/drawcast/main/site/public/llms.txt"
+      "destination": "https://raw.githubusercontent.com/drawcast-org/drawcast.me/main/site/public/llms.txt"
     },
     {
       "source": "/zh",

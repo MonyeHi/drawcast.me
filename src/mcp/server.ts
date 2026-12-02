@@ -1,12 +1,14 @@
 /**
  * Drawcast as a remote MCP server whose tool shows the whiteboard in the chat, as an MCP App (Claude and other
- * MCP Apps hosts) or a ChatGPT app. It speaks the stateless subset of Streamable HTTP: each POST carries one
- * JSON-RPC message and gets one JSON answer. It needs no browser: the page in the chat does the drawing,
- * loading the player from `playerBase`.
+ * MCP Apps hosts) or a ChatGPT app. The official SDK serves it statelessly: the 2026-07-28 revision, where each
+ * request names its version, and the older `initialize` handshake. It needs no browser: the page in the chat
+ * does the drawing, loading the player from `playerBase`.
  */
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { createMcpHandler as serveMcp, McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
 import { packageRoot } from "../paths.ts";
 import { preparePreview } from "./prepare.ts";
 
@@ -25,41 +27,28 @@ export interface McpOptions {
   version?: string;
 }
 
-/** Versions that start with an `initialize` handshake. */
-const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
-/** Versions without a handshake, where every request names its version in `_meta` (and the MCP-Protocol-Version header). */
-const MODERN_VERSIONS = ["2026-07-28"];
-const VERSION_KEY = "io.modelcontextprotocol/protocolVersion";
+/** The handshake-free revision first, then the ones that start with `initialize`. */
+const PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
+/**
+ * How long lists and pages stay fresh (2026-07-28 results must say). Nothing here depends on who asks, and only
+ * a deploy changes it.
+ */
+const FRESH = { ttlMs: 300_000, cacheScope: "public" } as const;
+const CACHE_HINTS = Object.fromEntries(["server/discover", "tools/list", "prompts/list", "resources/list", "resources/templates/list", "resources/read"].map((m) => [m, FRESH]));
 const APP_URI = "ui://drawcast/player.html";
 const CHATGPT_URI = "ui://drawcast/player-chatgpt.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const CHATGPT_MIME = "text/html+skybridge";
-export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", "full"];
+export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", "full"] as const;
+const INSTRUCTIONS = "Drawcast draws an animated whiteboard in the chat to explain how something works. Call read_drawcast_guide before writing a script, then show_drawcast.";
 
-type Json = Record<string, unknown>;
-interface Message {
-  jsonrpc?: string;
-  id?: string | number | null;
-  method?: string;
-  params?: Json;
-}
+const SCRIPT = z.union([
+  z.looseObject({ drawcast: z.literal(1), steps: z.array(z.looseObject({})) }),
+  // a model sometimes sends the script as a JSON string
+  z.string(),
+]).describe('A Drawcast script: {"drawcast": 1, "steps": [{"say": "...", "do": [...]}]}. Read the guide for the format.');
 
-class RpcError extends Error {
-  code: number;
-
-  constructor(code: number, message: string) {
-    super(message);
-    this.code = code;
-  }
-}
-
-const SCRIPT_SCHEMA = {
-  type: "object",
-  description: 'A Drawcast script: {"drawcast": 1, "steps": [{"say": "...", "do": [...]}]}. Read the guide for the format.',
-  properties: { drawcast: { type: "number", const: 1 }, steps: { type: "array", items: { type: "object" } } },
-  required: ["drawcast", "steps"],
-  additionalProperties: true,
-};
+const text = (t: string, isError = false) => ({ content: [{ type: "text" as const, text: t }], ...(isError && { isError: true }) });
 
 function playerPage(base: string): string {
   const quoted = JSON.stringify(base).replace(/</g, "\\u003c");
@@ -107,20 +96,18 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
   const docs = new Map<string, Promise<string>>();
   const doc = (name: string) => {
     if (!docs.has(name)) {
-      const text = !options.docsDir && embeddedDocs?.[name] !== undefined ? Promise.resolve(embeddedDocs[name]) : readFile(path.join(docsDir, name), "utf8");
-      docs.set(name, text.then((t) => t.replace(/\r\n/g, "\n")));
+      const content = !options.docsDir && embeddedDocs?.[name] !== undefined ? Promise.resolve(embeddedDocs[name]) : readFile(path.join(docsDir, name), "utf8");
+      docs.set(name, content.then((t) => t.replace(/\r\n/g, "\n")));
     }
     return docs.get(name)!;
   };
 
-  async function guide(topics: unknown): Promise<string> {
+  async function guide(topics: string | string[] | undefined): Promise<string> {
     // a model sometimes sends one topic as a string, or several in one comma-separated string
-    const given = typeof topics === "string" ? topics.split(/[\s,]+/).filter(Boolean) : Array.isArray(topics) ? topics : [];
-    if (topics !== undefined && topics !== null && typeof topics !== "string" && !Array.isArray(topics)) {
-      throw new RpcError(-32602, `"topics" must be a list of topic names, e.g. ["plots", "math"].`);
+    const list = (typeof topics === "string" ? topics.split(/[\s,]+/).filter(Boolean) : topics ?? []).map((t) => t.toLowerCase());
+    for (const topic of list) {
+      if (!(TOPICS as readonly string[]).includes(topic)) throw new Error(`Unknown guide topic "${topic}". Choose from ${TOPICS.join(", ")}.`);
     }
-    const list = given.map(String).map((t) => t.toLowerCase());
-    for (const topic of list) if (!TOPICS.includes(topic)) throw new RpcError(-32602, `Unknown guide topic "${topic}". Choose from ${TOPICS.join(", ")}.`);
     if (!list.length) {
       const quick = await doc("guide.md");
       const practice = quick.indexOf("**Practice.**");
@@ -136,23 +123,51 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
     }).join("\n\n");
   }
 
-  const tools = [
-    {
-      name: "read_drawcast_guide",
+  async function show(input: unknown) {
+    let script = input;
+    if (typeof script === "string") {
+      try {
+        script = JSON.parse(script);
+      } catch (e) {
+        return text(`"script" is not valid JSON: ${(e as Error).message}`, true);
+      }
+    }
+    const { report, request } = await preparePreview(script);
+    const warnings = report.warnings.map((w) => `warning  ${w}`);
+    if (!request) {
+      const lines = [...report.errors.map((e) => `error    ${e}`), ...warnings];
+      return text(`The script has ${report.errors.length} error(s). Fix them and call show_drawcast again.\n${lines.join("\n")}`, true);
+    }
+    const steps = request.script.steps.length;
+    return { ...text([`Playing the whiteboard in the chat (${steps} step${steps === 1 ? "" : "s"}).`, ...warnings].join("\n")), _meta: { drawcast: request } };
+  }
+
+  const csp = { connectDomains: [origin], resourceDomains: [origin] };
+
+  /** One server per request: the SDK serves each exchange with a fresh instance. */
+  function server(): McpServer {
+    const s = new McpServer(
+      { name: "drawcast", title: "Drawcast", version },
+      { instructions: INSTRUCTIONS, supportedProtocolVersions: PROTOCOL_VERSIONS, cacheHints: CACHE_HINTS },
+    );
+    s.registerTool("read_drawcast_guide", {
       title: "Read the Drawcast guide",
       description: "How to write a Drawcast whiteboard script. Call it with no topics before writing the first script in a conversation, and with topics for more detail.",
-      inputSchema: {
-        type: "object",
-        properties: { topics: { type: "array", items: { type: "string", enum: TOPICS }, description: "Sections of the format reference. Leave out for the quick start." } },
-        additionalProperties: false,
-      },
+      inputSchema: z.object({
+        topics: z.union([z.array(z.enum(TOPICS)), z.string()]).optional().describe("Sections of the format reference. Leave out for the quick start."),
+      }),
       annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    {
-      name: "show_drawcast",
+    }, async ({ topics }) => {
+      try {
+        return text(await guide(topics));
+      } catch (e) {
+        return text((e as Error).message, true);
+      }
+    });
+    s.registerTool("show_drawcast", {
       title: "Show a whiteboard animation",
       description: "Check a Drawcast script and play it in the chat as an animated whiteboard: the diagram is drawn step by step with each step's sentences as captions. Use it to explain how something works. Read the guide first.",
-      inputSchema: { type: "object", properties: { script: SCRIPT_SCHEMA }, required: ["script"], additionalProperties: false },
+      inputSchema: z.object({ script: SCRIPT }),
       annotations: { readOnlyHint: true, openWorldHint: false },
       _meta: {
         ui: { resourceUri: APP_URI },
@@ -161,126 +176,18 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
         "openai/toolInvocation/invoking": "Drawing the whiteboard…",
         "openai/toolInvocation/invoked": "Whiteboard ready",
       },
-    },
-  ];
-
-  const csp = { connectDomains: [origin], resourceDomains: [origin] };
-  const resources = [
-    { uri: APP_URI, name: "drawcast-player", title: "Drawcast player", mimeType: APP_MIME, _meta: { ui: { csp, prefersBorder: false } } },
-    {
-      uri: CHATGPT_URI, name: "drawcast-player-chatgpt", title: "Drawcast player (ChatGPT)", mimeType: CHATGPT_MIME,
-      _meta: { "openai/widgetCSP": { connect_domains: [origin], resource_domains: [origin] }, "openai/widgetPrefersBorder": false },
-    },
-  ];
-
-  async function callTool(name: unknown, args: Json): Promise<Json> {
-    if (name === "read_drawcast_guide") {
-      try {
-        return { content: [{ type: "text", text: await guide(args.topics) }] };
-      } catch (e) {
-        return { isError: true, content: [{ type: "text", text: (e as Error).message }] };
-      }
-    }
-    if (name === "show_drawcast") {
-      let script = args.script;
-      if (typeof script === "string") {
-        try {
-          script = JSON.parse(script);
-        } catch (e) {
-          return { isError: true, content: [{ type: "text", text: `"script" is not valid JSON: ${(e as Error).message}` }] };
-        }
-      }
-      const { report, request } = await preparePreview(script);
-      const warnings = report.warnings.map((w) => `warning  ${w}`);
-      if (!request) {
-        const lines = [...report.errors.map((e) => `error    ${e}`), ...warnings];
-        return { isError: true, content: [{ type: "text", text: `The script has ${report.errors.length} error(s). Fix them and call show_drawcast again.\n${lines.join("\n")}` }] };
-      }
-      const steps = request.script.steps.length;
-      const text = [`Playing the whiteboard in the chat (${steps} step${steps === 1 ? "" : "s"}).`, ...warnings].join("\n");
-      return { content: [{ type: "text", text }], _meta: { drawcast: request } };
-    }
-    throw new RpcError(-32602, `Unknown tool ${JSON.stringify(name)}.`);
+    }, ({ script }) => show(script));
+    const appMeta = { ui: { csp, prefersBorder: false } };
+    s.registerResource("drawcast-player", APP_URI, { title: "Drawcast player", mimeType: APP_MIME, _meta: appMeta }, () => ({
+      contents: [{ uri: APP_URI, mimeType: APP_MIME, text: page, _meta: appMeta }],
+    }));
+    const chatgptMeta = { "openai/widgetCSP": { connect_domains: [origin], resource_domains: [origin] }, "openai/widgetPrefersBorder": false };
+    s.registerResource("drawcast-player-chatgpt", CHATGPT_URI, { title: "Drawcast player (ChatGPT)", mimeType: CHATGPT_MIME, _meta: chatgptMeta }, () => ({
+      contents: [{ uri: CHATGPT_URI, mimeType: CHATGPT_MIME, text: page, _meta: chatgptMeta }],
+    }));
+    return s;
   }
 
-  const capabilities = { tools: {}, resources: {} };
-  const instructions = "Drawcast draws an animated whiteboard in the chat to explain how something works. Call read_drawcast_guide before writing a script, then show_drawcast.";
-
-  async function answer(m: Message): Promise<Json> {
-    const params = m.params ?? {};
-    switch (m.method) {
-      case "server/discover":
-        return {
-          supportedVersions: [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS],
-          capabilities,
-          instructions,
-          ttlMs: 3_600_000,
-          cacheScope: "public",
-          _meta: { "io.modelcontextprotocol/serverInfo": { name: "drawcast", title: "Drawcast", version } },
-        };
-      case "initialize": {
-        const asked = String(params.protocolVersion ?? "");
-        return {
-          protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
-          capabilities,
-          serverInfo: { name: "drawcast", title: "Drawcast", version },
-          instructions,
-        };
-      }
-      case "ping":
-        return {};
-      case "tools/list":
-        return { tools };
-      case "tools/call":
-        return callTool(params.name, (params.arguments ?? {}) as Json);
-      case "resources/list":
-        return { resources };
-      case "resources/templates/list":
-        return { resourceTemplates: [] };
-      case "resources/read": {
-        const resource = resources.find((r) => r.uri === params.uri);
-        if (!resource) throw new RpcError(-32002, `Resource not found: ${params.uri}`);
-        return { contents: [{ uri: resource.uri, mimeType: resource.mimeType, text: page, _meta: resource._meta }] };
-      }
-      default:
-        throw new RpcError(-32601, `Method not found: ${m.method}`);
-    }
-  }
-
-  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-
-  return async (request) => {
-    if (request.method !== "POST") return new Response("Drawcast MCP server: POST JSON-RPC messages here.", { status: 405, headers: { allow: "POST" } });
-    let m: Message;
-    try {
-      m = await request.json();
-    } catch {
-      return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400);
-    }
-    if (Array.isArray(m) || typeof m !== "object" || m === null || m.jsonrpc !== "2.0") {
-      return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Send one JSON-RPC 2.0 message per request." } }, 400);
-    }
-    // notifications and responses need no answer
-    if (m.id === undefined || m.method === undefined) return new Response(null, { status: 202 });
-    // A modern request names its version on itself; a legacy one relies on the initialize handshake.
-    const named = (m.params?._meta as Json | undefined)?.[VERSION_KEY];
-    const header = request.headers.get("mcp-protocol-version");
-    const modern = named !== undefined || m.method === "server/discover";
-    if (modern) {
-      const asked = String(named ?? header ?? "");
-      if (named !== undefined && header !== null && header !== named) {
-        return json({ jsonrpc: "2.0", id: m.id, error: { code: -32020, message: `The MCP-Protocol-Version header (${header}) does not match _meta (${named}).` } }, 400);
-      }
-      if (asked && !MODERN_VERSIONS.includes(asked) && !(m.method === "server/discover" && PROTOCOL_VERSIONS.includes(asked))) {
-        return json({ jsonrpc: "2.0", id: m.id, error: { code: -32022, message: "Unsupported protocol version", data: { supported: [...MODERN_VERSIONS, ...PROTOCOL_VERSIONS], requested: asked } } }, 400);
-      }
-    }
-    try {
-      const result = await answer(m);
-      return json({ jsonrpc: "2.0", id: m.id, result: modern ? { resultType: "complete", ...result } : result });
-    } catch (e) {
-      const code = e instanceof RpcError ? e.code : -32603;
-      return json({ jsonrpc: "2.0", id: m.id, error: { code, message: (e as Error)?.message ?? String(e) } }, modern && code === -32601 ? 404 : 200);
-    }
-  };
+  const handler = serveMcp(server);
+  return (request) => handler.fetch(request);
 }

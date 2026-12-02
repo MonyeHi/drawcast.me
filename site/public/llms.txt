@@ -6,6 +6,10 @@ At the start of each drawcast.me task, use Node.js 22.12 or newer and run `npx -
 
 Honor an explicitly requested version or development build and its own guide. Offline, use the available CLI's `guide` and tell the user which version ran.
 
+## In a chat
+
+Drawcast is also a remote MCP server at `https://drawcast.me/mcp`. It needs no sign-in. Add it as a custom connector in Claude or ChatGPT, and the whiteboard plays in the chat as an MCP App: no install, no MP4. It has two tools. Call `read_drawcast_guide` before writing a script, then `show_drawcast` with the script. If you can't run commands but can use this connector, use it instead of the CLI steps above. If you have neither, tell the user how to add the connector.
+
 ## Instructions
 
 - [Drawcast skill](https://raw.githubusercontent.com/gaojude/drawcast/main/skills/drawcast/SKILL.md)
@@ -14,4 +18,5 @@ Honor an explicitly requested version or development build and its own guide. Of
 ## Optional
 
 - [Script format reference](https://raw.githubusercontent.com/gaojude/drawcast/main/docs/format.md)
+- [Chat guide for the MCP server](https://raw.githubusercontent.com/gaojude/drawcast/main/docs/mcp.md)
 - [Worked DNS script](https://raw.githubusercontent.com/gaojude/drawcast/main/examples/dns.drawcast.json)

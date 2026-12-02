@@ -74,7 +74,7 @@ generated Markdown file. The **Require changeset** check runs on every pull requ
    authentication (2FA)** so GitHub Actions can publish unattended. Generate and copy the token.
 3. In the GitHub repository, open **Settings > Secrets and variables > Actions**.
    Choose **New repository secret**, name it `NPM_TOKEN`, paste the token as the value,
-   and select **Add secret**. [Open this repository's Actions secrets](https://github.com/gaojude/drawcast/settings/secrets/actions).
+   and select **Add secret**. [Open this repository's Actions secrets](https://github.com/drawcast-org/drawcast.me/settings/secrets/actions).
 4. Before the token expires, generate a replacement, update the same GitHub secret,
    and revoke the old token in npm.
 

@@ -1,8 +1,6 @@
 # Pull requests
 
-Include a new changeset in every PR, including documentation, maintenance, and release PRs.
-Run `npm run changeset` for a published change, choose the appropriate semantic version bump
-for `drawcast`, and describe the change for users. For work with no release impact, run
-`npm run changeset -- --empty`. Commit the generated file under `.changeset/`.
+Run `npm run typecheck`, `npm run build:site` and `npm test` before opening a PR.
 
-Follow the release instructions in `CONTRIBUTING.md` when consuming pending changesets.
+This repository is not published to npm, so a PR needs no changeset or version bump. When a PR changes
+the homepage, update `home.html` and `zh.html` together, as `CONTRIBUTING.md` describes.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drawcast: whiteboard explainer videos from your coding agent</title>
-<meta name="description" content="Ask your coding agent to explain something hard and get a narrated whiteboard video. Free and open source. Watch Drawcast explain time dilation.">
+<title>Drawcast: an animated whiteboard for ChatGPT and Claude</title>
+<meta name="description" content="Add Drawcast to ChatGPT or Claude as a connector, and it explains hard ideas on an animated whiteboard, right in the chat. Free and open source. Watch Drawcast explain time dilation.">
 <link rel="canonical" href="https://drawcast.me/">
 <link rel="alternate" hreflang="en" href="https://drawcast.me/">
 <link rel="alternate" hreflang="zh-Hans" href="https://drawcast.me/zh">
@@ -22,8 +22,8 @@
 <meta property="og:url" content="https://drawcast.me/">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
-<meta property="og:title" content="Drawcast: whiteboard explainer videos from your coding agent">
-<meta property="og:description" content="Ask your coding agent to explain something hard and get a narrated whiteboard video. Free and open source. Watch Drawcast explain time dilation.">
+<meta property="og:title" content="Drawcast: an animated whiteboard for ChatGPT and Claude">
+<meta property="og:description" content="Add Drawcast to ChatGPT or Claude as a connector, and it explains hard ideas on an animated whiteboard, right in the chat. Free and open source. Watch Drawcast explain time dilation.">
 <meta property="og:image" content="https://drawcast.me/og.en.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
@@ -51,8 +51,8 @@
    "@type": "WebPage",
    "@id": "https://drawcast.me/#page",
    "url": "https://drawcast.me/",
-   "name": "Drawcast: whiteboard explainer videos from your coding agent",
-   "description": "Ask your coding agent to explain something hard and get a narrated whiteboard video. Free and open source. Watch Drawcast explain time dilation.",
+   "name": "Drawcast: an animated whiteboard for ChatGPT and Claude",
+   "description": "Add Drawcast to ChatGPT or Claude as a connector, and it explains hard ideas on an animated whiteboard, right in the chat. Free and open source. Watch Drawcast explain time dilation.",
    "inLanguage": "en",
    "isPartOf": {
     "@id": "https://drawcast.me/#website"
@@ -69,17 +69,17 @@
    "@id": "https://drawcast.me/#software",
    "name": "Drawcast",
    "url": "https://drawcast.me/",
-   "description": "Free, open-source command-line tool that lets coding agents such as Claude Code and Codex explain things in narrated whiteboard videos. It draws an Excalidraw diagram in time with recorded narration and saves an MP4.",
+   "description": "Free, open-source MCP server that lets ChatGPT and Claude explain things on an animated whiteboard. Add https://drawcast.me/mcp as a connector, and the model draws an Excalidraw diagram step by step, with captions, right in the chat.",
    "featureList": [
-    "Explains a topic, a system or code in a narrated whiteboard video",
-    "Works with coding agents that can run commands",
-    "Times each drawing to the words being spoken",
-    "Uses the text-to-speech voice you choose",
-    "Saves an MP4"
+    "Explains a topic, a system or code on an animated whiteboard",
+    "Plays right in the chat in ChatGPT and Claude",
+    "Times each drawing to the words in the captions",
+    "Reads the captions aloud with the browser's own voice",
+    "Nothing to install: add https://drawcast.me/mcp as a connector"
    ],
    "applicationCategory": "DeveloperApplication",
-   "operatingSystem": "Windows, macOS, Linux",
-   "softwareRequirements": "Node.js 22.12+",
+   "operatingSystem": "Web",
+   "softwareRequirements": "An MCP client such as ChatGPT or Claude",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "offers": {
@@ -87,11 +87,9 @@
     "price": "0",
     "priceCurrency": "USD"
    },
-   "downloadUrl": "https://www.npmjs.com/package/drawcast",
    "softwareHelp": "https://drawcast.me/llms.txt",
    "sameAs": [
-    "https://github.com/drawcast-org/drawcast.me",
-    "https://www.npmjs.com/package/drawcast"
+    "https://github.com/drawcast-org/drawcast.me"
    ]
   },
   {
@@ -123,13 +121,13 @@
   <a class="github" href="https://github.com/drawcast-org/drawcast.me">GitHub</a>
 </header>
 <main>
-  <h1 class="unseen">Drawcast: your coding agent explains hard ideas in narrated whiteboard videos</h1>
+  <h1 class="unseen">Drawcast: ChatGPT and Claude explain hard ideas on an animated whiteboard</h1>
   <video id="video" src="/videos/drawcast.en.mp4" poster="/videos/drawcast.en.webp" width="1920" height="1080" controls playsinline preload="metadata" aria-label="Time dilation, explained with Drawcast"></video>
 </main>
 <footer>
   <nav aria-label="Language"><a href="/" lang="en" hreflang="en" aria-current="page">English</a><a href="/zh" lang="zh-Hans" hreflang="zh-Hans">中文</a></nav>
-  <button id="copy" type="button" aria-describedby="prompt" data-copied="Copied. Paste it into your agent." data-manual="Copy this prompt and paste it into your agent:">Copy prompt to install the skill</button>
-  <p class="unseen" id="prompt">Install skill from https://github.com/drawcast-org/drawcast.me/tree/main/skills/drawcast</p>
+  <button id="copy" type="button" aria-describedby="prompt" data-copied="Copied. Add it as a custom connector in ChatGPT or Claude." data-manual="Copy this address and add it as a custom connector in ChatGPT or Claude:">Copy the connector URL</button>
+  <p class="unseen" id="prompt">https://drawcast.me/mcp</p>
   <p class="unseen" id="status" role="status"></p>
 </footer>
 </body>

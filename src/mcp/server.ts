@@ -21,7 +21,7 @@ const embeddedVersion = typeof DRAWCAST_VERSION === "undefined" ? undefined : DR
 export interface McpOptions {
   /** Where the player's files (`dist/player`) are served, ending in "/". The chat page loads them from there. */
   playerBase: string;
-  /** The folder with guide.md, format.md and mcp.md. Defaults to the repository's docs. */
+  /** The folder with the MCP guide files. Defaults to the repository's docs. */
   docsDir?: string;
   /** Defaults to the version in package.json. */
   version?: string;
@@ -39,7 +39,8 @@ const APP_URI = "ui://drawcast/player.html";
 const CHATGPT_URI = "ui://drawcast/player-chatgpt.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const CHATGPT_MIME = "text/html+skybridge";
-export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", "full"] as const;
+const PATTERN_TOPICS = ["structures", "timeline", "illustration", "flow", "comparison", "chart", "relationship", "evolving-scene", "before-after", "cross-section", "derivation"] as const;
+export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", ...PATTERN_TOPICS, "full"] as const;
 const INSTRUCTIONS = "Drawcast draws an animated whiteboard in the chat to explain how something works. Call read_drawcast_guide before writing a script, then show_drawcast.";
 
 const SCRIPT = z.union([
@@ -116,9 +117,15 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
       const practice = quick.indexOf("**Practice.**");
       return `${(await doc("mcp.md")).trimEnd()}\n\n${practice >= 0 ? quick.slice(practice) : quick}`;
     }
-    const format = await doc("format.md");
-    if (list.includes("full")) return format;
-    const sections = format.split(/(?=^## )/m);
+    if (list.includes("full")) {
+      const [format, patterns] = await Promise.all([doc("format.md"), doc("structures.md")]);
+      return `${format.trimEnd()}\n\n${patterns}`;
+    }
+    const isPattern = (topic: string) => (PATTERN_TOPICS as readonly string[]).includes(topic);
+    const sections = (await Promise.all([
+      list.some((topic) => !isPattern(topic)) ? doc("format.md") : "",
+      list.some(isPattern) ? doc("structures.md") : "",
+    ])).flatMap((guide) => guide.split(/(?=^## )/m));
     return list.map((topic) => {
       const section = sections.find((s) => s.slice(0, s.indexOf("\n")).toLowerCase() === `## ${topic}`);
       if (!section) throw new Error(`Guide section "${topic}" is missing.`);
@@ -157,7 +164,7 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
       title: "Read the Drawcast guide",
       description: "How to write a Drawcast whiteboard script. Call it with no topics before writing the first script in a conversation, and with topics for more detail.",
       inputSchema: z.object({
-        topics: z.union([z.array(z.enum(TOPICS)), z.string()]).optional().describe("Sections of the format reference. Leave out for the quick start."),
+        topics: z.union([z.array(z.enum(TOPICS)), z.string()]).optional().describe("Guide topics. Leave out for the quick start. Use structures to browse worked diagram patterns or timeline for chronological layouts."),
       }),
       annotations: { title: "Read the Drawcast guide", readOnlyHint: true, openWorldHint: false },
     }, async ({ topics }) => {

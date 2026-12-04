@@ -14,7 +14,10 @@ const PROTOCOL_VERSION = "2026-01-26";
 
 const root = document.getElementById("drawcast") ?? document.body;
 root.innerHTML = `
-  <div class="dc-stage"><p class="dc-status">Waiting for the script…</p></div>
+  <div class="dc-stage">
+    <div class="dc-picture"><p class="dc-status">Waiting for the script…</p></div>
+    <div class="dc-caption-strip"><p class="dc-caption" hidden></p></div>
+  </div>
   <div class="dc-controls" hidden>
     <button class="dc-play" type="button" aria-label="Pause">❚❚</button>
     <input class="dc-seek" type="range" min="0" max="1000" value="0" aria-label="Position">
@@ -22,8 +25,9 @@ root.innerHTML = `
     <button class="dc-sound" type="button" aria-label="Turn sound on" title="Read the narration aloud">🔇</button>
   </div>`;
 const stage = root.querySelector<HTMLDivElement>(".dc-stage")!;
-const caption = document.createElement("p");
-caption.className = "dc-caption";
+const picture = root.querySelector<HTMLDivElement>(".dc-picture")!;
+const captionStrip = root.querySelector<HTMLDivElement>(".dc-caption-strip")!;
+const caption = root.querySelector<HTMLParagraphElement>(".dc-caption")!;
 const status = root.querySelector<HTMLParagraphElement>(".dc-status")!;
 const controls = root.querySelector<HTMLDivElement>(".dc-controls")!;
 const playButton = root.querySelector<HTMLButtonElement>(".dc-play")!;
@@ -47,6 +51,40 @@ let loaded: string | null = null;
 /** Whether a script is loaded and can be played. */
 let ready = false;
 
+const captionMeasure = document.createElement("canvas").getContext("2d")!;
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+let captionLayout = { text: "", width: 0, font: "", parts: [] as string[] };
+
+function fitCaption(text: string, t: number): string {
+  const style = getComputedStyle(caption);
+  const width = Math.max(1, captionStrip.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+  const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  if (captionLayout.text !== text || captionLayout.width !== width || captionLayout.font !== font) {
+    captionMeasure.font = font;
+    const parts: string[] = [];
+    let part = "";
+    const append = (piece: string) => {
+      if (part && captionMeasure.measureText((part + piece).trimEnd()).width > width) {
+        parts.push(part.trimEnd());
+        part = "";
+      }
+      part += part ? piece : piece.trimStart();
+    };
+    for (const word of text.match(/\S+\s*/g) ?? []) {
+      if (captionMeasure.measureText(word.trimEnd()).width <= width) append(word);
+      else for (const { segment } of graphemes.segment(word)) append(segment);
+    }
+    if (part.trim()) parts.push(part.trimEnd());
+    captionLayout = { text, width, font, parts };
+  }
+
+  const cue = lines.find((line) => t >= line.t0 && t < line.t1);
+  const { parts } = captionLayout;
+  if (!cue || parts.length < 2) return parts[0] ?? text;
+  const position = (t - cue.t0) / (cue.t1 - cue.t0);
+  return parts[Math.min(parts.length - 1, Math.floor(position * parts.length))];
+}
+
 async function paintAt(t: number) {
   if (painting) {
     wanted = t;
@@ -55,7 +93,8 @@ async function paintAt(t: number) {
   painting = true;
   try {
     const text = await drawcast.show(t);
-    caption.textContent = text ?? "";
+    const line = text ? fitCaption(text, t) : "";
+    if (caption.textContent !== line) caption.textContent = line;
     caption.hidden = !text;
   } catch (e) {
     wanted = null;
@@ -70,6 +109,10 @@ async function paintAt(t: number) {
     void paintAt(next);
   }
 }
+
+window.addEventListener("resize", () => {
+  if (ready) void paintAt(position);
+});
 
 // ---- voice ----
 
@@ -231,6 +274,7 @@ async function play(request: PrepareRequest) {
   loaded = key;
   setPlaying(false);
   ready = false;
+  caption.hidden = true;
   status.textContent = "Drawing…";
   try {
     await drawcast.prepare(request);
@@ -239,13 +283,14 @@ async function play(request: PrepareRequest) {
     const schedule = drawcast.load(narration.steps.map((step) => step && (captions ? step : { ...step, captions: [] })));
     duration = schedule.duration;
     lines = narration.steps.flatMap((step, i) => (step?.captions ?? []).map((c) => ({ text: c.text, t0: schedule.stepStarts[i] + c.t0, t1: schedule.stepStarts[i] + c.t1 })));
+    stage.classList.toggle("dc-stage-captioned", captions && lines.length > 0);
+    stage.style.backgroundColor = request.script.canvas?.background ?? "";
+    stage.style.aspectRatio = `${request.output.width} / ${request.output.height}`;
     lang = /[\u3400-\u9fff]/.test(lines.map((l) => l.text).join("")) ? "zh-CN" : "en-US";
     updateSoundButton();
     const canvas = drawcast.canvas();
     canvas.className = "dc-canvas";
-    // the stage takes the canvas's shape, so captions sit on the picture and are sized by its height, as in the video
-    stage.style.aspectRatio = `${request.output.width} / ${request.output.height}`;
-    stage.replaceChildren(canvas, caption);
+    picture.replaceChildren(canvas);
     controls.hidden = false;
     position = 0;
     showPosition();
@@ -254,7 +299,8 @@ async function play(request: PrepareRequest) {
     setPlaying(true);
   } catch (e) {
     loaded = null;
-    stage.replaceChildren(status);
+    caption.hidden = true;
+    picture.replaceChildren(status);
     status.textContent = `Could not draw this script: ${(e as Error)?.message ?? e}`;
   }
   reportSize();

@@ -59,14 +59,25 @@ function playerPage(base: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   html, body { margin: 0; background: transparent; font: 14px system-ui, sans-serif; color: #1e1e1e; }
-  #drawcast { max-width: 960px; margin: 0 auto; }
-  .dc-stage { position: relative; aspect-ratio: 16 / 9; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); display: flex; align-items: center; justify-content: center; }
-  .dc-canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
-  /* the stage takes the canvas's shape (live.ts), so its height is the picture's */
-  .dc-stage { container-type: size; }
-  /* as the video draws them (drawCaption in src/player/main.ts): a 38th of the picture's height, at most 70% of its
-     width a line, inside the strip that the check keeps clear. Never smaller than 11px, to stay readable in a narrow chat. */
-  .dc-caption { position: absolute; left: 50%; bottom: 1em; transform: translateX(-50%); width: max-content; max-width: 70%; margin: 0; padding: .4em .8em; border-radius: .5em; background: rgba(20,20,24,.82); color: #fff; text-align: center; font: 500 max(11px, calc(100cqh / 38))/1.4 Nunito, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; }
+  #drawcast { max-width: 960px; margin: 0 auto; container-type: inline-size; }
+  .dc-stage { aspect-ratio: 16 / 9; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); display: grid; grid-template-rows: minmax(0, 1fr) 0; }
+  .dc-stage-captioned { --dc-caption-height: clamp(32px, 8cqw, 76px); min-height: calc(32px + var(--dc-caption-height)); grid-template-rows: minmax(0, 1fr) var(--dc-caption-height); }
+  .dc-picture { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+  .dc-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+  .dc-caption-strip { min-width: 0; margin-inline: 8px; display: grid; place-items: center; overflow: hidden; }
+  .dc-caption {
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 0;
+    padding: .25em .8em;
+    border-radius: .45em;
+    background: rgba(20,20,24,.82);
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    font: 500 clamp(12px, 2.3cqw, 22px)/1.4 Nunito, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  }
   .dc-caption[hidden] { display: none; }
   .dc-status { margin: 0; padding: 16px; color: #666; text-align: center; }
   .dc-controls { display: flex; align-items: center; gap: 10px; padding: 8px 2px 2px; }

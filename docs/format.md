@@ -9,7 +9,7 @@ estimate of how long they take to say.
   "drawcast": 1,
   "steps": [
     {
-      "say": "Take a client and a server. Every page load begins with a request from one to the other.",
+      "say": "Here is the client. Here is the server. The client sends a request.",
       "do": [
         { "at": "client", "add": { "id": "client", "type": "rectangle", "x": 140, "y": 280, "width": 220, "height": 110, "label": "Client" } },
         { "at": "server", "add": { "id": "server", "type": "rectangle", "x": 900, "y": 280, "width": 220, "height": 110, "label": "Server" } },
@@ -34,12 +34,18 @@ too long for their shape and drawings under the captions. Fix the warnings as we
 | `steps` | The list of steps, played in order. Required. |
 | `title` | A name for the animation. Not drawn. |
 | `canvas` | `{ "width": 1280, "height": 720, "background": "#ffffff" }`, which is the default. |
-| `captions` | `false` leaves the narration out of the picture. Default `true`. |
+| `captions` | `false` hides the on-screen captions. Default `true`. |
 
 The canvas is 1280 x 720 units, and the chat draws it 1280 pixels wide. Excalidraw's own defaults
 (20 px text, 2 px lines) are the right size at this scale. `x` grows
-to the right and `y` grows downward, from the top left corner. Captions cover the bottom 14% of the
-picture (below y 620 on the default canvas), so keep drawings above that.
+to the right and `y` grows downward, from the top left corner. When captions are enabled and the
+script has narration, the chat reserves a fixed strip inside the bottom of the board, even between
+captions. It fits the drawing above that strip and shows longer text across successive one-line
+captions. For scripts that will also be exported to video, keep drawings above the bottom 14% of
+the canvas (about y=620 on the default canvas), where exported captions appear.
+
+Aim for about 35 English characters or 18 Chinese characters per spoken sentence, including
+punctuation. Split longer thoughts at natural pauses.
 
 The animation starts on an empty canvas, and everything is drawn in as it is said.
 
@@ -49,7 +55,7 @@ A step is one thing said and what happens on the canvas meanwhile.
 
 | Property | |
 | --- | --- |
-| `say` | The narration, in English, Chinese, or both mixed. One to three sentences. |
+| `say` | The narration, in English, Chinese, or both mixed. Use one to three short sentences per step. |
 | `do` | The list of actions. |
 | `pause` | Seconds of silence after the step. |
 | `duration` | For a step with no `say`: how long it lasts. Without it, the step lasts as long as its actions. |

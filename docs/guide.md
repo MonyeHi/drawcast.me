@@ -6,7 +6,7 @@
 
 - Open on the answer. The first sentence states the point.
 - Choose one picture for the question: a flow for how, a timeline for when, a chart or pie for how much, a plot for how one thing drives another, and the same picture before and after for what changed. Build it up rather than replacing it.
-- Draw each thing as it is said. Tie each sentence to a visible change, with its `at` cue on the word that names it.
+- Draw each thing as it is said. Use one short sentence per caption, aiming for about 35 English characters or 18 Chinese characters. Tie each sentence to a visible change, with its `at` cue on the word that names it.
 - Signal one thing at a time: `point` for this one, `pulse` for this changed, `send` for this travels.
 - Cut what this viewer does not need. Canvas text is for names and values, and the captions carry the sentences.
 - End on the whole picture and restate the point.
@@ -17,11 +17,11 @@ The `practice` topic applies these rules to concepts, code changes, architecture
 {
   "drawcast": 1,
   "steps": [
-    {"say": "A sender prepares a message for the receiver.", "do": [
+    {"say": "A sender prepares a message. The receiver waits.", "do": [
       {"at": "sender", "add": {"id": "a", "type": "rectangle", "x": 170, "y": 255, "width": 220, "height": 100, "label": "Sender", "color": "blue"}},
       {"at": "receiver", "add": {"id": "b", "type": "rectangle", "x": 890, "y": 255, "width": 220, "height": 100, "label": "Receiver", "color": "teal"}}
     ]},
-    {"say": "The link carries the message across.", "do": [
+    {"say": "The link carries it across.", "do": [
       {"at": "link", "add": {"id": "link", "type": "arrow", "from": "a", "to": "b"}},
       {"at": "across", "send": "link"}
     ]}
@@ -29,7 +29,7 @@ The `practice` topic applies these rules to concepts, code changes, architecture
 }
 ```
 
-Place elements on the 1280 by 720 canvas above y=620 for captions. A shape's x,y is its top left. Give it a unique id. Use `"on":["slot"]` to center it on an existing shape. Put static scenery in one `add` list with `"enter":"none"`.
+The chat fits the 1280 by 720 canvas above a one-line caption strip inside the board. For video export, keep drawings above y=620 when captions are on. A shape's x,y is its top left. Give it a unique id. Use `"on":["slot"]` to center it on an existing shape. Put static scenery in one `add` list with `"enter":"none"`.
 
 Copy `at` phrases from `say` in spoken order. Without `at`, the action follows the previous one. Group different changes under one cue using an `update` list. Set `duration` to zero for an instant state change:
 

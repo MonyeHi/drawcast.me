@@ -28,6 +28,14 @@ root.innerHTML = `
     <button class="dc-sound" type="button" aria-label="Turn sound on" title="Read the narration aloud">🔇</button>
   </div>`;
 const stage = root.querySelector<HTMLDivElement>(".dc-stage")!;
+const board = document.createElement("div");
+board.className = "dc-board";
+const boardTitle = document.createElement("canvas");
+boardTitle.className = "dc-board-title";
+boardTitle.setAttribute("role", "img");
+boardTitle.setAttribute("aria-label", "Drawcast");
+stage.before(board);
+board.append(boardTitle, stage);
 const caption = document.createElement("p");
 caption.className = "dc-caption";
 const status = root.querySelector<HTMLParagraphElement>(".dc-status")!;
@@ -351,6 +359,48 @@ async function recordings(request: LiveRequest): Promise<{ context: AudioContext
   }
 }
 
+function titleInk(background: string): string {
+  if (background === "transparent") {
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "#fff" : "#1e1e1e";
+  }
+  if (!background.startsWith("#")) return "#1e1e1e";
+  const hex = background.slice(1);
+  const pairs = hex.length === 3 ? [...hex].map((digit) => digit.repeat(2)) : hex.match(/../g) ?? [];
+  const [r, g, b, opacity = 255] = pairs.map((pair) => parseInt(pair, 16));
+  const alpha = opacity / 255;
+  const lightness = (0.2126 * r + 0.7152 * g + 0.0722 * b) * alpha + 255 * (1 - alpha);
+  return lightness < 128 ? "#fff" : "#1e1e1e";
+}
+
+let heading = "Drawcast";
+let headingInk = "#1e1e1e";
+
+function drawHeading() {
+  const width = boardTitle.clientWidth;
+  const height = boardTitle.clientHeight;
+  if (!width || !height) return;
+  const scale = window.devicePixelRatio || 1;
+  boardTitle.width = Math.round(width * scale);
+  boardTitle.height = Math.round(height * scale);
+  const pen = boardTitle.getContext("2d")!;
+  pen.scale(scale, scale);
+  let size = Math.min(29, Math.max(15, width * 0.03));
+  const family = 'Excalifont, Xiaolai, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", cursive';
+  pen.font = `${size}px ${family}`;
+  const textWidth = pen.measureText(heading).width;
+  if (textWidth > width - 24 && width > 24) {
+    size *= (width - 24) / textWidth;
+    pen.font = `${size}px ${family}`;
+  }
+  pen.fillStyle = headingInk;
+  pen.textAlign = "center";
+  pen.textBaseline = "alphabetic";
+  const { actualBoundingBoxDescent } = pen.measureText(heading);
+  pen.fillText(heading, width / 2, height - 4 - actualBoundingBoxDescent);
+}
+
+window.addEventListener("resize", drawHeading);
+
 async function play(request: LiveRequest) {
   const key = JSON.stringify(request);
   if (key === loaded) return;
@@ -360,8 +410,15 @@ async function play(request: LiveRequest) {
   stopRecorded();
   recorded = null;
   status.textContent = request.voice?.some(Boolean) ? "Loading the voice…" : "Drawing…";
+  const title = request.script.title?.trim() || "Drawcast";
   try {
-    const [voice] = await Promise.all([recordings(request), drawcast.prepare(request)]);
+    const [voice] = await Promise.all([recordings(request), drawcast.prepare(request, title)]);
+    heading = title;
+    boardTitle.setAttribute("aria-label", heading);
+    const background = request.script.canvas?.background ?? "";
+    board.style.backgroundColor = background;
+    headingInk = titleInk(background);
+    drawHeading();
     const narration: (StepAudio | null)[] = voice
       ? request.script.steps.map((step, i) => (voice.clips[i] ? fitStep(step.say ?? "", voice.clips[i]!.duration) : null))
       : estimateNarration(request.script).steps;

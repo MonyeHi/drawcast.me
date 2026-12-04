@@ -54,7 +54,7 @@ test("the show tool points at a player page that loads the player from its base"
   for (const r of resources) {
     const { result: { contents: [page] } } = await rpc("resources/read", { uri: r.uri });
     assert.equal(page.mimeType, r.mimeType);
-    assert.match(page.text, /src="https:\/\/player\.example\/drawcast\/live\.js"/);
+    assert.match(page.text, /src="https:\/\/player\.example\/drawcast\/live\.js\?layout=whiteboard-title"/);
     assert.match(page.text, /EXCALIDRAW_ASSET_PATH = "https:\/\/player\.example\/drawcast\/"/);
   }
   const app = resources.find((r) => r.uri === show._meta.ui.resourceUri);
@@ -184,10 +184,10 @@ test("the site endpoint loads the player from the deployment the request reached
     return (await answer(response)).result.contents[0];
   };
   const production = await read({ "x-forwarded-host": "drawcast.me", "x-forwarded-proto": "https" });
-  assert.match(production.text, /src="https:\/\/drawcast\.me\/player\/live\.js"/);
+  assert.match(production.text, /src="https:\/\/drawcast\.me\/player\/live\.js\?layout=whiteboard-title"/);
   assert.deepEqual(production._meta.ui.csp.resourceDomains, ["https://drawcast.me"]);
   const preview = await read({ "x-forwarded-host": "drawcast-git-x.vercel.app", "x-forwarded-proto": "https" });
-  assert.match(preview.text, /src="https:\/\/drawcast-git-x\.vercel\.app\/player\/live\.js"/);
+  assert.match(preview.text, /src="https:\/\/drawcast-git-x\.vercel\.app\/player\/live\.js\?layout=whiteboard-title"/);
 });
 
 test("the site routes /mcp to the function and lets chats load the player", () => {

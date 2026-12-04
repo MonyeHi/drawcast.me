@@ -113,6 +113,45 @@ test("a script with errors is returned for fixing, and files are refused", async
   assert.match(file.result.content[0].text, /inline/);
 });
 
+test("chat checks readability after the whole add or update action", async () => {
+  const label = (id, x, y = 120) => ({ id, type: "text", text: "A label", x, y });
+  const show = async (...steps) => (await rpc("tools/call", {
+    name: "show_drawcast", arguments: { script: { drawcast: 1, steps } },
+  })).result;
+
+  const close = await show({ do: [{ add: [label("a", 100), label("b", 192)] }] });
+  assert.equal(close.isError, undefined);
+  assert.match(close.content[0].text, /step 1, action 1.*"a" and "b".*units apart/);
+
+  const coveredOnAdd = await show({ do: [{ add: [label("a", 100), label("b", 105)] }] });
+  assert.equal(coveredOnAdd.isError, true);
+  assert.match(coveredOnAdd.content[0].text, /step 1, action 1.*labels "a" and "b" cover each other/);
+
+  const overlapping = await show({ do: [{ add: [label("a", 100), label("b", 300)] }] },
+    { do: [{ update: { id: "b", x: 105 } }] });
+  assert.equal(overlapping.isError, true);
+  assert.match(overlapping.content[0].text, /step 2, action 1.*labels "b" and "a" cover each other/);
+
+  const group = await show({ do: [{ add: [label("a", 100), label("b", 300)] }] },
+    { do: [{ update: [{ id: "a", x: 300 }, { id: "b", x: 500 }] }] });
+  assert.equal(group.isError, undefined);
+  assert.doesNotMatch(group.content[0].text, /warning/);
+
+  const shape = (id, x) => ({ id, type: "rectangle", label: id, x, y: 120, width: 150, height: 70 });
+  const movedShape = await show({ do: [{ add: [shape("a", 100), shape("b", 400)] }] },
+    { do: [{ update: { id: "b", x: 220 } }] });
+  assert.equal(movedShape.isError, undefined);
+  assert.match(movedShape.content[0].text, /step 2, action 1.*"b" and "a" overlap/);
+
+  const nested = await show({ do: [{ add: [
+    { id: "container", type: "rectangle", x: 50, y: 60, width: 300, height: 160 },
+    label("inside", 100),
+    { ...label("hidden", 100), opacity: 0 },
+  ] }] });
+  assert.equal(nested.isError, undefined);
+  assert.doesNotMatch(nested.content[0].text, /warning/);
+});
+
 /** The header naming what a modern request acts on, which the body must agree with. */
 const NAMED = { "tools/call": "name", "resources/read": "uri", "prompts/get": "name" };
 const modern = (method, params = {}, headers = {}) => handle(new Request("https://mcp.example/mcp", {

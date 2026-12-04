@@ -353,10 +353,13 @@ needs layout: a fraction, limits on a sum, a root over an expression, a matrix.
 
 `show_drawcast` warns about layout it can measure. Plan the rest with these rules.
 
-- Leave about 40 units between separate elements; the check only warns when they overlap.
+- Aim for about 40 units between separate elements on the default canvas. The chat checker warns
+  about especially tight gaps between aligned labels or labeled shapes, including after a move.
 - An element may sit fully inside another (parts inside a container). Two elements that half overlap
   get a warning. For an intentional layer such as a shelf plank over its back panel, keep the
   overlap if it draws the intended object.
+- Two standalone text labels that substantially cover each other stop chat playback. Use the named
+  elements and step in the error to move one label or shorten its text.
 - A label needs room: about 12 units per Latin letter and 20 per Chinese character at the default
   size, plus 20 of padding. Ellipses and diamonds hold less than their width suggests.
 - A shape that contains other elements should not have a label, because the label sits in its middle.

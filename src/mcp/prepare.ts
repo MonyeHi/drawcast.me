@@ -46,7 +46,7 @@ export async function preparePreview(input: unknown): Promise<Preview> {
   // Validation and playback reuse formulas only within this request.
   const formulas: FormulaCache = { results: new Map() };
   // no image is read from disk: fileImages turned away every "src"
-  const report = await check(input, "/", geometry, formulas);
+  const report = await check(input, "/", geometry, formulas, { readability: true });
   if (report.errors.length) return { report };
   const script = expand(input as Script, geometry);
   const canvas = { ...DEFAULT_CANVAS, ...script.canvas };

@@ -82,6 +82,38 @@ test("the guide speaks only of the chat, never of the command-line tool", async 
   assert.match(quick, /\n\n\*\*Practice\.\*\*/);
 });
 
+test("the guide catalog serves complete playable scripts and keeps timeline leaders vertical", async () => {
+  const read = async (topics) => (await rpc("tools/call", {
+    name: "read_drawcast_guide", arguments: { topics },
+  })).result.content[0].text;
+  const catalog = await read(["structures"]);
+  const topics = [...catalog.matchAll(/^\| `([^ `]+)` \|/gm)].map((m) => m[1]);
+  assert.equal(topics.length, 10);
+  for (const topic of topics) {
+    const guide = await read([topic]);
+    const examples = [...guide.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]));
+    assert.equal(examples.length, topic === "timeline" ? 2 : 1, topic);
+    for (const example of examples) {
+      const { report, request } = await preparePreview(example);
+      assert.deepEqual(report, { errors: [], warnings: [] }, example.title);
+      if (topic !== "timeline") continue;
+      const elements = request.script.steps.flatMap((s) => (s.do ?? []).flatMap((a) => a.add ?? []));
+      const leaders = elements.filter((el) => el.id.endsWith("-leader"));
+      assert.ok(leaders.length > 0);
+      for (const leader of leaders) {
+        const [[x, y], [endX, endY]] = leader.points;
+        assert.equal(x, endX, leader.id);
+        assert.equal(leader.roughness, 0, leader.id);
+        const card = elements.find((el) => el.id === leader.id.replace(/-leader$/, "-card"));
+        if (card) {
+          assert.equal(x, card.x + card.width / 2);
+          assert.ok(Math.abs(endY - (endY < y ? card.y + card.height : card.y)) < 1e-8);
+        }
+      }
+    }
+  }
+});
+
 test("a good script comes back ready for the player, with formulas typeset", async () => {
   const { result } = await rpc("tools/call", { name: "show_drawcast", arguments: { script: example("pythagoras") } });
   assert.notEqual(result.isError, true);

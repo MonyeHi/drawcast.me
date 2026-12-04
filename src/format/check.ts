@@ -43,6 +43,8 @@ interface Live {
   fontFamily?: ElementSpec["fontFamily"];
   /** added with a label, which `update` may then change */
   labelled?: boolean;
+  anchored?: boolean;
+  opacity?: number;
   /** A line or pen stroke, in canvas coordinates, for moves along its path. */
   points?: Pt[];
   slice?: Pick<Slice, "start" | "share">;
@@ -98,6 +100,23 @@ function sliceAt(b: Box, el: Pick<Live, "slice" | "angle">): Slice | undefined {
 
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const inside = (p: Box, q: Box) => p.x >= q.x && p.y >= q.y && p.x + p.w <= q.x + q.w && p.y + p.h <= q.y + q.h;
+
+/** Clearance for peers on the same row or column. Diagonal gaps are left to composition. */
+function peerGap(a: Box, b: Box) {
+  const x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const y = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  if (y >= Math.min(a.h, b.h) / 2 && x <= 0) return -x;
+  if (x >= Math.min(a.w, b.w) / 2 && y <= 0) return -y;
+  return Infinity;
+}
+
+/** Require a substantial common area because the checker's glyph bounds are approximate. */
+function labelsCoverEachOther(a: Box, b: Box) {
+  if (!a.w || !b.w) return false;
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w >= Math.min(a.w, b.w) / 2 && h >= Math.min(a.h, b.h) / 2;
+}
 
 type Mark = Box & { angle?: number };
 
@@ -192,7 +211,7 @@ const LATEX = new RegExp(`\\\\(?:${TEX_COMMANDS})(?![a-zA-Z])|[\\^_]\\{|\\$(?![\
 /** A tab, line break or other control character: what JSON makes of `\t`, `\n`, `\f`, `\b` and `\r`. */
 const CONTROL = /[\u0000-\u001f]/;
 
-export async function check(input: unknown, baseDir: string, geometry?: ResolvedGeometry, formulaCache?: FormulaCache): Promise<Report> {
+export async function check(input: unknown, baseDir: string, geometry?: ResolvedGeometry, formulaCache?: FormulaCache, { readability = false } = {}): Promise<Report> {
   // MathJax is large and most scripts have no formulas, so it is loaded only for those that do
   const typeset = JSON.stringify(input ?? null).includes('"type":"math"') ? (await import("../math/typeset.ts")).typeset : null;
   const errors: string[] = [];
@@ -292,6 +311,36 @@ export async function check(input: unknown, baseDir: string, geometry?: Resolved
   const captions = script.captions !== false && steps.some((s) => isObject(s) && typeof s.say === "string");
   /** captions cover the bottom of the picture */
   const floor = canvas.height * (captions ? 0.86 : 1);
+  const minGap = 24 * canvas.width / DEFAULT_CANVAS.width;
+
+  const checkReadability = (where: string, changed: Set<string>, moved: boolean) => {
+    const checked = new Set<string>();
+    for (const id of changed) {
+      checked.add(id);
+      const el = live.get(id);
+      if (!el?.box || el.opacity === 0 || el.anchored || el.slice || el.axes || PATHS.includes(el.type)) continue;
+      const a = rotatedBox(el.box, el.type, el.angle);
+      for (const [otherId, other] of live) {
+        if (checked.has(otherId) || !other.box || other.opacity === 0 || other.anchored || other.slice || other.axes || PATHS.includes(other.type)) continue;
+        const b = rotatedBox(other.box, other.type, other.angle);
+        const labels = el.type === "text" && other.type === "text";
+        if (overlaps(a, b)) {
+          if (labels && !el.angle && !other.angle && labelsCoverEachOther(a, b)) {
+            fail(where, `labels ${quote(id)} and ${quote(otherId)} cover each other. Move one label or shorten its text.`);
+          } else if (labels || (moved && !inside(a, b) && !inside(b, a))) {
+            warn(where, `${quote(id)} and ${quote(otherId)} overlap. Move one element clear or shorten the label.`);
+          }
+          continue;
+        }
+        const peers = labels || (el.labelled && other.labelled && SHAPES.includes(el.type) && SHAPES.includes(other.type));
+        if (!peers || el.angle || other.angle) continue;
+        const gap = peerGap(a, b);
+        if (gap < minGap) {
+          warn(where, `${quote(id)} and ${quote(otherId)} are only ${Math.floor(gap)} units apart. Leave about ${Math.round(40 * canvas.width / DEFAULT_CANVAS.width)} units between separate elements.`);
+        }
+      }
+    }
+  };
 
   const checkStyle = (where: string, el: Record<string, unknown>) => {
     for (const key of ["strokeColor", "backgroundColor"]) {
@@ -331,6 +380,7 @@ export async function check(input: unknown, baseDir: string, geometry?: Resolved
     if (box && type !== "line") {
       for (const [otherId, other] of live) {
         if (!other.box || other.type === "line") continue;
+        if (readability && (anchor.opacity === 0 || other.opacity === 0 || (type === "text" && other.type === "text"))) continue;
         const a = box;
         const otherSlice = sliceAt(other.box, other);
         if (slice && otherSlice && separateSlices(slice, otherSlice)) continue;
@@ -531,7 +581,13 @@ export async function check(input: unknown, baseDir: string, geometry?: Resolved
       anchor.points = pathPoints(where, "a point", el.points);
       if (el.closed && anchor.points.length) anchor.points.push(anchor.points[0]);
     }
-    place(where, id, type, box, { ...anchor, angle: isNumber(el.angle) ? el.angle : 0, labelled: typeof el.label === "string" && !!el.label }, isAxisRef(el.on) ? el.on[0] : undefined);
+    place(where, id, type, box, {
+      ...anchor,
+      angle: isNumber(el.angle) ? el.angle : 0,
+      labelled: typeof el.label === "string" && !!el.label,
+      anchored: el.on !== undefined,
+      opacity: isNumber(el.opacity) ? el.opacity : undefined,
+    }, isAxisRef(el.on) ? el.on[0] : undefined);
   };
 
   const pathPoints = (where: string, name: string, refs: unknown[]): Pt[] => {
@@ -587,7 +643,7 @@ export async function check(input: unknown, baseDir: string, geometry?: Resolved
     }
   };
 
-  const checkUpdate = (where: string, u: unknown, seen?: Set<string>) => {
+  const checkUpdate = (where: string, u: unknown, seen?: Set<string>, changed?: Set<string>) => {
     if (!isObject(u)) return fail(where, `each update must be an object with an "id".`);
     unknownKeys(where, u, ["id", "x", "y", "dx", "dy", "width", "height", "p", "text", "tex", "label", "along", "span", "fontSize", ...STYLE]);
     checkStyle(where, u);
@@ -627,8 +683,11 @@ export async function check(input: unknown, baseDir: string, geometry?: Resolved
         }
         seen.add(target);
       }
-      if (!checkRef(where, "id", typeof target === "string" ? target : undefined)) continue;
-      const el = live.get(target as string)!;
+      if (!checkRef(where, "id", typeof target === "string" ? target : undefined) || typeof target !== "string") continue;
+      const el = live.get(target)!;
+      const previousAngle = el.angle;
+      const wasVisible = el.opacity !== 0;
+      if (isNumber(u.opacity)) el.opacity = u.opacity;
       if (el.slice && ["x", "y", "width", "height"].some((key) => u[key] !== undefined)) {
         fail(where, "Set the center and radius when adding a slice. Move it with dx and dy or along a path.");
       }
@@ -680,6 +739,9 @@ export async function check(input: unknown, baseDir: string, geometry?: Resolved
           y: arrival ? arrival.y - h / 2 : (isNumber(u.y) ? u.y : b.y) + dy,
           w, h,
         };
+        if (changed && (el.box.x !== b.x || el.box.y !== b.y || w !== b.w || h !== b.h || el.angle !== previousAngle || (!wasVisible && el.opacity !== 0))) {
+          changed.add(target);
+        }
         if (el.fontSize !== undefined) el.fontSize = fontSize;
       }
     }
@@ -732,13 +794,21 @@ export async function check(input: unknown, baseDir: string, geometry?: Resolved
 
       if (raw.add !== undefined) {
         if (Array.isArray(raw.add) && !raw.add.length) fail(where, `"add" needs at least one element.`);
-        for (const el of Array.isArray(raw.add) ? raw.add : [raw.add]) addElement(where, el);
+        const elements = Array.isArray(raw.add) ? raw.add : [raw.add];
+        const added = readability ? new Set<string>() : undefined;
+        for (const el of elements) {
+          addElement(where, el);
+          if (added && isObject(el) && typeof el.id === "string") added.add(el.id);
+        }
+        if (added) checkReadability(where, added, false);
       } else if (raw.update !== undefined) {
+        const changed = readability ? new Set<string>() : undefined;
         if (Array.isArray(raw.update)) {
           if (!raw.update.length) fail(where, `"update" needs at least one change.`);
           const seen = new Set<string>();
-          raw.update.forEach((u, i) => checkUpdate(`${where}, entry ${i + 1}`, u, seen));
-        } else checkUpdate(where, raw.update);
+          raw.update.forEach((u, i) => checkUpdate(`${where}, entry ${i + 1}`, u, seen, changed));
+        } else checkUpdate(where, raw.update, undefined, changed);
+        if (changed?.size) checkReadability(where, changed, true);
       } else if (raw.remove !== undefined) {
         const ids = Array.isArray(raw.remove) ? raw.remove : [raw.remove];
         if (!ids.length) fail(where, `"remove" needs at least one element id.`);

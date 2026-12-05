@@ -88,7 +88,12 @@ test("the export page saves a whiteboard as an MP4 with its recorded voice", asy
   page.on("console", (message) => log.push(`${message.type()}: ${message.text()}`));
   page.on("pageerror", (error) => log.push(`page error: ${error.message}`));
   try {
-    await page.waitForFunction(() => !document.getElementById("done").hidden || /Could not/.test(document.getElementById("status").textContent), { timeout: 120_000 });
+    // the new fragment reloads the page (its hashchange listener), and a check that lands before the reloaded page has
+    // its elements must wait on rather than throw, which would stop the waiting until the timeout
+    await page.waitForFunction(() => {
+      const done = document.getElementById("done");
+      return (!!done && !done.hidden) || /Could not/.test(document.getElementById("status")?.textContent ?? "");
+    }, { timeout: 120_000 });
   } catch (error) {
     // say where it got stuck: loading, drawing, or adding the voice
     const where = await page.evaluate(() => `${document.getElementById("status").textContent} (frame ${document.getElementById("progress").value} of ${document.getElementById("progress").max})`).catch(() => "unknown");

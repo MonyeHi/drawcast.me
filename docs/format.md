@@ -32,7 +32,7 @@ too long for their shape and drawings under the captions. Fix the warnings as we
 | --- | --- |
 | `drawcast` | `1`. Required. |
 | `steps` | The list of steps, played in order. Required. |
-| `title` | A short topic heading, centered in handwriting at the top of the chat whiteboard. The player uses Drawcast when the title is empty or omitted. |
+| `title` | An optional short topic heading, centered in handwriting at the top of the chat whiteboard and its downloaded video. Blank or missing titles leave out the heading row. |
 | `canvas` | `{ "width": 1280, "height": 720, "background": "#ffffff" }`, which is the default. |
 | `captions` | `false` leaves the narration out of the picture. Default `true`. |
 
@@ -353,10 +353,13 @@ needs layout: a fraction, limits on a sum, a root over an expression, a matrix.
 
 `show_drawcast` warns about layout it can measure. Plan the rest with these rules.
 
-- Leave about 40 units between separate elements; the check only warns when they overlap.
+- Aim for about 40 units between separate elements on the default canvas. The chat checker warns
+  about especially tight gaps between aligned labels or labeled shapes, including after a move.
 - An element may sit fully inside another (parts inside a container). Two elements that half overlap
   get a warning. For an intentional layer such as a shelf plank over its back panel, keep the
   overlap if it draws the intended object.
+- Two standalone text labels that substantially cover each other stop chat playback. Use the named
+  elements and step in the error to move one label or shorten its text.
 - A label needs room: about 12 units per Latin letter and 20 per Chinese character at the default
   size, plus 20 of padding. Ellipses and diamonds hold less than their width suggests.
 - A shape that contains other elements should not have a label, because the label sits in its middle.
@@ -390,12 +393,30 @@ replacing it, so the viewer keeps their place.
 | Question | Picture | In Drawcast |
 | --- | --- | --- |
 | What is it? What are its parts? | The thing itself, labelled | Shapes, or an `image` with `svg`, with a `label` on each part |
-| How does it work? | A flow | Boxes and arrows, with a `send` for each message in order |
-| When, and in what order? | A timeline | A `line` with marks added from left to right |
+| Where does a request or material go? | A flow | Align the stages and use `send` for the active transfer. |
+| What happened when, or how did a topic develop through history? | A timeline | Keep a continuous `line` visible from left to right and add dated marks or spans along it. |
+| How do two cases differ? | Aligned panels | Use the same scale, baseline, and visual vocabulary across both panels. |
 | How much? What share? | A chart | `pie` slices, bars, or `axes` with values |
 | How does one thing drive another? | A plot | A curve whose parameter moves, or a marker `along` it (see Plots) |
+| How does a system change over time? | One evolving scene | Keep the parts in place while an `update` moves data or changes the active state. |
 | What changed? | The same picture, before and after | Draw the before, then `update` what changed and dash or dim what went away |
+| How do parts fit above, below, or inside one another? | A cross-section | Draw the layers or boundaries and show the path through them when it explains the effect. |
 | Why is it true? | A derivation | One `math` element updated line by line (see Math) |
+
+The `structures` topic links sample questions to complete scripts for these patterns.
+
+### Chronological history
+
+- Use a timeline for an overview of dated events. Use a flow for transfers between stages and a
+  plot for a measured value that changes over time.
+- Center an event card on an axes reading at its date. Build its leader from two readings with
+  the same date and different vertical coordinates. A plain `line` with `roughness: 0` keeps the
+  leader straight.
+- Use a proportional labeled scale when elapsed time matters. Show overlapping eras as spans on
+  parallel lanes on the same scale. Use a handful of dated milestones at phone widths.
+- Read `timeline` for complete milestone and parallel-lane scripts.
+
+### Composition
 
 A second question gets a second picture beside the first, reached with `camera`. Use `camera` `fit`
 to look closely at a detail instead of shrinking everything. Keep a scene to a handful of elements,

@@ -3,10 +3,11 @@
 You are connected to Drawcast through MCP. Drawcast turns a short script into an animated whiteboard: an
 Excalidraw diagram drawn step by step while captions show what is being said. It plays right in the
 chat. The viewer can pause and seek, and turn on sound to hear the captions read aloud: by the browser's
-voice, or by recordings from a text-to-speech tool (see Voice below).
+voice, or by recordings from a text-to-speech tool (see Voice below). The download button under it saves it as
+a video file, made in a new tab on the viewer's device; only recordings give that video sound.
 
-1. Read the practice and format below. When the visual needs more, call `read_drawcast_guide` with topics, e.g. `["plots", "math"]`.
-2. Give the script a short, topic-specific `title` for the heading on the board. Write the script as a JSON object and call `show_drawcast` with it. The script is checked first. If it has errors, fix every one and call `show_drawcast` again. Fix warnings about overlap and clearance too.
+1. Choose a diagram pattern for the relationship the viewer needs to see. Use a timeline for dated events or eras, and request `timeline` for worked layouts. For other diagrams, request the relevant guide topic when you need a worked script or syntax. The `structures` topic lists available patterns.
+2. Give the script a short, topic-specific `title` for the heading on the board and in the downloaded video. Write the script as a JSON object and call `show_drawcast` with it. The script is checked first. If it has errors, fix every one and call `show_drawcast` again. Fix warnings about overlap and clearance too.
 3. Once it plays, tell the user in a sentence or two what the animation shows. Don't repeat the script.
 
 Each step's `say` is shown as captions, timed by an estimate of how long it takes to read aloud, or by its

@@ -22,7 +22,7 @@ const embeddedVersion = typeof DRAWCAST_VERSION === "undefined" ? undefined : DR
 export interface McpOptions {
   /** Where the player's files (`dist/player`) are served, ending in "/". The chat page loads them from there. */
   playerBase: string;
-  /** The folder with guide.md, format.md and mcp.md. Defaults to the repository's docs. */
+  /** The folder with the MCP guide files. Defaults to the repository's docs. */
   docsDir?: string;
   /** Defaults to the version in package.json. */
   version?: string;
@@ -42,7 +42,8 @@ const APP_URI = "ui://drawcast/player.html";
 const CHATGPT_URI = "ui://drawcast/player-chatgpt.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const CHATGPT_MIME = "text/html+skybridge";
-export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", "full"] as const;
+const PATTERN_TOPICS = ["structures", "timeline", "illustration", "flow", "comparison", "chart", "relationship", "evolving-scene", "before-after", "cross-section", "derivation"] as const;
+export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", ...PATTERN_TOPICS, "full"] as const;
 const INSTRUCTIONS = "Drawcast draws an animated whiteboard in the chat to explain how something works. Call read_drawcast_guide before writing a script, then show_drawcast.";
 
 const SCRIPT = z.union([
@@ -92,6 +93,7 @@ function playerPage(base: string): string {
 <style>
   .dc-board { container-type: inline-size; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); }
   .dc-board > .dc-stage { background: transparent; border: 0; border-radius: 0; }
+  .dc-board-title[hidden] { display: none; }
   .dc-board-title { display: block; width: 100%; height: clamp(32px, 5cqw, 52px); }
   html, body { margin: 0; background: transparent; font: 14px system-ui, sans-serif; color: #1e1e1e; }
   #drawcast { max-width: 960px; margin: 0 auto; }
@@ -107,18 +109,22 @@ function playerPage(base: string): string {
   .dc-controls { display: flex; align-items: center; gap: 10px; padding: 8px 2px 2px; }
   .dc-controls[hidden] { display: none; }
   .dc-play { width: 34px; height: 30px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
-  .dc-sound { width: 34px; height: 30px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: #fff; cursor: pointer; font-size: 14px; }
+  .dc-sound, .dc-download { width: 34px; height: 30px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: #fff; cursor: pointer; font-size: 14px; }
   .dc-sound[hidden] { display: none; }
+  .dc-download:disabled { cursor: progress; opacity: .6; }
+  .dc-note { margin: 6px 2px 0; color: #c92a2a; font-size: 13px; }
+  .dc-note[hidden] { display: none; }
   .dc-seek { flex: 1; accent-color: #1971c2; }
   .dc-time { font-variant-numeric: tabular-nums; color: #555; min-width: 84px; text-align: right; }
   @media (prefers-color-scheme: dark) {
     body { color: #ddd; }
-    .dc-play, .dc-sound { background: #2a2a2a; color: #eee; border-color: rgba(255,255,255,.2); }
+    .dc-play, .dc-sound, .dc-download { background: #2a2a2a; color: #eee; border-color: rgba(255,255,255,.2); }
+    .dc-note { color: #ff8787; }
     .dc-time { color: #aaa; }
   }
 </style>
 <script>window.EXCALIDRAW_ASSET_PATH = ${quoted};</script>
-<script type="module" src=${JSON.stringify(new URL("live.js?layout=whiteboard-title", base).href)}></script>
+<script type="module" src=${JSON.stringify(new URL("live.js", base).href)}></script>
 </head>
 <body><div id="drawcast"></div></body>
 </html>
@@ -152,9 +158,15 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
       const practice = quick.indexOf("**Practice.**");
       return `${(await doc("mcp.md")).trimEnd()}\n\n${practice >= 0 ? quick.slice(practice) : quick}`;
     }
-    const format = await doc("format.md");
-    if (list.includes("full")) return format;
-    const sections = format.split(/(?=^## )/m);
+    if (list.includes("full")) {
+      const [format, patterns] = await Promise.all([doc("format.md"), doc("structures.md")]);
+      return `${format.trimEnd()}\n\n${patterns}`;
+    }
+    const isPattern = (topic: string) => (PATTERN_TOPICS as readonly string[]).includes(topic);
+    const sections = (await Promise.all([
+      list.some((topic) => !isPattern(topic)) ? doc("format.md") : "",
+      list.some(isPattern) ? doc("structures.md") : "",
+    ])).flatMap((guide) => guide.split(/(?=^## )/m));
     return list.map((topic) => {
       const section = sections.find((s) => s.slice(0, s.indexOf("\n")).toLowerCase() === `## ${topic}`);
       if (!section) throw new Error(`Guide section "${topic}" is missing.`);
@@ -200,7 +212,7 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
       title: "Read the Drawcast guide",
       description: "How to write a Drawcast whiteboard script. Call it with no topics before writing the first script in a conversation, and with topics for more detail.",
       inputSchema: z.object({
-        topics: z.union([z.array(z.enum(TOPICS)), z.string()]).optional().describe("Sections of the format reference. Leave out for the quick start."),
+        topics: z.union([z.array(z.enum(TOPICS)), z.string()]).optional().describe("Guide topics. Leave out for the quick start. Use structures to browse worked diagram patterns or timeline for chronological layouts."),
       }),
       annotations: { title: "Read the Drawcast guide", readOnlyHint: true, openWorldHint: false },
     }, async ({ topics }) => {

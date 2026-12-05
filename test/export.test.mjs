@@ -110,11 +110,43 @@ test("the export page saves a whiteboard as an MP4 with its recorded voice", asy
   const video = await input.getPrimaryVideoTrack();
   const audio = await input.getPrimaryAudioTrack();
   assert.equal(video.codec, "avc");
-  assert.deepEqual([video.displayWidth, video.displayHeight], [1920, 1080]);
+  assert.deepEqual([video.displayWidth, video.displayHeight], [1920, 1208], "128 pixels for the title and inset above the original board");
+  const titlePixels = await page.evaluate(async () => {
+    const preview = document.querySelector("video");
+    if (preview.readyState < 2) await new Promise((resolve) => preview.addEventListener("loadeddata", resolve, { once: true }));
+    const canvas = document.createElement("canvas");
+    canvas.width = preview.videoWidth;
+    canvas.height = 104;
+    const pen = canvas.getContext("2d");
+    const countInk = () => {
+      pen.drawImage(preview, 0, 0);
+      const pixels = pen.getImageData(720, 0, 480, canvas.height).data;
+      let ink = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] < 80 && pixels[i + 1] < 80 && pixels[i + 2] < 80) ink++;
+      }
+      return ink;
+    };
+    const cover = countInk();
+    const seeked = new Promise((resolve) => preview.addEventListener("seeked", resolve, { once: true }));
+    preview.currentTime = preview.duration / 2;
+    await seeked;
+    return [cover, countInk()];
+  });
+  assert.ok(titlePixels.every((count) => count > 100), "the title is visible in the cover and a later video frame");
   assert.ok(audio, "the recorded voice is in the file");
   assert.ok(["aac", "opus"].includes(audio.codec), audio.codec);
   const duration = await input.computeDuration();
   // two recordings of 1.5 s and the pauses around them
   assert.ok(duration > 3 && duration < 6, `${duration} s`);
   assert.ok(Math.abs((await video.computeDuration()) - (await audio.computeDuration())) < 0.1, "the voice lasts as long as the picture");
+
+  const untitled = { ...request, voice: undefined, script: { ...script, title: "  " } };
+  const blankPage = await browser.newPage();
+  await blankPage.goto(`${origin}/export#${await packRequest(untitled)}`);
+  await blankPage.waitForFunction(() => {
+    const preview = document.querySelector("video");
+    return preview.videoHeight > 0 || /Could not/.test(document.getElementById("status").textContent);
+  }, { timeout: 120_000 });
+  assert.equal(await blankPage.$eval("video", (preview) => preview.videoHeight), 1104, "only the top inset adds to the original height");
 });

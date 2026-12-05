@@ -113,11 +113,12 @@ function limitEmojiFont() {
  * font, a label comes out too narrow and loses its last letters. Excalidraw loads the fonts (and, for
  * Chinese, only the slices of the font) that the elements it is asked to export need.
  */
-async function loadFonts(script: Script) {
+async function loadFonts(script: Script, title: string) {
   await limitEmojiFont();
   const actions = script.steps.flatMap((s) => s.do ?? []);
   const specs = actions.flatMap((a) => a.add ?? []);
   const texts = [
+    { text: title, fontFamily: 5 },
     ...specs.filter((s) => s.label || s.text).map((s) => ({ text: `${s.label ?? ""}${s.text ?? ""}`, fontFamily: { hand: 5, normal: 6, code: 3 }[s.fontFamily ?? "hand"] })),
     ...actions.flatMap((a) => a.update ?? []).map((u) => ({ text: `${u.text ?? ""}${u.label ?? ""}`, fontFamily: 5 })),
   ].filter((t) => t.text);
@@ -182,7 +183,7 @@ async function loadImages(sources: Record<string, string>): Promise<Map<string, 
 }
 
 /** Load drawing assets and prepare the browser encoder. */
-async function prepare(req: PrepareRequest): Promise<void> {
+async function prepare(req: PrepareRequest, title = ""): Promise<void> {
   stopEncoding();
   request = req;
   still = surface();
@@ -190,7 +191,7 @@ async function prepare(req: PrepareRequest): Promise<void> {
   // one set of formula pictures for the page: a timeline made later asks for the same ones by the same names
   formula = formulaFiles(req.math);
   encoderReady = req.video ? startEncoding(req.video).catch((e) => ({ encoder: null, tried: [String(e?.message || e)] })) : null;
-  [images] = await Promise.all([loadImages(req.images), loadFonts(req.script)]);
+  [images] = await Promise.all([loadImages(req.images), loadFonts(req.script, title)]);
 }
 
 function load(audio: (StepAudio | null)[]): Schedule {

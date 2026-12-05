@@ -35,6 +35,10 @@
       "destination": "/api/mcp"
     },
     {
+      "source": "/audio",
+      "destination": "/api/audio"
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -75,6 +79,10 @@
     {
       "source": "/privacy",
       "destination": "/privacy.html"
+    },
+    {
+      "source": "/export",
+      "destination": "/export.html"
     }
   ]
 }

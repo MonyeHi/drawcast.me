@@ -82,6 +82,38 @@ test("the guide speaks only of the chat, never of the command-line tool", async 
   assert.match(quick, /\n\n\*\*Practice\.\*\*/);
 });
 
+test("the guide catalog serves complete playable scripts and keeps timeline leaders vertical", async () => {
+  const read = async (topics) => (await rpc("tools/call", {
+    name: "read_drawcast_guide", arguments: { topics },
+  })).result.content[0].text;
+  const catalog = await read(["structures"]);
+  const topics = [...catalog.matchAll(/^\| `([^ `]+)` \|/gm)].map((m) => m[1]);
+  assert.equal(topics.length, 10);
+  for (const topic of topics) {
+    const guide = await read([topic]);
+    const examples = [...guide.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]));
+    assert.equal(examples.length, topic === "timeline" ? 2 : 1, topic);
+    for (const example of examples) {
+      const { report, request } = await preparePreview(example);
+      assert.deepEqual(report, { errors: [], warnings: [] }, example.title);
+      if (topic !== "timeline") continue;
+      const elements = request.script.steps.flatMap((s) => (s.do ?? []).flatMap((a) => a.add ?? []));
+      const leaders = elements.filter((el) => el.id.endsWith("-leader"));
+      assert.ok(leaders.length > 0);
+      for (const leader of leaders) {
+        const [[x, y], [endX, endY]] = leader.points;
+        assert.equal(x, endX, leader.id);
+        assert.equal(leader.roughness, 0, leader.id);
+        const card = elements.find((el) => el.id === leader.id.replace(/-leader$/, "-card"));
+        if (card) {
+          assert.equal(x, card.x + card.width / 2);
+          assert.ok(Math.abs(endY - (endY < y ? card.y + card.height : card.y)) < 1e-8);
+        }
+      }
+    }
+  }
+});
+
 test("a good script comes back ready for the player, with formulas typeset", async () => {
   const { result } = await rpc("tools/call", { name: "show_drawcast", arguments: { script: example("pythagoras") } });
   assert.notEqual(result.isError, true);
@@ -111,6 +143,45 @@ test("a script with errors is returned for fixing, and files are refused", async
   const file = await rpc("tools/call", { name: "show_drawcast", arguments: { script: { drawcast: 1, steps: [{ say: "Hi.", do: [{ add: { id: "pic", type: "image", src: "/etc/hosts.png", x: 0, y: 0 } }] }] } } });
   assert.equal(file.result.isError, true);
   assert.match(file.result.content[0].text, /inline/);
+});
+
+test("chat checks readability after the whole add or update action", async () => {
+  const label = (id, x, y = 120) => ({ id, type: "text", text: "A label", x, y });
+  const show = async (...steps) => (await rpc("tools/call", {
+    name: "show_drawcast", arguments: { script: { drawcast: 1, steps } },
+  })).result;
+
+  const close = await show({ do: [{ add: [label("a", 100), label("b", 192)] }] });
+  assert.equal(close.isError, undefined);
+  assert.match(close.content[0].text, /step 1, action 1.*"a" and "b".*units apart/);
+
+  const coveredOnAdd = await show({ do: [{ add: [label("a", 100), label("b", 105)] }] });
+  assert.equal(coveredOnAdd.isError, true);
+  assert.match(coveredOnAdd.content[0].text, /step 1, action 1.*labels "a" and "b" cover each other/);
+
+  const overlapping = await show({ do: [{ add: [label("a", 100), label("b", 300)] }] },
+    { do: [{ update: { id: "b", x: 105 } }] });
+  assert.equal(overlapping.isError, true);
+  assert.match(overlapping.content[0].text, /step 2, action 1.*labels "b" and "a" cover each other/);
+
+  const group = await show({ do: [{ add: [label("a", 100), label("b", 300)] }] },
+    { do: [{ update: [{ id: "a", x: 300 }, { id: "b", x: 500 }] }] });
+  assert.equal(group.isError, undefined);
+  assert.doesNotMatch(group.content[0].text, /warning/);
+
+  const shape = (id, x) => ({ id, type: "rectangle", label: id, x, y: 120, width: 150, height: 70 });
+  const movedShape = await show({ do: [{ add: [shape("a", 100), shape("b", 400)] }] },
+    { do: [{ update: { id: "b", x: 220 } }] });
+  assert.equal(movedShape.isError, undefined);
+  assert.match(movedShape.content[0].text, /step 2, action 1.*"b" and "a" overlap/);
+
+  const nested = await show({ do: [{ add: [
+    { id: "container", type: "rectangle", x: 50, y: 60, width: 300, height: 160 },
+    label("inside", 100),
+    { ...label("hidden", 100), opacity: 0 },
+  ] }] });
+  assert.equal(nested.isError, undefined);
+  assert.doesNotMatch(nested.content[0].text, /warning/);
 });
 
 /** The header naming what a modern request acts on, which the body must agree with. */

@@ -11,6 +11,7 @@ import { createMcpHandler as serveMcp, McpServer } from "@modelcontextprotocol/s
 import { z } from "zod";
 import { packageRoot } from "../paths.ts";
 import { preparePreview } from "./prepare.ts";
+import { audioLinkProblem, relayLink } from "./relay.ts";
 
 /** Set by the site build (scripts/build-site.mjs), which has no docs folder or package.json beside the function. */
 declare const DRAWCAST_DOCS: Record<string, string> | undefined;
@@ -21,10 +22,12 @@ const embeddedVersion = typeof DRAWCAST_VERSION === "undefined" ? undefined : DR
 export interface McpOptions {
   /** Where the player's files (`dist/player`) are served, ending in "/". The chat page loads them from there. */
   playerBase: string;
-  /** The folder with guide.md, format.md and mcp.md. Defaults to the repository's docs. */
+  /** The folder with the MCP guide files. Defaults to the repository's docs. */
   docsDir?: string;
   /** Defaults to the version in package.json. */
   version?: string;
+  /** Where the player fetches recorded narration (relay.ts). Defaults to /audio on the player's origin. */
+  audioRelay?: string;
 }
 
 /** The handshake-free revision first, then the ones that start with `initialize`. */
@@ -39,7 +42,8 @@ const APP_URI = "ui://drawcast/player.html";
 const CHATGPT_URI = "ui://drawcast/player-chatgpt.html";
 const APP_MIME = "text/html;profile=mcp-app";
 const CHATGPT_MIME = "text/html+skybridge";
-export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", "full"] as const;
+const PATTERN_TOPICS = ["structures", "timeline", "illustration", "flow", "comparison", "chart", "relationship", "evolving-scene", "before-after", "cross-section", "derivation"] as const;
+export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements", "actions", "layout", ...PATTERN_TOPICS, "full"] as const;
 const INSTRUCTIONS = "Drawcast draws an animated whiteboard in the chat to explain how something works. Call read_drawcast_guide before writing a script, then show_drawcast.";
 
 const SCRIPT = z.union([
@@ -47,6 +51,31 @@ const SCRIPT = z.union([
   // a model sometimes sends the script as a JSON string
   z.string(),
 ]).describe('A Drawcast script: {"drawcast": 1, "steps": [{"say": "...", "do": [...]}]}. Read the guide for the format.');
+
+const NARRATION = z.array(z.looseObject({ step: z.number(), audio: z.string() })).optional().describe(
+  'Recorded narration, if the user wants a real voice: [{"step": 1, "audio": "https://..."}], one entry for each step that has "say", ' +
+  'with the link a text-to-speech tool returned for exactly that step\'s "say" text. Leave out to use the browser\'s voice.',
+);
+
+/** Problems with `narration` for `steps`, or the relay address of each step's recording (null for a silent step). */
+function narrationLinks(narration: { step: number; audio: string }[], steps: { say?: string }[], relay: string): { errors: string[]; voice: (string | null)[] } {
+  const errors: string[] = [];
+  const voice: (string | null)[] = steps.map(() => null);
+  for (const entry of narration) {
+    const at = `narration step ${entry.step}`;
+    if (!Number.isInteger(entry.step) || entry.step < 1 || entry.step > steps.length) errors.push(`${at}: there is no such step (the script has ${steps.length}).`);
+    else if (!steps[entry.step - 1].say?.trim()) errors.push(`${at}: the step has no "say" to read.`);
+    else if (voice[entry.step - 1]) errors.push(`${at}: the step has two recordings. Give one link for its whole "say".`);
+    else {
+      const problem = audioLinkProblem(entry.audio);
+      if (problem) errors.push(`${at}: the audio link ${problem}. Pass the https link the text-to-speech tool returned; a local file path or inline audio can't be played here.`);
+      else voice[entry.step - 1] = relayLink(relay, entry.audio);
+    }
+  }
+  const missing = steps.flatMap((step, i) => (step.say?.trim() && !voice[i] && !narration.some((e) => e.step === i + 1) ? [i + 1] : []));
+  if (missing.length) errors.push(`narration: steps ${missing.join(", ")} have "say" but no recording. Record every spoken step, or leave narration out.`);
+  return { errors, voice };
+}
 
 const text = (t: string, isError = false) => ({ content: [{ type: "text" as const, text: t }], ...(isError && { isError: true }) });
 
@@ -58,13 +87,14 @@ function playerPage(base: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+  .dc-board { container-type: inline-size; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); }
+  .dc-board > .dc-stage { background: transparent; border: 0; border-radius: 0; }
   html, body { margin: 0; background: transparent; font: 14px system-ui, sans-serif; color: #1e1e1e; }
-  #drawcast { max-width: 960px; margin: 0 auto; container-type: inline-size; }
-  .dc-stage { aspect-ratio: 16 / 9; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); display: grid; grid-template-rows: minmax(0, 1fr) 0; }
-  .dc-stage-captioned { --dc-caption-height: clamp(32px, 8cqw, 76px); min-height: calc(32px + var(--dc-caption-height)); grid-template-rows: minmax(0, 1fr) var(--dc-caption-height); }
-  .dc-picture { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
-  .dc-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
-  .dc-caption-strip { min-width: 0; margin-inline: 8px; display: grid; place-items: center; overflow: hidden; }
+  #drawcast { max-width: 960px; margin: 0 auto; }
+  .dc-stage { position: relative; aspect-ratio: 16 / 9; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); display: flex; align-items: center; justify-content: center; }
+  .dc-canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .dc-caption-strip[hidden] { display: none; }
+  .dc-caption-strip { min-width: 0; height: clamp(32px, 8cqw, 76px); margin-inline: 8px; display: grid; place-items: center; overflow: hidden; }
   .dc-caption {
     box-sizing: border-box;
     max-width: 100%;
@@ -76,20 +106,24 @@ function playerPage(base: string): string {
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
-    font: 500 clamp(12px, 2.3cqw, 22px)/1.4 Nunito, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    font: 500 clamp(12px, 2.3cqw, 22px)/1.4 Nunito, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Xiaolai, sans-serif;
   }
   .dc-caption[hidden] { display: none; }
   .dc-status { margin: 0; padding: 16px; color: #666; text-align: center; }
   .dc-controls { display: flex; align-items: center; gap: 10px; padding: 8px 2px 2px; }
   .dc-controls[hidden] { display: none; }
   .dc-play { width: 34px; height: 30px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
-  .dc-sound { width: 34px; height: 30px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: #fff; cursor: pointer; font-size: 14px; }
+  .dc-sound, .dc-download { width: 34px; height: 30px; border: 1px solid rgba(0,0,0,.15); border-radius: 6px; background: #fff; cursor: pointer; font-size: 14px; }
   .dc-sound[hidden] { display: none; }
+  .dc-download:disabled { cursor: progress; opacity: .6; }
+  .dc-note { margin: 6px 2px 0; color: #c92a2a; font-size: 13px; }
+  .dc-note[hidden] { display: none; }
   .dc-seek { flex: 1; accent-color: #1971c2; }
   .dc-time { font-variant-numeric: tabular-nums; color: #555; min-width: 84px; text-align: right; }
   @media (prefers-color-scheme: dark) {
     body { color: #ddd; }
-    .dc-play, .dc-sound { background: #2a2a2a; color: #eee; border-color: rgba(255,255,255,.2); }
+    .dc-play, .dc-sound, .dc-download { background: #2a2a2a; color: #eee; border-color: rgba(255,255,255,.2); }
+    .dc-note { color: #ff8787; }
     .dc-time { color: #aaa; }
   }
 </style>
@@ -105,6 +139,7 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
   const base = options.playerBase.endsWith("/") ? options.playerBase : `${options.playerBase}/`;
   const origin = new URL(base).origin;
   const page = playerPage(base);
+  const relay = options.audioRelay ?? new URL("/audio", origin).href;
   const docsDir = options.docsDir ?? path.join(packageRoot, "docs");
   const version = options.version ?? embeddedVersion ?? JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")).version;
   const docs = new Map<string, Promise<string>>();
@@ -127,9 +162,15 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
       const practice = quick.indexOf("**Practice.**");
       return `${(await doc("mcp.md")).trimEnd()}\n\n${practice >= 0 ? quick.slice(practice) : quick}`;
     }
-    const format = await doc("format.md");
-    if (list.includes("full")) return format;
-    const sections = format.split(/(?=^## )/m);
+    if (list.includes("full")) {
+      const [format, patterns] = await Promise.all([doc("format.md"), doc("structures.md")]);
+      return `${format.trimEnd()}\n\n${patterns}`;
+    }
+    const isPattern = (topic: string) => (PATTERN_TOPICS as readonly string[]).includes(topic);
+    const sections = (await Promise.all([
+      list.some((topic) => !isPattern(topic)) ? doc("format.md") : "",
+      list.some(isPattern) ? doc("structures.md") : "",
+    ])).flatMap((guide) => guide.split(/(?=^## )/m));
     return list.map((topic) => {
       const section = sections.find((s) => s.slice(0, s.indexOf("\n")).toLowerCase() === `## ${topic}`);
       if (!section) throw new Error(`Guide section "${topic}" is missing.`);
@@ -137,7 +178,7 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
     }).join("\n\n");
   }
 
-  async function show(input: unknown) {
+  async function show(input: unknown, narration?: { step: number; audio: string }[]) {
     let script = input;
     if (typeof script === "string") {
       try {
@@ -153,7 +194,14 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
       return text(`The script has ${report.errors.length} error(s). Fix them and call show_drawcast again.\n${lines.join("\n")}`, true);
     }
     const steps = request.script.steps.length;
-    return { ...text([`Playing the whiteboard in the chat (${steps} step${steps === 1 ? "" : "s"}).`, ...warnings].join("\n")), _meta: { drawcast: request } };
+    let voiced = "";
+    if (narration?.length) {
+      const { errors, voice } = narrationLinks(narration, request.script.steps, relay);
+      if (errors.length) return text(`The narration has ${errors.length} error(s). Fix them and call show_drawcast again.\n${errors.map((e) => `error    ${e}`).join("\n")}`, true);
+      Object.assign(request, { voice });
+      voiced = " The viewer hears the recorded narration when they turn sound on. If a recording can't be fetched (links expire), the browser's voice reads it instead.";
+    }
+    return { ...text([`Playing the whiteboard in the chat (${steps} step${steps === 1 ? "" : "s"}).${voiced}`, ...warnings].join("\n")), _meta: { drawcast: request } };
   }
 
   const csp = { connectDomains: [origin], resourceDomains: [origin] };
@@ -168,7 +216,7 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
       title: "Read the Drawcast guide",
       description: "How to write a Drawcast whiteboard script. Call it with no topics before writing the first script in a conversation, and with topics for more detail.",
       inputSchema: z.object({
-        topics: z.union([z.array(z.enum(TOPICS)), z.string()]).optional().describe("Sections of the format reference. Leave out for the quick start."),
+        topics: z.union([z.array(z.enum(TOPICS)), z.string()]).optional().describe("Guide topics. Leave out for the quick start. Use structures to browse worked diagram patterns or timeline for chronological layouts."),
       }),
       annotations: { title: "Read the Drawcast guide", readOnlyHint: true, openWorldHint: false },
     }, async ({ topics }) => {
@@ -180,8 +228,8 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
     });
     s.registerTool("show_drawcast", {
       title: "Show a whiteboard animation",
-      description: "Check a Drawcast script and play it in the chat as an animated whiteboard: the diagram is drawn step by step with each step's sentences as captions. Use it to explain how something works. Read the guide first.",
-      inputSchema: z.object({ script: SCRIPT }),
+      description: "Check a Drawcast script and play it in the chat as an animated whiteboard: the diagram is drawn step by step with each step's sentences as captions, and optionally with recorded narration from a text-to-speech tool. Use it to explain how something works. Read the guide first.",
+      inputSchema: z.object({ script: SCRIPT, narration: NARRATION }),
       annotations: { title: "Show a whiteboard animation", readOnlyHint: true, openWorldHint: false },
       _meta: {
         ui: { resourceUri: APP_URI },
@@ -190,7 +238,7 @@ export function createMcpHandler(options: McpOptions): (request: Request) => Pro
         "openai/toolInvocation/invoking": "Drawing the whiteboard…",
         "openai/toolInvocation/invoked": "Whiteboard ready",
       },
-    }, ({ script }) => show(script));
+    }, ({ script, narration }) => show(script, narration));
     const appMeta = { ui: { csp, prefersBorder: false } };
     s.registerResource("drawcast-player", APP_URI, { title: "Drawcast player", mimeType: APP_MIME, _meta: appMeta }, () => ({
       contents: [{ uri: APP_URI, mimeType: APP_MIME, text: page, _meta: appMeta }],

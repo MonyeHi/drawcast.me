@@ -9,7 +9,7 @@ estimate of how long they take to say.
   "drawcast": 1,
   "steps": [
     {
-      "say": "Here is the client. Here is the server. The client sends a request.",
+      "say": "Take a client and a server. Every page load begins with a request from one to the other.",
       "do": [
         { "at": "client", "add": { "id": "client", "type": "rectangle", "x": 140, "y": 280, "width": 220, "height": 110, "label": "Client" } },
         { "at": "server", "add": { "id": "server", "type": "rectangle", "x": 900, "y": 280, "width": 220, "height": 110, "label": "Server" } },
@@ -34,18 +34,14 @@ too long for their shape and drawings under the captions. Fix the warnings as we
 | `steps` | The list of steps, played in order. Required. |
 | `title` | A name for the animation. Not drawn. |
 | `canvas` | `{ "width": 1280, "height": 720, "background": "#ffffff" }`, which is the default. |
-| `captions` | `false` hides the on-screen captions. Default `true`. |
+| `captions` | `false` leaves the narration out of the picture. Default `true`. |
 
 The canvas is 1280 x 720 units, and the chat draws it 1280 pixels wide. Excalidraw's own defaults
 (20 px text, 2 px lines) are the right size at this scale. `x` grows
-to the right and `y` grows downward, from the top left corner. When captions are enabled and the
-script has narration, the chat reserves a fixed strip inside the bottom of the board, even between
-captions. It fits the drawing above that strip and shows longer text across successive one-line
-captions. For scripts that will also be exported to video, keep drawings above the bottom 14% of
-the canvas (about y=620 on the default canvas), where exported captions appear.
-
-Aim for about 35 English characters or 18 Chinese characters per spoken sentence, including
-punctuation. Split longer thoughts at natural pauses.
+to the right and `y` grows downward, from the top left corner. Chat and its downloaded video reserve a
+caption strip beneath the drawing. The player splits a cue into successive lines when the available
+width is too narrow. For command-line renders with captions, keep drawings above the bottom 14% of
+the canvas (below y 620 on the default canvas).
 
 The animation starts on an empty canvas, and everything is drawn in as it is said.
 
@@ -55,7 +51,7 @@ A step is one thing said and what happens on the canvas meanwhile.
 
 | Property | |
 | --- | --- |
-| `say` | The narration, in English, Chinese, or both mixed. Use one to three short sentences per step. |
+| `say` | The narration, in English, Chinese, or both mixed. One to three sentences. |
 | `do` | The list of actions. |
 | `pause` | Seconds of silence after the step. |
 | `duration` | For a step with no `say`: how long it lasts. Without it, the step lasts as long as its actions. |
@@ -359,10 +355,13 @@ needs layout: a fraction, limits on a sum, a root over an expression, a matrix.
 
 `show_drawcast` warns about layout it can measure. Plan the rest with these rules.
 
-- Leave about 40 units between separate elements; the check only warns when they overlap.
+- Aim for about 40 units between separate elements on the default canvas. The chat checker warns
+  about especially tight gaps between aligned labels or labeled shapes, including after a move.
 - An element may sit fully inside another (parts inside a container). Two elements that half overlap
   get a warning. For an intentional layer such as a shelf plank over its back panel, keep the
   overlap if it draws the intended object.
+- Two standalone text labels that substantially cover each other stop chat playback. Use the named
+  elements and step in the error to move one label or shorten its text.
 - A label needs room: about 12 units per Latin letter and 20 per Chinese character at the default
   size, plus 20 of padding. Ellipses and diamonds hold less than their width suggests.
 - A shape that contains other elements should not have a label, because the label sits in its middle.
@@ -396,12 +395,30 @@ replacing it, so the viewer keeps their place.
 | Question | Picture | In Drawcast |
 | --- | --- | --- |
 | What is it? What are its parts? | The thing itself, labelled | Shapes, or an `image` with `svg`, with a `label` on each part |
-| How does it work? | A flow | Boxes and arrows, with a `send` for each message in order |
-| When, and in what order? | A timeline | A `line` with marks added from left to right |
+| Where does a request or material go? | A flow | Align the stages and use `send` for the active transfer. |
+| What happened when, or how did a topic develop through history? | A timeline | Keep a continuous `line` visible from left to right and add dated marks or spans along it. |
+| How do two cases differ? | Aligned panels | Use the same scale, baseline, and visual vocabulary across both panels. |
 | How much? What share? | A chart | `pie` slices, bars, or `axes` with values |
 | How does one thing drive another? | A plot | A curve whose parameter moves, or a marker `along` it (see Plots) |
+| How does a system change over time? | One evolving scene | Keep the parts in place while an `update` moves data or changes the active state. |
 | What changed? | The same picture, before and after | Draw the before, then `update` what changed and dash or dim what went away |
+| How do parts fit above, below, or inside one another? | A cross-section | Draw the layers or boundaries and show the path through them when it explains the effect. |
 | Why is it true? | A derivation | One `math` element updated line by line (see Math) |
+
+The `structures` topic links sample questions to complete scripts for these patterns.
+
+### Chronological history
+
+- Use a timeline for an overview of dated events. Use a flow for transfers between stages and a
+  plot for a measured value that changes over time.
+- Center an event card on an axes reading at its date. Build its leader from two readings with
+  the same date and different vertical coordinates. A plain `line` with `roughness: 0` keeps the
+  leader straight.
+- Use a proportional labeled scale when elapsed time matters. Show overlapping eras as spans on
+  parallel lanes on the same scale. Use a handful of dated milestones at phone widths.
+- Read `timeline` for complete milestone and parallel-lane scripts.
+
+### Composition
 
 A second question gets a second picture beside the first, reached with `camera`. Use `camera` `fit`
 to look closely at a detail instead of shrinking everything. Keep a scene to a handful of elements,

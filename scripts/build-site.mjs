@@ -15,7 +15,7 @@ await cp(path.join(root, "dist", "player"), player, { recursive: true });
 
 // The function has no docs folder beside it, so the guide goes inside the bundle.
 const docs = {};
-for (const name of ["guide.md", "format.md", "mcp.md"]) docs[name] = await readFile(path.join(root, "docs", name), "utf8");
+for (const name of ["guide.md", "format.md", "mcp.md", "structures.md"]) docs[name] = await readFile(path.join(root, "docs", name), "utf8");
 
 // as in scripts/build.mjs: MathJax's SVG output imports its default font even when it is given another
 const oneMathFont = {

@@ -94,7 +94,8 @@ function playerPage(base: string): string {
   .dc-board { container-type: inline-size; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); }
   .dc-board > .dc-stage { background: transparent; border: 0; border-radius: 0; }
   .dc-board-title[hidden] { display: none; }
-  .dc-board-title { display: block; width: 100%; height: clamp(32px, 5cqw, 52px); }
+  .dc-board-title { display: block; width: 100%; height: clamp(36px, calc(5cqw + 4px), 56px); }
+  .dc-board-inset { height: clamp(8px, 1.25cqw, 12px); background: var(--dc-canvas-background, #fff); }
   html, body { margin: 0; background: transparent; font: 14px system-ui, sans-serif; color: #1e1e1e; }
   #drawcast { max-width: 960px; margin: 0 auto; }
   .dc-stage { position: relative; aspect-ratio: 16 / 9; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); display: flex; align-items: center; justify-content: center; }

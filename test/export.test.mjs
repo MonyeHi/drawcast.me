@@ -110,13 +110,13 @@ test("the export page saves a whiteboard as an MP4 with its recorded voice", asy
   const video = await input.getPrimaryVideoTrack();
   const audio = await input.getPrimaryAudioTrack();
   assert.equal(video.codec, "avc");
-  assert.deepEqual([video.displayWidth, video.displayHeight], [1920, 1176], "96 pixels for the heading above the original board");
+  assert.deepEqual([video.displayWidth, video.displayHeight], [1920, 1208], "128 pixels for the title and inset above the original board");
   const titlePixels = await page.evaluate(async () => {
     const preview = document.querySelector("video");
     if (preview.readyState < 2) await new Promise((resolve) => preview.addEventListener("loadeddata", resolve, { once: true }));
     const canvas = document.createElement("canvas");
     canvas.width = preview.videoWidth;
-    canvas.height = 96;
+    canvas.height = 104;
     const pen = canvas.getContext("2d");
     const countInk = () => {
       pen.drawImage(preview, 0, 0);
@@ -148,5 +148,5 @@ test("the export page saves a whiteboard as an MP4 with its recorded voice", asy
     const preview = document.querySelector("video");
     return preview.videoHeight > 0 || /Could not/.test(document.getElementById("status").textContent);
   }, { timeout: 120_000 });
-  assert.equal(await blankPage.$eval("video", (preview) => preview.videoHeight), 1080, "a blank title adds no row");
+  assert.equal(await blankPage.$eval("video", (preview) => preview.videoHeight), 1104, "only the top inset adds to the original height");
 });

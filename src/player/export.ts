@@ -21,7 +21,8 @@ declare const drawcast: PlayerApi;
 const VIDEO_WIDTH = 1920;
 // Match the chat layout at its 960px maximum width, rendered at double resolution.
 const HEADING_SCALE = 2;
-const HEADING_HEIGHT = 48;
+const HEADING_HEIGHT = 52;
+const BOARD_INSET = 12 * HEADING_SCALE;
 const FPS = 30;
 const SAMPLE_RATE = 48_000;
 
@@ -59,7 +60,8 @@ async function render(request: LiveRequest): Promise<{ blob: Blob; name: string 
   const boardHeight = even((width * request.output.height) / request.output.width);
   const title = scriptHeading(request.script);
   const headingHeight = title ? HEADING_HEIGHT * HEADING_SCALE : 0;
-  const height = boardHeight + headingHeight;
+  const boardTop = headingHeight + BOARD_INSET;
+  const height = boardHeight + boardTop;
   // Chrome's own software encoder first, as in main.ts: it is the same in every Chrome, where a platform's encoder
   // (Media Foundation on Windows, most often) can stall or store colours differently
   let hardwareAcceleration: "prefer-software" | "no-preference" | null = null;
@@ -92,14 +94,19 @@ async function render(request: LiveRequest): Promise<{ blob: Blob; name: string 
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target });
   const board = drawcast.canvas();
-  const frame = title ? document.createElement("canvas") : board;
-  const pen = title ? frame.getContext("2d", { alpha: false })! : null;
-  if (pen) {
-    frame.width = width;
-    frame.height = height;
+  const frame = document.createElement("canvas");
+  frame.width = width;
+  frame.height = height;
+  const pen = frame.getContext("2d", { alpha: false })!;
+  const background = headingBackground(request.script.canvas?.background);
+  pen.fillStyle = "#fff";
+  pen.fillRect(0, headingHeight, width, BOARD_INSET);
+  pen.fillStyle = background;
+  pen.fillRect(0, headingHeight, width, BOARD_INSET);
+  if (title) {
     pen.save();
     pen.scale(HEADING_SCALE, HEADING_SCALE);
-    drawHeading(pen, title, headingBackground(request.script.canvas?.background), width / HEADING_SCALE, HEADING_HEIGHT);
+    drawHeading(pen, title, background, width / HEADING_SCALE, HEADING_HEIGHT);
     pen.restore();
   }
   const video = new CanvasSource(frame, { codec: "avc", quality: QUALITY_HIGH, hardwareAcceleration });
@@ -125,7 +132,7 @@ async function render(request: LiveRequest): Promise<{ blob: Blob; name: string 
     let shown = -1;
     for (let i = 0; i < frames; i++) {
       await drawcast.videoFrame(i / FPS, i === 0 ? cover : undefined);
-      pen?.drawImage(board, 0, headingHeight);
+      pen.drawImage(board, 0, boardTop);
       await video.add(i / FPS, 1 / FPS);
       progress.value = i + 1;
       const percent = Math.floor(((i + 1) / frames) * 100);

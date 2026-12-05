@@ -8,6 +8,7 @@
  */
 import { AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, canEncodeVideo, getFirstEncodableAudioCodec } from "mediabunny";
 import { captionCues, captionPages } from "./captions.ts";
+import { drawHeading, headingBackground, scriptHeading } from "./heading.ts";
 import { CAPTION_FONT, type PlayerApi } from "./main.ts";
 import { estimateNarration, fitStep } from "./timing.ts";
 import { unpackRequest, videoFileName, type LiveRequest } from "./share.ts";
@@ -18,6 +19,10 @@ declare const drawcast: PlayerApi;
 
 /** As wide as a 1080p video; the height follows the canvas. */
 const VIDEO_WIDTH = 1920;
+// Match the chat layout at its 960px maximum width, rendered at double resolution.
+const HEADING_SCALE = 2;
+const HEADING_HEIGHT = 52;
+const BOARD_INSET = 12 * HEADING_SCALE;
 // The caption strip uses the same proportions as a 960 CSS-pixel chat board.
 const CAPTION_HEIGHT = 152;
 const CAPTION_SIZE = 44;
@@ -58,9 +63,13 @@ async function recordedTrack(request: LiveRequest): Promise<{ clips: (AudioBuffe
 async function render(request: LiveRequest): Promise<{ blob: Blob; name: string }> {
   const width = VIDEO_WIDTH;
   const boardHeight = even((width * request.output.height) / request.output.width);
+  const title = scriptHeading(request.script);
+  const headingHeight = title ? HEADING_HEIGHT * HEADING_SCALE : 0;
+  const boardTop = headingHeight + BOARD_INSET;
   const captions = request.script.captions !== false && request.script.steps.some((step) => !!step.say?.trim());
   const captionHeight = captions ? CAPTION_HEIGHT : 0;
-  const height = boardHeight + captionHeight;
+  const captionTop = boardTop + boardHeight;
+  const height = captionTop + captionHeight;
   // Chrome's own software encoder first, as in main.ts: it is the same in every Chrome, where a platform's encoder
   // (Media Foundation on Windows, most often) can stall or store colours differently
   let hardwareAcceleration: "prefer-software" | "no-preference" | null = null;
@@ -75,7 +84,7 @@ async function render(request: LiveRequest): Promise<{ blob: Blob; name: string 
   if (!hardwareAcceleration) throw new Error("this browser has no H.264 video encoder. Try the latest Chrome, Edge or Safari");
 
   say(request.voice?.some(Boolean) ? "Loading the drawing and the recorded voice…" : "Loading the drawing…");
-  const [voice] = await Promise.all([recordedTrack(request), drawcast.prepare({ ...request, output: { width, height: boardHeight } })]);
+  const [voice] = await Promise.all([recordedTrack(request), drawcast.prepare({ ...request, output: { width, height: boardHeight } }, title)]);
   const recorded = typeof voice === "string" ? null : voice;
   if (!recorded) {
     soundNote.textContent = voice as string;
@@ -92,15 +101,25 @@ async function render(request: LiveRequest): Promise<{ blob: Blob; name: string 
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target });
   const board = drawcast.canvas();
-  const frame = captions ? document.createElement("canvas") : board;
-  if (frame !== board) {
-    frame.width = width;
-    frame.height = height;
+  const frame = document.createElement("canvas");
+  frame.width = width;
+  frame.height = height;
+  const pen = frame.getContext("2d", { alpha: false })!;
+  const background = headingBackground(request.script.canvas?.background);
+  pen.fillStyle = "#fff";
+  pen.fillRect(0, headingHeight, width, BOARD_INSET);
+  pen.fillStyle = background;
+  pen.fillRect(0, headingHeight, width, BOARD_INSET);
+  if (title) {
+    pen.save();
+    pen.scale(HEADING_SCALE, HEADING_SCALE);
+    drawHeading(pen, title, background, width / HEADING_SCALE, HEADING_HEIGHT);
+    pen.restore();
   }
-  const pen = frame !== board ? frame.getContext("2d", { alpha: false })! : null;
+  // after the heading, which sets its own font
   const captionFont = `500 ${CAPTION_SIZE}px ${CAPTION_FONT}`;
-  if (captions && pen) pen.font = captionFont;
-  const pages = captions && pen ? captionCues(narration, schedule.stepStarts).flatMap((cue) =>
+  pen.font = captionFont;
+  const pages = captions ? captionCues(narration, schedule.stepStarts).flatMap((cue) =>
     captionPages(cue, width - 2 * (CAPTION_PAD + CAPTION_MARGIN), (text) => pen.measureText(text).width)) : [];
   const video = new CanvasSource(frame, { codec: "avc", quality: QUALITY_HIGH, hardwareAcceleration });
   output.addVideoTrack(video, { frameRate: FPS });
@@ -127,15 +146,16 @@ async function render(request: LiveRequest): Promise<{ blob: Blob; name: string 
       const time = i / FPS;
       const coverFrame = i === 0 && cover !== undefined;
       await drawcast.videoFrame(time, coverFrame ? cover : undefined, false);
-      pen?.drawImage(board, 0, 0);
-      if (pen && captions) {
+      pen.drawImage(board, 0, boardTop);
+      if (captions) {
         pen.fillStyle = "#fff";
-        pen.fillRect(0, boardHeight, width, captionHeight);
+        pen.fillRect(0, captionTop, width, captionHeight);
         const page = coverFrame ? undefined : pages.find(({ t0, t1 }) => t0 <= time && time < t1);
         if (page) {
+          pen.font = captionFont;
           const boxWidth = pen.measureText(page.text).width + 2 * CAPTION_PAD;
           const boxHeight = CAPTION_SIZE * 1.9;
-          const center = boardHeight + captionHeight / 2;
+          const center = captionTop + captionHeight / 2;
           pen.fillStyle = "rgba(20,20,24,.82)";
           pen.beginPath();
           pen.roundRect((width - boxWidth) / 2, center - boxHeight / 2, boxWidth, boxHeight, CAPTION_SIZE * 0.45);
@@ -183,7 +203,8 @@ async function main() {
     say(`This link does not hold a whiteboard: ${(e as Error)?.message ?? e}. Try the download button in your chat again.`);
     return;
   }
-  if (request.script.title) $("title").textContent = request.script.title;
+  const title = scriptHeading(request.script);
+  if (title) $("title").textContent = title;
   try {
     const { blob, name } = await render(request);
     const url = URL.createObjectURL(blob);

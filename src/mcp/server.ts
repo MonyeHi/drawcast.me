@@ -47,10 +47,14 @@ export const TOPICS = ["practice", "script", "pie", "plots", "math", "elements",
 const INSTRUCTIONS = "Drawcast draws an animated whiteboard in the chat to explain how something works. Call read_drawcast_guide before writing a script, then show_drawcast.";
 
 const SCRIPT = z.union([
-  z.looseObject({ drawcast: z.literal(1), steps: z.array(z.looseObject({})) }),
+  z.looseObject({
+    drawcast: z.literal(1),
+    title: z.string().optional().describe("Short topic heading shown at the top of the chat whiteboard."),
+    steps: z.array(z.looseObject({})),
+  }),
   // a model sometimes sends the script as a JSON string
   z.string(),
-]).describe('A Drawcast script: {"drawcast": 1, "steps": [{"say": "...", "do": [...]}]}. Read the guide for the format.');
+]).describe('A Drawcast script: {"drawcast": 1, "title": "...", "steps": [{"say": "...", "do": [...]}]}. Read the guide for the format.');
 
 const NARRATION = z.array(z.looseObject({ step: z.number(), audio: z.string() })).optional().describe(
   'Recorded narration, if the user wants a real voice: [{"step": 1, "audio": "https://..."}], one entry for each step that has "say", ' +
@@ -89,6 +93,9 @@ function playerPage(base: string): string {
 <style>
   .dc-board { container-type: inline-size; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); }
   .dc-board > .dc-stage { background: transparent; border: 0; border-radius: 0; }
+  .dc-board-title[hidden] { display: none; }
+  .dc-board-title { display: block; width: 100%; height: clamp(36px, calc(5cqw + 4px), 56px); }
+  .dc-board-inset { height: clamp(8px, 1.25cqw, 12px); background: var(--dc-canvas-background, #fff); }
   html, body { margin: 0; background: transparent; font: 14px system-ui, sans-serif; color: #1e1e1e; }
   #drawcast { max-width: 960px; margin: 0 auto; }
   .dc-stage { position: relative; aspect-ratio: 16 / 9; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.1); display: flex; align-items: center; justify-content: center; }

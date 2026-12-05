@@ -11,6 +11,7 @@
 import "./main.ts";
 import { captionCues, captionPages, type CaptionCue, type CaptionPage } from "./captions.ts";
 import { estimateNarration, fitStep } from "./timing.ts";
+import { drawHeading, headingBackground, scriptHeading } from "./heading.ts";
 import { EXPORT_PAGE, MAX_LINK, packRequest, type LiveRequest } from "./share.ts";
 import { fetchRecordings, layTrack } from "./voice.ts";
 import type { StepAudio } from "../shared/types.ts";
@@ -34,8 +35,14 @@ root.innerHTML = `
 const stage = root.querySelector<HTMLDivElement>(".dc-stage")!;
 const board = document.createElement("div");
 board.className = "dc-board";
+const boardTitle = document.createElement("canvas");
+boardTitle.className = "dc-board-title";
+boardTitle.setAttribute("role", "img");
+boardTitle.hidden = true;
+const inset = document.createElement("div");
+inset.className = "dc-board-inset";
 stage.before(board);
-board.append(stage);
+board.append(boardTitle, inset, stage);
 const captionStrip = document.createElement("div");
 captionStrip.className = "dc-caption-strip";
 captionStrip.hidden = true;
@@ -351,6 +358,24 @@ async function recordings(request: LiveRequest): Promise<{ context: AudioContext
   }
 }
 
+let heading = "";
+let headingFill = headingBackground();
+
+function paintHeading() {
+  if (!heading) return;
+  const width = boardTitle.clientWidth;
+  const height = boardTitle.clientHeight;
+  if (!width || !height) return;
+  const scale = window.devicePixelRatio || 1;
+  boardTitle.width = Math.round(width * scale);
+  boardTitle.height = Math.round(height * scale);
+  const pen = boardTitle.getContext("2d")!;
+  pen.scale(scale, scale);
+  drawHeading(pen, heading, headingFill, width, height);
+}
+
+new ResizeObserver(paintHeading).observe(board);
+
 function refreshCaptionLayout() {
   measureCaptions();
   if (ready) void paintAt(position);
@@ -370,8 +395,15 @@ async function play(request: LiveRequest) {
   stopRecorded();
   recorded = null;
   status.textContent = request.voice?.some(Boolean) ? "Loading the voice…" : "Drawing…";
+  const title = scriptHeading(request.script);
   try {
-    const [voice] = await Promise.all([recordings(request), drawcast.prepare(request)]);
+    const [voice] = await Promise.all([recordings(request), drawcast.prepare(request, title)]);
+    heading = title;
+    headingFill = headingBackground(request.script.canvas?.background);
+    board.style.setProperty("--dc-canvas-background", headingFill);
+    boardTitle.hidden = !heading;
+    boardTitle.setAttribute("aria-label", heading);
+    paintHeading();
     const narration: (StepAudio | null)[] = voice
       ? request.script.steps.map((step, i) => (voice.clips[i] ? fitStep(step.say ?? "", voice.clips[i]!.duration) : null))
       : estimateNarration(request.script).steps;

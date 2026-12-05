@@ -32,7 +32,7 @@ too long for their shape and drawings under the captions. Fix the warnings as we
 | --- | --- |
 | `drawcast` | `1`. Required. |
 | `steps` | The list of steps, played in order. Required. |
-| `title` | A name for the animation. Not drawn. |
+| `title` | An optional short topic heading, centered in handwriting at the top of the chat whiteboard and its downloaded video. Blank or missing titles leave out the heading row. |
 | `canvas` | `{ "width": 1280, "height": 720, "background": "#ffffff" }`, which is the default. |
 | `captions` | `false` leaves the narration out of the picture. Default `true`. |
 
